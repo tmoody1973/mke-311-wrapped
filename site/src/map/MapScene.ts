@@ -143,6 +143,7 @@ export class MapScene {
     this.canvas.removeEventListener('pointerdown', this.onPointerDown)
     this.canvas.removeEventListener('pointerup', this.onPointerUp)
     this.scene.traverse((o) => {
+      if (o instanceof InstancedMesh) o.dispose() // instanceMatrix + instanceColor buffers
       if (o instanceof Mesh || o instanceof Line) {
         o.geometry.dispose()
         ;(Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose())
@@ -200,6 +201,7 @@ export class MapScene {
 
   private release(o: Mesh | LineSegments): void {
     this.scene.remove(o)
+    if (o instanceof InstancedMesh) o.dispose() // geometry and material are not included: freed below
     o.geometry.dispose()
     ;(o.material as { dispose(): void }).dispose()
   }
