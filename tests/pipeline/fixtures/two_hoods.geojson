@@ -1,0 +1,4 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"NEIGHBORHD":"A"},"geometry":{"type":"Polygon","coordinates":[[[-87.95,43.00],[-87.94,43.00],[-87.94,43.01],[-87.95,43.01],[-87.95,43.00]]]}},
+{"type":"Feature","properties":{"NEIGHBORHD":"MCKINLEY PARK"},"geometry":{"type":"Polygon","coordinates":[[[-87.93,43.00],[-87.92,43.00],[-87.92,43.01],[-87.93,43.01],[-87.93,43.00]]]}}
+]}
