@@ -5,6 +5,7 @@ The neighborhood comes from the TRUE centroid; stored x, y are privacy-jittered.
 Owner data (MPROP) is never loaded.
 """
 import csv
+import re
 from pathlib import Path
 from typing import NamedTuple
 
@@ -15,6 +16,7 @@ from pipeline.address import AddressKey, block_label, normalize_address
 from pipeline.categories import categorize
 from pipeline.geo import assign_neighborhood, privacy_point
 
+_TRANSFER = re.compile(r"(internal|external) transfer", re.IGNORECASE)  # call routings
 PERIOD_START = "2026-01-01"
 
 
@@ -77,7 +79,7 @@ def build_enriched(con: duckdb.DuckDBPyConnection, raw_dir: Path, hoods, centroi
     for i, (r, key, tk) in enumerate(keyed, start=1):
         cat = categorize(r["TITLE"], categories)
         reason = ("info_only" if r["TITLE"].startswith("INFO ONLY")
-                  else "internal_transfer" if "Internal Transfer" in r["TITLE"] else None)
+                  else "internal_transfer" if _TRANSFER.search(r["TITLE"]) else None)
         x = y = slug = block = taxkey = None
         if reason:
             counts[reason] += 1

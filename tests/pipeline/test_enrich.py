@@ -25,7 +25,7 @@ def _run():
 
 def test_report_counts():
     _, rep = _run()
-    assert (rep.total, rep.info_only, rep.internal_transfer, rep.null_address) == (7, 1, 1, 2)
+    assert (rep.total, rep.info_only, rep.internal_transfer, rep.null_address) == (8, 1, 2, 2)
     assert (rep.matched, rep.unlocated, rep.match_rate) == (3, 0, 1.0)
 
 
@@ -53,3 +53,8 @@ def test_permits_new_construction_only():
     con, _ = _run()
     # R1 only: R2 is alteration, R3 before 2026, R4 after max 311 date (2026-03-07)
     assert con.execute("select slug, date from permits_new").fetchall() == [("a", pd.Timestamp("2026-02-01").date())]
+
+
+def test_external_transfer_excluded():
+    con, _ = _run()
+    assert con.execute("select excluded_reason, taxkey from requests where id = 8").fetchone() == ("internal_transfer", None)
