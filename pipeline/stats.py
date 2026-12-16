@@ -24,9 +24,8 @@ def _top(con, where: str, col: str, n: int = TOP_N) -> list[tuple]:
     ).fetchall()
 
 
-def city_stats(con: duckdb.DuckDBPyConnection, report: EnrichReport | None = None) -> dict:
-    """`report` splits unplaced rows into nullAddress/unlocated (the table can't: both have no slug/block).
-    Without it all unplaced rows are counted as nullAddress."""
+def city_stats(con: duckdb.DuckDBPyConnection, report: EnrichReport) -> dict:
+    """`report` splits unplaced rows into nullAddress/unlocated (the table can't) and supplies matchRate."""
     end = con.execute("select max(date) from requests").fetchone()[0]
     start = date.fromisoformat(PERIOD_START)
     counts = dict(con.execute(f"select date, count(*) from requests where {_REAL} group by 1").fetchall())
@@ -36,7 +35,7 @@ def city_stats(con: duckdb.DuckDBPyConnection, report: EnrichReport | None = Non
     n_reason = dict(con.execute(
         "select excluded_reason, count(*) from requests where excluded_reason is not null group by 1").fetchall())
     n_unplaced = con.execute(f"select count(*) from requests where {_REAL} and slug is null").fetchone()[0]
-    n_unloc = report.unlocated if report else 0
+    n_unloc = report.unlocated
     n_null = n_unplaced - n_unloc
     return {
         "period": {"start": start.isoformat(), "end": end.isoformat()},
@@ -48,6 +47,7 @@ def city_stats(con: duckdb.DuckDBPyConnection, report: EnrichReport | None = Non
         "excluded": {"infoOnly": n_reason.get("info_only", 0),
                      "internalTransfer": n_reason.get("internal_transfer", 0),
                      "nullAddress": n_null, "unlocated": n_unloc},
+        "matchRate": report.match_rate,
         "infoOnlyTop": [{"title": t, "count": c} for t, c in _top(con, "excluded_reason = 'info_only'", "title")],
     }
 

@@ -7,6 +7,7 @@ from pipeline.enrich import EnrichReport
 from pipeline.stats import POP_FLOOR, city_stats, neighborhood_stats
 
 HOODS = pd.DataFrame({"slug": ["a", "b", "park"], "name": ["A", "B", "Park"]})
+REP = EnrichReport(9, 2, 1, 1, 1, 4, 0.8)
 POPS = pd.DataFrame({"slug": ["a", "b"], "population": [1000, 100]})  # park omitted (zero pop)
 
 
@@ -48,13 +49,13 @@ def test_nonresidential_excluded_from_per1k_rank():
 
 
 def test_busiest_and_quietest_day():
-    c = city_stats(_con())
+    c = city_stats(_con(), REP)
     assert c["busiestDay"] == {"date": "2026-01-03", "count": 3}
     assert c["quietestDay"] == {"date": "2026-01-02", "count": 0}  # first zero day wins the tie
 
 
 def test_daily_length_matches_period():
-    c = city_stats(_con())
+    c = city_stats(_con(), REP)
     assert c["period"] == {"start": "2026-01-01", "end": "2026-01-04"}
     assert c["daily"] == [1, 0, 3, 2] and c["total"] == 6 and c["avgPerDay"] == 1.5
 
@@ -63,11 +64,10 @@ def test_top_requests_exclude_info_only():
     con = _con()
     a = neighborhood_stats(con, POPS, HOODS)[0]
     assert a["topRequests"] == [{"title": "Pothole", "count": 2}, {"title": "Garbage", "count": 1}]
-    c = city_stats(con)
+    c = city_stats(con, REP)
     assert c["infoOnlyTop"] == [{"title": "INFO ONLY Q", "count": 2}]
-    assert c["excluded"] == {"infoOnly": 2, "internalTransfer": 1, "nullAddress": 2, "unlocated": 0}
-    rep = EnrichReport(9, 2, 1, 1, 1, 4, 0.8)
-    assert city_stats(con, rep)["excluded"] == {"infoOnly": 2, "internalTransfer": 1, "nullAddress": 1, "unlocated": 1}
+    assert c["matchRate"] == 0.8
+    assert c["excluded"] == {"infoOnly": 2, "internalTransfer": 1, "nullAddress": 1, "unlocated": 1}
 
 
 def test_neighborhood_detail_fields():
