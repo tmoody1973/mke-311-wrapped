@@ -25,7 +25,7 @@ ORDINALS = {
 }
 DIRS = {"N", "S", "E", "W"}
 
-_HOUSE = re.compile(r"^(\d+)(?:-\d+)?$")
+_HOUSE = re.compile(r"^(\d+)(?:-\d+|-?[A-Z])?$")  # 2400-2410, 4702A, 2005-A
 _UNIT = re.compile(r"\s(?:#\S+|(?:APT|UNIT)\s+\S+)", re.IGNORECASE)
 _INTERSECTION = re.compile(r"&|\sAND\s")
 

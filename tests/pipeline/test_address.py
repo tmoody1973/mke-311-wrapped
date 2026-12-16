@@ -34,6 +34,8 @@ from pipeline.address import AddressKey, block_label, normalize_address
         ("2111 E Ivanhoe Pl #309, Milwaukee, WI 53202, USA", (2111, "E", "IVANHOE", "PL")),
         ("100 E Main APT 4", (100, "E", "MAIN", None)),
         ("100 E Main Unit 4B", (100, "E", "MAIN", None)),
+        ("4702A N 44TH ST", (4702, "N", "44TH", "ST")),
+        ("2005-A N 36TH ST", (2005, "N", "36TH", "ST")),
         # junk
         ("W Oklahoma Ave", None),
         ("MILWAUKEE", None),
