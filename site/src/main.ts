@@ -32,12 +32,15 @@ async function main(app: HTMLElement): Promise<void> {
     const city = await loadCity()
     const map = new MapStage(city)
     let story: Story | null = null
+    let latest = 0 // only the newest show() may mount: quick picks can load out of order
 
     const show = async (slug: string | null, jumpToHood: boolean): Promise<void> => {
+      const call = ++latest
       const hood = slug === null ? undefined : await loadNeighborhood(slug).catch((err) => {
         console.error(`Neighborhood "${slug}" failed to load; showing the citywide story`, err)
         return undefined
       })
+      if (call !== latest) return
       story?.destroy()
       const chapters = chaptersFor(hood)
       story = new Story(app, chapters)

@@ -14,9 +14,9 @@ from pipeline.enrich import PERIOD_START, EnrichReport
 
 POP_FLOOR = 500  # below this a neighborhood is nonResidential (no per-1k rate)
 TOP_N = 5
-# The city's published request volume jumps ~15x on this date (a data-publishing change, not
+# The city's published request volume steps up ~20x from this date (a data-publishing change, not
 # a real surge), so busiest/quietest day are only meaningful from here on. `daily` stays full.
-TIMELINE_START = "2026-08-24"
+TIMELINE_START = "2026-09-21"  # not Aug 24: that was a one-day spike (fixed 2026-12-16)
 _REAL = "excluded_reason is null"
 _DEFAULT_CATS = Path(__file__).parents[1] / "data" / "request_categories.csv"
 

@@ -1,7 +1,7 @@
 EnrichReport: EnrichReport(total=68261, info_only=10962, internal_transfer=7232, null_address=38, unlocated=257, matched=49772, match_rate=0.9948629794719063)
 excluded: {"infoOnly": 10962, "internalTransfer": 7232, "nullAddress": 38, "unlocated": 257}
-period: {'start': '2026-01-01', 'end': '2026-12-15'}  total: 50067  timeline: {'start': '2026-08-24', 'reason': 'publishing_change'}
-busiest: {'date': '2026-08-24', 'count': 940}  quietest: {'date': '2026-09-05', 'count': 9}
+period: {'start': '2026-01-01', 'end': '2026-12-15'}  total: 50067  timeline: {'start': '2026-09-21', 'reason': 'publishing_change'}
+busiest: {'date': '2026-09-29', 'count': 888}  quietest: {'date': '2026-11-23', 'count': 38}
 unknown titles (not in category table): 0 titles, 0 requests
 cheese: limburger 43, colby 41, swiss 36, smoked_gouda 24, brick 24, sharp_cheddar 16, fresh_curds 6
 neighborhood files: 190

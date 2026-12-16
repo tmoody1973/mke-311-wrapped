@@ -15,4 +15,6 @@
 
 **How we'll know if this was right** — No visitor or city staffer reports that a timing claim is wrong. If the city explains the August change, the explanation matches "publishing changed, not resident behavior."
 
+**Correction (2026-12-16)** — The change date is September 21, not August 24. Building the story chapters, the day-by-day counts showed August 24–25 as a one-off spike (940 and 687 requests), then back to roughly 10–50 a day until September 20. The lasting step up starts on September 21: a median of about 25 a day before it, about 500 a day after. With August 24 as the start, the "busiest day" was that spike and the "quietest day" was a leftover low day, both artifacts of publishing, not of residents. The timeline (busiest day, quietest day, the chart) now starts on September 21. The choice above is unchanged: count the whole year, start the timeline at the publishing change.
+
 **What actually happened** —

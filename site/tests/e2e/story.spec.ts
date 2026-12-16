@@ -55,14 +55,18 @@ test('tapping a dot shows type, month and block, never a house number', async ({
   await page.mouse.click(p[0], p[1])
   const popup = card(page, 'your-hood').locator('.map-popup')
   await expect(popup).toBeVisible()
-  const text = await popup.innerText()
-  // The tapped dot may be a neighbor within the tap radius; every dot's block number is a whole hundred.
-  const numbers = (text.match(/\d+/g) ?? []).map(Number)
-  expect(numbers.length).toBe(1)
-  expect(numbers[0] % 100).toBe(0)
+  // Lines: request type, month, block. Standalone numbers only (\b skips ordinals like "3rd" in
+  // "S 3rd St"). The block line holds exactly one, the block, a whole hundred (the tapped dot may be a
+  // neighbor within the tap radius); no other line holds anything house-number-like (3+ digits).
+  const [typeLine, monthLine, blockLine] = await popup.locator('strong, span').allInnerTexts()
+  const standalone = (line: string) => (line.match(/\b\d+\b/g) ?? []).map(Number)
+  const [block, ...rest] = standalone(blockLine)
+  expect(rest).toEqual([])
+  expect(block % 100).toBe(0)
   const blocks = new Set(hood.dots.map((d: { b: string }) => Number(d.b.split(' ')[0])))
-  expect(blocks.has(numbers[0])).toBe(true)
-  expect(text).toMatch(/block/)
+  expect(blocks.has(block)).toBe(true)
+  expect(blockLine).toMatch(/block/)
+  for (const line of [typeLine, monthLine]) expect(standalone(line).filter((n) => n >= 100)).toEqual([])
 })
 
 test('denied geolocation shows the neighborhood list', async ({ page }) => {
@@ -90,4 +94,22 @@ test('choosing from the list opens that neighborhood in place', async ({ page })
   await pick.getByRole('link', { name: hood.name, exact: true }).click()
   await expect(page).toHaveURL(`/n/${SLUG}/`)
   await expect(card(page, 'your-hood')).toHaveClass(/is-active/)
+})
+
+test('two quick picks show the last one even if the first loads later', async ({ page }) => {
+  const second = JSON.parse(readFileSync(new URL('../../public/data/neighborhoods/tippecanoe.json', import.meta.url), 'utf8'))
+  // Bay View answers slowly, so the second pick's file arrives first.
+  await page.route(`**/neighborhoods/${SLUG}.json`, async (route) => {
+    await new Promise((r) => setTimeout(r, 1500))
+    await route.continue()
+  })
+  await page.goto('/')
+  const pick = card(page, 'pick')
+  await pick.evaluate((el) => el.scrollIntoView())
+  await pick.getByRole('button', { name: en['pick.list'] }).click()
+  await pick.getByRole('link', { name: hood.name, exact: true }).click()
+  await pick.getByRole('link', { name: second.name, exact: true }).click()
+  await page.waitForTimeout(2500) // past the slow Bay View response
+  await expect(page).toHaveURL('/n/tippecanoe/')
+  await expect(card(page, 'your-hood')).toContainText(second.name)
 })

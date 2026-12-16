@@ -71,7 +71,7 @@
   "reason.largest.lighting": "Streetlights were {name}'s biggest kind of request.",
   "reason.largest.yard": "Yard waste was {name}'s biggest kind of request.",
   "reason.largest.property": "Buildings and property were {name}'s biggest kind of request.",
-  "reason.volume": "Sharp Cheddar goes to the neighborhoods that speak up most: the top tenth for requests per resident.",
+  "reason.volume": "Sharp Cheddar goes to the neighborhoods that speak up most: the top 10% for requests per resident.",
   "reason.permits": "Fresh curds for fresh construction: {count} new-construction permits opened here this year.",
   "reason.quiet": "A quiet year with no requests on file, so {name} gets a mild, easygoing Colby.",
   "summary.heading": "{name}, wrapped",

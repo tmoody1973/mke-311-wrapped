@@ -1,7 +1,7 @@
 import type { City, Neighborhood } from '../data/types.ts'
 import type { Lang } from '../router.ts'
 import type { t as translate } from '../i18n/i18n.ts'
-import { playKinetic } from './kinetic.ts'
+import { playKinetic, stopKinetic } from './kinetic.ts'
 import type { MapStage } from './mapStage.ts'
 
 export interface StoryContext {
@@ -102,6 +102,7 @@ export class Story {
     this.observer?.disconnect()
     window.removeEventListener('keydown', this.onKey)
     this.observer = null
+    this.cards.forEach(stopKinetic)
     for (const chapter of this.chapters) chapter.dispose?.()
     this.active = -1
     this.pending = null
@@ -133,6 +134,7 @@ export class Story {
     const prev = this.active
     if (prev >= 0) {
       this.cards[prev].classList.remove('is-active')
+      stopKinetic(this.cards[prev])
       this.chapters[prev].leave?.()
     }
     this.active = index

@@ -13,14 +13,25 @@ export function playKinetic(card: HTMLElement): void {
   if (reducedMotion()) return
   card.querySelectorAll<HTMLElement>('.kinetic').forEach((node, n) => {
     running.get(node)?.revert()
-    const split = SplitText.create(node, { type: 'words', mask: 'words' })
-    running.set(node, split)
-    gsap.from(split.words, {
-      yPercent: 110, rotate: 4, duration: 0.8, ease: 'expo.out', stagger: 0.07, delay: n * 0.12,
-      onComplete: () => {
-        split.revert()
-        running.delete(node)
-      },
+    const split = SplitText.create(node, {
+      type: 'words', mask: 'words',
+      // Returned from onSplit, so split.revert() also kills and reverts the tween.
+      onSplit: (self) => gsap.from(self.words, {
+        yPercent: 110, rotate: 4, duration: 0.8, ease: 'expo.out', stagger: 0.07, delay: n * 0.12,
+        onComplete: () => {
+          self.revert()
+          if (running.get(node) === self) running.delete(node) // a newer play may own the node now
+        },
+      }),
     })
+    running.set(node, split)
+  })
+}
+
+/** Stops the card's headline animations and puts the text back (on leave and on destroy). */
+export function stopKinetic(card: HTMLElement): void {
+  card.querySelectorAll<HTMLElement>('.kinetic').forEach((node) => {
+    running.get(node)?.revert()
+    running.delete(node)
   })
 }
