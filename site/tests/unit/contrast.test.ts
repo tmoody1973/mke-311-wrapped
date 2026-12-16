@@ -30,7 +30,7 @@ const PAIRS: [string, string, number, string][] = [
   ['paper', 'ink', BODY, 'ink sheet text; tape; map popup; summary foot'],
   ['cheese-yellow', 'ink', BODY, 'ink sheet numbers and accents; title sticker; summary URL'],
   ['riso-blue', 'paper', LARGE, 'big numbers on paper (the "311")'],
-  ['riso-blue', 'cheese-yellow', LARGE, 'big number on yellow; chart and ranked bars'],
+  ['riso-blue-deep', 'cheese-yellow', LARGE, 'big number on yellow; chart and ranked bars'],
   ['wax-red', 'paper', LARGE, 'the red year on the title'],
   ['cheese-yellow-on-red', 'wax-red', LARGE, 'summary verdict; numbers on red'],
   ['cheese-yellow', 'riso-blue', LARGE, 'cheese name and hole count on blue'],

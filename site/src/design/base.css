@@ -60,9 +60,9 @@ p {
   --fg: var(--ink);
   --display: var(--ink);
   --display-shadow: var(--wax-red);
-  --number: var(--riso-blue);
+  --number: var(--riso-blue-deep);
   --number-shadow: var(--ink);
-  --accent: var(--riso-blue);
+  --accent: var(--riso-blue-deep);
   --edge: var(--ink);
   --focus: var(--ink);
   --texture: none;
@@ -146,8 +146,8 @@ p {
 }
 
 /* Riso grain over the sheet and its pictures. It sits under the words (copy, chips, stickers, tallies
-   are z-index 1 and up), so their measured contrast is what a reader sees: grain on top of type
-   would darken it with the sheet and cut the ratio. */
+   are z-index 1 and up), so it never darkens the type. It still darkens the sheet around dark type:
+   tests/e2e/contrast-rendered.spec.ts measures every pairing as rendered, so change the grain with it. */
 .card::after {
   content: '';
   position: absolute;

@@ -73,14 +73,15 @@ for (const path of ['/n/menomonee-river-valley/', '/es/n/bay-view/']) {
 }
 
 // The print grain (.card::after, z-index 0) darkens whatever it covers. Words must sit above it, so the
-// flat-ink contrast ratios in tests/unit/contrast.test.ts are what a reader actually sees.
-for (const path of ['/n/bay-view/', '/']) {
+// grain never darkens the type itself (it still darkens the sheet around it: contrast-rendered.spec.ts
+// measures that). Every route the story renders; text outside any card has no grain to sit under.
+for (const path of ['/', '/n/bay-view/', '/n/menomonee-river-valley/', '/es/', '/es/n/bay-view/']) {
   test(`${path}: every word sits above the grain`, async ({ page }) => {
     await page.goto(path)
     await expect(page.locator('#chapter-summary')).toBeAttached()
     const under = await page.evaluate(() => {
       const out: string[] = []
-      const walker = document.createTreeWalker(document.querySelector('.story')!, NodeFilter.SHOW_TEXT)
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
       for (let t = walker.nextNode(); t; t = walker.nextNode()) {
         if (!t.textContent?.trim()) continue
         let node = t.parentElement

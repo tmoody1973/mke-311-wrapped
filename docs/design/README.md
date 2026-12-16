@@ -51,11 +51,14 @@ Five inks, exactly as in the mockup, and nothing in between. A card is one whole
 | Ink | `#161412` | All body text on light sheets; a sheet; tape, stickers, offset shadows |
 | Paper | `#f6eedd` | The default sheet; labels (chips) on red and blue; text on ink |
 
-Two derived colors exist for a reason each:
+Three derived colors exist for a reason each:
 
 - **Lifted yellow `#ffde5e`** is used only for big yellow type on the red sheet. The palette yellow
   on wax red measures 2.97 : 1, a hair under the 3 : 1 that large text needs; this lighter yellow
   measures 3.24, which leaves some margin, and still reads as the same cheese yellow.
+- **Deep riso blue `#00629e`** (riso blue with a touch of ink) is used for numbers and bars on the
+  yellow sheet. Plain riso blue on yellow measures 3.28 : 1 flat, but only 2.47 once the grain darkens
+  the yellow around it, which fails; the deeper blue measures 3.38 as rendered.
 - **Riso blue at 30% `#a9cbe3`** is the low end of the map's tile colors and the cheese's rim light.
 
 The five surfaces (`data-surface` on each card):
@@ -63,7 +66,7 @@ The five surfaces (`data-surface` on each card):
 | Surface | Sheet | Body text | Big type (offset shadow) | Big numbers | Used by |
 |---|---|---|---|---|---|
 | `paper` | Paper | Ink | Ink (red) | Riso blue (ink) | Title, Pick, Your hood |
-| `yellow` | Cheese yellow | Ink | Ink (red) | Riso blue (ink) | Citywide, Top requests |
+| `yellow` | Cheese yellow | Ink | Ink (red) | Deep riso blue (ink) | Citywide, Top requests |
 | `ink` | Ink | Paper | Paper (red) | Yellow (red) | Burning Questions |
 | `blue` | Riso blue | *on a paper chip* | Yellow (ink) | Yellow (ink) | Cheese |
 | `red` | Wax red | *on a paper chip* | Lifted yellow (ink) | Lifted yellow (ink) | Summary / share card |
@@ -83,33 +86,47 @@ share card mixes the swatch half-and-half with cheese yellow so pale cheeses sti
 
 WCAG AA (the accessibility standard the plan requires) asks for a contrast ratio of at least 4.5 : 1
 for normal text and 3 : 1 for large text (24 px and up for a regular-weight face like Bagel Fat One)
-and for bars and outlines. Every pair the site uses, computed with the WCAG 2.x formula:
+and for bars and outlines.
 
-| Text | On | Ratio | Needs | Where |
-|---|---|---|---|---|
-| Ink | Paper | 15.92 | 4.5 | Paper sheet text; every chip, label and name tape |
-| Paper | Ink | 15.92 | 4.5 | Ink sheet text; tape; map popup; the share card's URL bar |
-| Ink | Cheese yellow | 12.72 | 4.5 | Yellow sheet; yellow labels; buttons |
-| Cheese yellow | Ink | 12.72 | 4.5 | Numbers on ink; the title sticker; the URL |
-| Riso blue | Paper | 4.10 | 3 (large only) | Big numbers on paper (the "311") |
-| Paper | Riso blue | 4.10 | 3 (large only) | "What's your hood?" sticker (24 px) |
-| Wax red | Paper | 3.71 | 3 (large only) | The red "2026" |
-| Paper | Wax red | 3.71 | 3 (non-text) | Progress bars on red |
-| Riso blue | Cheese yellow | 3.28 | 3 (large / bars) | Big number and bars on yellow |
-| Cheese yellow | Riso blue | 3.28 | 3 (large only) | Cheese name and hole count on blue |
-| Lifted yellow | Wax red | 3.24 | 3 (large only) | The share card's verdict ("You're Swiss.") |
+**The grain changes the numbers, so they are measured as rendered.** The print grain covers each
+sheet and its pictures but sits under the words, so it never darkens the type itself. It does darken
+the sheet around the type, and how much that matters depends on the pair:
 
-**Worst pair in use:** lifted yellow on wax red, 3.24 : 1, then riso blue and cheese yellow on each
-other, 3.28 : 1. All three are large type (or bars) only, always with a thick ink offset shadow
-behind the type. Pairs **not allowed**: any small text straight on red or blue (see above),
-and the palette yellow `#ffd23f` on red (2.97).
+- **Dark type on a light sheet loses contrast.** The sheet gets darker and closer to the type. Riso
+  blue on yellow fell from 3.28 flat to 2.47, which is why numbers and bars on yellow use deep blue.
+- **Light type on a dark sheet gains contrast.** The sheet gets darker and further from the type.
+- **Labels, chips, stickers and the URL bar** are their own solid paper, yellow or ink backing above
+  the grain, so the flat ratio is what the reader sees.
 
-The print grain covers the sheet and its pictures but sits **under** the words (headlines, numbers,
-labels, stickers, the URL bar). Grain on top of type would darken the type as well as the sheet and
-pull these ratios down (yellow on red would drop under 3 : 1), so the ratios above, measured on the
-flat inks, are what a reader sees. Grain under the words only darkens the sheet around light type,
-which raises its contrast. A test (`site/tests/e2e/identity.spec.ts`) fails if any word ends up under
-the grain.
+"Flat" below is the WCAG 2.x formula on the token colors. "Rendered" is measured from a phone
+screenshot at 2x (`site/tests/e2e/contrast-rendered.spec.ts`). The text is the middle glyph pixel. The
+sheet is the worst 10% of the sheet pixels in a thin ring just outside the letters: the darkest 10%
+under dark type, the lightest 10% under light type. The test fails if any rendered pair drops under
+its threshold.
+
+| Text | On | Flat | Rendered | Needs | Where |
+|---|---|---|---|---|---|
+| Ink | Paper | 15.92 | 11.97 | 4.5 | Paper sheet text and headlines |
+| Ink | Paper chip | 15.92 | 15.92 | 4.5 | Every chip, label and name tape (above the grain) |
+| Paper | Ink | 15.92 | 16.06 | 4.5 | Ink sheet text; the title's ink tape (14.11 as rendered, small mono type) |
+| Ink | Cheese yellow | 12.72 | 9.59 | 4.5 | Yellow sheet text and headlines |
+| Cheese yellow | Ink | 12.72 | 12.72 | 4.5 | Numbers on ink; the title sticker; the URL bar |
+| Paper | Riso blue | 4.10 | 4.10 | 3 (large only) | "What's your hood?" sticker (its own blue disc) |
+| Cheese yellow | Riso blue | 3.28 | 3.67 | 3 (large only) | Cheese name and hole count on blue |
+| Lifted yellow | Wax red | 3.24 | 3.67 | 3 (large only) | The share card's verdict ("You're Swiss.") |
+| Deep riso blue | Cheese yellow | 4.49 | 3.38 (bars 3.34) | 3 (large / bars) | Big number and bars on yellow |
+| Wax red | Paper | 3.71 | 3.09 | 3 (large only) | The red "2026" |
+| Riso blue | Paper | 4.10 | 3.08 | 3 (large only) | Big numbers on paper (the "311", your hood's count) |
+| Paper | Wax red | 3.71 | not measured | 3 (non-text) | Progress bars on red |
+
+**Worst rendered pair:** riso blue on paper, 3.08 : 1, and wax red on paper, 3.09. Both are large
+type only, with a thick ink offset shadow behind them. They pass, with little room. Any more grain
+on the paper sheet would push them under 3 : 1, and the rendered test would fail.
+
+**Pairs not allowed:**
+- Any small text straight on red or blue (see above).
+- The palette yellow `#ffd23f` on red (2.97 flat).
+- Plain riso blue for numbers or bars on yellow (2.47 rendered).
 
 ## Typefaces
 
@@ -143,7 +160,7 @@ two long cases.
 
 All CSS and inline SVG: no image files.
 
-- **Grain:** a tile of SVG noise over every sheet and picture at 35% (from the mockup), kept under the words so it never lowers their contrast.
+- **Grain:** a tile of SVG noise over every sheet and picture at 35% (from the mockup), kept under the words so it never darkens the type; it does darken the sheet, which the contrast table measures.
 - **Halftone dots:** red and blue sheets carry a fine dot screen; the cheese sun, the lake and the share
   wedge carry dots on their shaded side.
 - **Misprint:** big type has a second ink offset 4–5 px down and right (red under ink, ink under yellow).
