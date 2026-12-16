@@ -1,0 +1,113 @@
+// Where a cheese is shown: renderer, light and camera, sized to its canvas. Lit like a food shot:
+// a warm key from the upper left, a cool lake-blue rim from behind, soft room reflections, and a
+// contact shadow on an invisible floor so it sits on whatever card colour is behind it.
+import {
+  Box3, Color, DirectionalLight, HemisphereLight, InstancedMesh, Mesh, NeutralToneMapping, Object3D, PCFShadowMap,
+  PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, Sphere, Vector3, WebGLRenderer,
+} from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { cssColor } from '../map/layers.ts'
+
+const ELEVATION = 0.5 // radians the camera looks down; each body turns its own hero face to it
+const FOV = 30
+
+export interface CheeseStage {
+  scene: Scene
+  camera: PerspectiveCamera
+  /** Points the camera so `objects`, as they are now, fill the view with a margin (kept on resize). */
+  frame(objects: Object3D[], margin?: number): void
+  dispose(): void
+}
+
+/** Bounds of what is drawn: hidden parts (the cut-away rest of the wheel) don't count. */
+function visibleBounds(objects: Object3D[]): Box3 {
+  const box = new Box3()
+  for (const root of objects) {
+    root.updateWorldMatrix(true, true)
+    root.traverseVisible((o) => {
+      if (!(o instanceof Mesh)) return
+      if (o instanceof InstancedMesh) o.computeBoundingBox()
+      else o.geometry.computeBoundingBox()
+      const b = (o instanceof InstancedMesh ? o.boundingBox : o.geometry.boundingBox)!.clone()
+      box.union(b.applyMatrix4(o.matrixWorld))
+    })
+  }
+  return box
+}
+
+export function createCheeseStage(canvas: HTMLCanvasElement, background: Color | null = cssColor('--lake-deep')): CheeseStage {
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: background === null })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+  renderer.toneMapping = NeutralToneMapping // keeps the cheese colours true to their swatches
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = PCFShadowMap // r187 dropped PCFSoft; PCF now filters softly
+
+  const scene = new Scene()
+  scene.background = background
+  const pmrem = new PMREMGenerator(renderer)
+  const room = new RoomEnvironment()
+  scene.environment = pmrem.fromScene(room, 0.04).texture
+  scene.environmentIntensity = 0.35
+  room.dispose()
+  pmrem.dispose()
+
+  scene.add(new HemisphereLight(cssColor('--cream'), cssColor('--lake-deep'), 0.35))
+  const key = new DirectionalLight('#fff0d2', 3.2)
+  key.castShadow = true
+  key.shadow.mapSize.set(1024, 1024)
+  key.shadow.bias = -0.0004
+  key.shadow.normalBias = 0.02
+  const rim = new DirectionalLight(cssColor('--lake-light'), 1.4)
+  scene.add(key, key.target, rim)
+  const floor = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: 0.32 }))
+  floor.receiveShadow = true
+  floor.name = 'floor'
+  scene.add(floor)
+
+  const camera = new PerspectiveCamera(FOV, 1, 0.1, 200)
+  let framed: { box: Box3; margin: number } | null = null
+  const fit = () => {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1
+    renderer.setSize(w, h, false)
+    camera.aspect = w / h
+    if (framed) {
+      const box = framed.box
+      const size = box.getSize(new Vector3()), center = box.getCenter(new Vector3())
+      const s = box.getBoundingSphere(new Sphere())
+      const tanV = Math.tan((FOV * Math.PI) / 360), tanH = tanV * camera.aspect
+      const halfW = size.x / 2, halfH = (size.y * Math.cos(ELEVATION) + size.z * Math.sin(ELEVATION)) / 2
+      const dist = Math.max(halfW / tanH, halfH / tanV) * framed.margin + size.z / 2
+      camera.position.copy(center).add(new Vector3(0, Math.sin(ELEVATION), Math.cos(ELEVATION)).multiplyScalar(dist))
+      camera.lookAt(center)
+      const r = s.radius
+      key.position.copy(s.center).add(new Vector3(-0.8 * r, 2 * r, 1.2 * r))
+      key.target.position.copy(s.center)
+      Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.1, far: r * 5 })
+      key.shadow.camera.updateProjectionMatrix()
+      rim.position.copy(s.center).add(new Vector3(r, r, -1.5 * r))
+      floor.position.set(s.center.x, 0, s.center.z)
+      floor.scale.setScalar(r * 6)
+    }
+    camera.updateProjectionMatrix()
+  }
+  const resize = new ResizeObserver(fit)
+  resize.observe(canvas)
+  renderer.setAnimationLoop(() => renderer.render(scene, camera))
+
+  return {
+    scene, camera,
+    frame(objects, margin = 1.05) {
+      framed = { box: visibleBounds(objects), margin } // measured now: later moves (the reveal) don't reframe
+      fit()
+    },
+    dispose() {
+      renderer.setAnimationLoop(null)
+      resize.disconnect()
+      scene.environment?.dispose()
+      floor.geometry.dispose()
+      floor.material.dispose()
+      key.shadow.map?.dispose()
+      renderer.dispose()
+    },
+  }
+}

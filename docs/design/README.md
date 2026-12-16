@@ -167,6 +167,29 @@ Screenshots: `map-390x844-city.png` (phone, whole city), `map-1440x900-city.png`
   wide screens get a lower three-quarter view from the southwest. Flights take 1.6 seconds and slow
   as they land. With "reduce motion" on, the camera cuts instead of flying.
 
+## The 3D cheese
+
+Screenshots: `cheese-1440x900-all-seven.png` and `cheese-390x844-all-seven.png` (all seven at mid
+values), `cheese-1440x900-two-swiss.png` (8 holes, young, pale rind beside 60 holes, aged, dark rind).
+
+- **Told apart by shape first, then color.** A thumbnail is too small for tint alone, so each cheese
+  has its own silhouette: Swiss is a tall wedge with big eyes, Limburger a small soft-cornered block
+  with a pale washed-orange rind, Smoked Gouda a low wedge from a round wheel in a dark brown wax,
+  Colby a log, Brick a long loaf with a reddish rind, Sharp Cheddar a crumbly hacked-off chunk with
+  crumbs around it, and Fresh Curds a pile of lumps.
+- **What the data changes.** Holes = the neighborhood's pothole share (3 to 60). Rind darkness =
+  lighting requests. Age = request volume: an older cheese is a touch deeper in color, rougher on
+  the cut face and drops more crumbs. Two neighborhoods with the same cheese never look the same.
+- **Real food, not a model.** The cut faces have a fine grain and a soft sheen, glow slightly in
+  their shadows the way wax and cheese do, and carry a thin band of rind at the edges. The holes are
+  real openings with depth (`docs/decisions/009-cheese-holes-without-csg.md`). The light is warm
+  from the upper left with a cool lake-blue rim from behind.
+- **The reveal.** The whole wheel rolls in on its edge, tips over, the rest of the wheel slides away
+  to leave the wedge, the holes punch in one at a time while the counter ticks up, then the rind
+  darkens to this neighborhood's shade (about 5 seconds). With "reduce motion" on, the finished
+  cheese appears at once. Before each hole punches, a faint disc shows where it will open.
+- **Colors** come from the cheese swatches above; for Smoked Gouda the swatch is the rind.
+
 ## How this was designed, and what was skipped
 
 The plan asked for the `impeccable` design skill. Its full process interviews the owner, writes a
