@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { InstancedMesh, Matrix4 } from 'three'
-import { expect, test } from 'vitest'
+import { InstancedMesh, Matrix4, type Material, type Mesh, type Texture } from 'three'
+import { expect, test, vi } from 'vitest'
 import { buildCheese, cheeseParts, disposeCheese } from '../../src/cheese/CheeseModel.ts'
 import { CHEESE_TYPES, cheeseLook } from '../../src/cheese/params.ts'
 import { revealTimeline } from '../../src/cheese/reveal.ts'
@@ -70,21 +70,66 @@ test('under reduced motion the reveal has zero duration and lands on the final s
   expect(group.position.toArray()).toEqual([0, 0, 0])
 })
 
-test('the full reveal takes a few seconds and counts up to the hole count', () => {
-  const tl = revealTimeline(buildCheese(cheese('colby', 20), 'x'), { reducedMotion: false, onCount: () => {} })
+test('the full reveal takes a few seconds and its count climbs, one hole at a time, to the hole count', () => {
+  const counts: number[] = []
+  const group = buildCheese(cheese('colby', 20), 'x')
+  const tl = revealTimeline(group, { reducedMotion: false, onCount: (n) => counts.push(n) })
+  tl.pause()
   expect(tl.duration()).toBeGreaterThan(2)
   expect(tl.duration()).toBeLessThan(8)
+  for (let i = 1; i <= 400; i++) tl.progress(i / 400) // scrub through the whole reveal, callbacks on
+  expect(counts[0]).toBe(0)
+  expect(counts.at(-1)).toBe(20)
+  expect(counts.every((n, i) => i === 0 || n >= counts[i - 1])).toBe(true)
+  expect(new Set(counts).size).toBeGreaterThan(10) // it ticks through the values, not 0 then 20
+  const parts = cheeseParts(group)
+  expect(parts.plugs.visible).toBe(false)
+  expect(parts.rest?.visible).toBe(false)
+  expect(parts.materials.rind.color.equals(parts.materials.rindDark)).toBe(true)
   tl.kill()
 })
 
-test('disposeCheese releases every geometry and material', () => {
+test('holes: 0 builds a cheese with no cavities and reveals to a count of 0', () => {
+  for (const type of ['swiss', 'brick', 'fresh_curds'] as const) {
+    const group = buildCheese(cheese(type, 0), 'x')
+    expect(cheeseParts(group).holes.count, type).toBe(0)
+    expect(cheeseParts(group).plugs.count, type).toBe(0)
+    const counts: number[] = []
+    const tl = revealTimeline(group, { reducedMotion: false, onCount: (n) => counts.push(n) })
+    tl.progress(1)
+    expect(counts.at(-1), type).toBe(0)
+    tl.kill()
+  }
+})
+
+test('a pile of fresh curds takes all 60 holes, like every other cheese', () => {
+  for (const type of CHEESE_TYPES) {
+    expect(cheeseParts(buildCheese(cheese(type, 60), 'bay-view')).holes.count, type).toBe(60)
+  }
+})
+
+test('disposeCheese disposes every geometry, material, texture and instanced mesh, then empties the group', () => {
   const group = buildCheese(cheese('sharp_cheddar', 30), 'x')
-  let disposed = 0
+  revealTimeline(group, { reducedMotion: true, onCount: () => {} }) // rest and plugs are still in the group
+  const geometries = new Set<{ dispose(): void }>()
+  const materials = new Set<Material>()
+  const textures = new Set<Texture>()
+  const instanced = new Set<InstancedMesh>()
   group.traverse((o) => {
-    const mesh = o as InstancedMesh
-    if (mesh.isMesh) mesh.geometry.addEventListener('dispose', () => disposed++)
+    const m = o as Mesh
+    if (!m.isMesh) return
+    geometries.add(m.geometry)
+    if ((o as InstancedMesh).isInstancedMesh) instanced.add(o as InstancedMesh)
+    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
+      materials.add(mat)
+      for (const v of Object.values(mat)) if ((v as Texture)?.isTexture) textures.add(v as Texture)
+    }
   })
+  expect(instanced.size).toBe(3) // holes, plugs, crumbs
+  expect(textures.size).toBeGreaterThan(0) // the grain normal map
+  const spies = [...geometries, ...materials, ...textures, ...instanced].map((x) => [x, vi.spyOn(x, 'dispose')] as const)
   disposeCheese(group)
-  expect(disposed).toBeGreaterThan(3)
+  for (const [x, spy] of spies) expect(spy, (x as { name?: string }).name || x.constructor.name).toHaveBeenCalled()
   expect(group.children).toHaveLength(0)
+  expect(() => cheeseParts(group)).toThrow()
 })
