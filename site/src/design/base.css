@@ -169,23 +169,7 @@ p {
   max-inline-size: var(--measure);
 }
 
-/* Kinetic type: the active card's headline stretches out from condensed. Visible from frame one. */
-.card.is-active .kinetic {
-  animation: kinetic-stretch var(--dur-kinetic) var(--ease-out-expo) both;
-}
-
-@keyframes kinetic-stretch {
-  from {
-    font-stretch: 50%;
-    letter-spacing: 0.02em;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card.is-active .kinetic {
-    animation: none;
-  }
-}
+/* Kinetic type is GSAP (src/story/kinetic.ts): words rise inside their own clip, transforms only. */
 
 /* Progress: one segment per chapter, colored by the current card's surface. */
 .story-progress {

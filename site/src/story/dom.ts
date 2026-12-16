@@ -1,0 +1,37 @@
+// Small DOM helpers shared by the chapters. Text always goes in as textContent (data is never HTML).
+import { horizonSvg } from './horizon.ts'
+
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag)
+  if (className) node.className = className
+  if (text !== undefined) node.textContent = text
+  return node
+}
+
+/** The card's 3D/picture area, with the sunrise drawing underneath as the stand-in until a canvas arrives. */
+export function stage(extraClass = ''): HTMLElement {
+  const s = el('div', `card__stage ${extraClass}`.trim())
+  s.innerHTML = horizonSvg()
+  return s
+}
+
+export const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * Calls onChange(true/false) as `target` scrolls into / out of view or the tab is shown / hidden,
+ * so a WebGL scene only draws while someone can see it. Returns a stop function.
+ */
+export function watchVisible(target: Element, onChange: (visible: boolean) => void): () => void {
+  let inView = false
+  const update = () => onChange(inView && document.visibilityState === 'visible')
+  const io = new IntersectionObserver((entries) => {
+    inView = entries.some((e) => e.isIntersecting)
+    update()
+  })
+  io.observe(target)
+  document.addEventListener('visibilitychange', update)
+  return () => {
+    io.disconnect()
+    document.removeEventListener('visibilitychange', update)
+  }
+}

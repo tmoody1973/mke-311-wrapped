@@ -1,0 +1,278 @@
+/* Chapter pieces. Colors, type, radii and motion come from tokens.css and the card surface only. */
+
+.display--small {
+  font-size: min(var(--step-2), 12cqi);
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 700;
+}
+
+.facts--big {
+  font-size: var(--step-1);
+  line-height: 1.2;
+  gap: var(--space-2);
+}
+
+/* Daily chart: one series, so no legend; bars in the surface accent, labels in the muted text ink. */
+.daily-chart {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 22vh;
+}
+
+.daily-chart__bars rect:not(.daily-chart__hit) {
+  fill: var(--accent);
+}
+
+.daily-chart__hit {
+  fill: transparent;
+}
+
+.daily-chart__bars g:hover rect:not(.daily-chart__hit) {
+  fill: var(--fg);
+}
+
+.daily-chart__axis line {
+  stroke: var(--fg-muted);
+  stroke-width: 1;
+}
+
+.daily-chart__axis text {
+  fill: var(--fg-muted);
+  font-family: var(--font-text);
+  font-size: 11px;
+}
+
+.daily-chart__axis .daily-chart__peak {
+  fill: var(--fg);
+  font-weight: 700;
+}
+
+/* Burning Questions */
+.questions {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.questions li {
+  display: grid;
+  gap: 0;
+}
+
+.questions__count {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 900;
+  font-stretch: 72%;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.questions__q {
+  font-weight: 700;
+}
+
+/* Controls */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 48px;
+  padding: var(--space-2) var(--space-5);
+  border: 2px solid var(--fg);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--dur-quick) var(--ease-out-expo);
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button--primary {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.pick__status:empty {
+  display: none;
+}
+
+.pick__status {
+  font-weight: 700;
+}
+
+/* Neighborhood list: scrolls inside the card */
+.hood-list {
+  display: grid;
+  gap: var(--space-2);
+  min-block-size: 0;
+}
+
+.hood-list[hidden] {
+  display: none;
+}
+
+.hood-list__search {
+  min-block-size: 48px;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--fg);
+  border-radius: var(--radius-surface);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.hood-list__items {
+  max-block-size: 34vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  columns: 2 12ch;
+  column-gap: var(--space-4);
+}
+
+.hood-list__items a {
+  display: block;
+  padding-block: var(--space-2);
+  color: var(--fg);
+  font-weight: 700;
+  text-decoration: none;
+  break-inside: avoid;
+}
+
+.hood-list__items a:hover {
+  text-decoration: underline;
+}
+
+/* Phones: while the list is open it takes the map's room. */
+@media (max-width: 899px) {
+  .card.is-listing .card__stage {
+    display: none;
+  }
+}
+
+/* The shared map and the cheese draw over the stage's sunrise picture. */
+.map-canvas,
+.cheese-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: pan-y;
+}
+
+.map-popup {
+  position: absolute;
+  inset-inline-start: var(--x);
+  inset-block-start: var(--y);
+  z-index: 1;
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: 15rem;
+  padding: var(--space-3) var(--space-6) var(--space-3) var(--space-4);
+  border-radius: var(--radius-surface);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: var(--step--1);
+  translate: -50% calc(-100% - var(--space-3));
+}
+
+.map-popup.is-below {
+  translate: -50% var(--space-3);
+}
+
+.map-popup[hidden] {
+  display: none;
+}
+
+.map-popup__close {
+  position: absolute;
+  inset: var(--space-1) var(--space-1) auto auto;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--step-0);
+  cursor: pointer;
+}
+
+/* Ranked lists: label, count, and a bar whose length is the count's share of the top row. */
+.ranked {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranked li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.ranked li::after {
+  content: '';
+  grid-column: 1 / -1;
+  block-size: 6px;
+  inline-size: calc(var(--share) * 100%);
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.ranked__count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cheese */
+/* Counter and its note sit bottom-left, clear of the cheese and of the Next button on the right. */
+.cheese__holes {
+  position: absolute;
+  inset: auto calc(var(--gutter) + 64px) calc(var(--gutter) + var(--space-6)) var(--gutter);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 900;
+  font-stretch: 72%;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.cheese__holes-note {
+  position: absolute;
+  inset: auto calc(var(--gutter) + 64px) var(--gutter) var(--gutter);
+}

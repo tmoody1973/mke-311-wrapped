@@ -16,6 +16,9 @@ export interface CheeseStage {
   camera: PerspectiveCamera
   /** Points the camera so `objects`, as they are now, fill the view with a margin (kept on resize). */
   frame(objects: Object3D[], margin?: number): void
+  /** Stop / restart drawing (off-screen, hidden tab). Drawing starts running. */
+  pause(): void
+  resume(): void
   dispose(): void
 }
 
@@ -92,7 +95,8 @@ export function createCheeseStage(canvas: HTMLCanvasElement, background: Color |
   }
   const resize = new ResizeObserver(fit)
   resize.observe(canvas)
-  renderer.setAnimationLoop(() => renderer.render(scene, camera))
+  const draw = () => renderer.render(scene, camera)
+  renderer.setAnimationLoop(draw)
 
   return {
     scene, camera,
@@ -100,6 +104,8 @@ export function createCheeseStage(canvas: HTMLCanvasElement, background: Color |
       framed = { box: visibleBounds(objects), margin } // measured now: later moves (the reveal) don't reframe
       fit()
     },
+    pause: () => renderer.setAnimationLoop(null),
+    resume: () => renderer.setAnimationLoop(draw),
     dispose() {
       renderer.setAnimationLoop(null)
       resize.disconnect()

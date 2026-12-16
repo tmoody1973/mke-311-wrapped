@@ -10,6 +10,7 @@ import { CATEGORY_SWATCH, decodeDots, dotCategories } from './dots.ts'
 import { hoodIndex, toScene } from './geometry.ts'
 import { easeOutExpo, fitPosition } from './camera.ts'
 import { buildDots, buildOutline, buildStreets, buildTiles, buildGround, cssColor, paintTiles, type Tiles } from './layers.ts'
+import { instanceOnScreen, nearestInstance, tileAt } from './pick.ts'
 
 const FLIGHT_MS = 1600
 const DIM_OTHERS = 0.38 // brightness of the tiles that aren't the selected neighborhood
@@ -21,7 +22,6 @@ interface Flight {
   fromDims: number[]; toDims: number[]
   done: () => void
 }
-
 
 export class MapScene {
   private readonly renderer: WebGLRenderer
@@ -41,6 +41,8 @@ export class MapScene {
   private hoodCats: number[] = []
   private outline: LineSegments | null = null
   private tapListeners: ((dotIndex: number) => void)[] = []
+  private hoodTapListeners: ((slug: string) => void)[] = []
+  private running = false
   private pointerStart: [number, number] | null = null
   private disposed = false
 
@@ -75,9 +77,10 @@ export class MapScene {
     this.onResize()
     canvas.addEventListener('pointerdown', this.onPointerDown)
     canvas.addEventListener('pointerup', this.onPointerUp)
-    this.renderer.setAnimationLoop(() => this.frame())
+    this.resume()
     void this.loadCityDots()
-    ;(window as unknown as { __map?: MapScene }).__map = this // for inspection in dev tools and the paprika harness
+    // For dev tools, the paprika harness and the e2e dot-tap test (Playwright runs the dev server). Not in production.
+    if (import.meta.env.DEV) (window as unknown as { __map?: MapScene }).__map = this
   }
 
   /** Frames one neighborhood (dimming the rest), or the whole city for null. */
@@ -134,11 +137,32 @@ export class MapScene {
     this.tapListeners.push(cb)
   }
 
+  /** Called with a neighborhood's slug when its tile is tapped (and no dot was hit). */
+  onHoodTap(cb: (slug: string) => void): void { this.hoodTapListeners.push(cb) }
+
+  /** Client px of the shown neighborhood's dot `index`, or null (none shown / out of range). For tests and popups. */
+  dotScreenPoint(index: number): [number, number] | null {
+    if (!this.hoodDots || index < 0 || index >= this.hoodDots.count) return null
+    return instanceOnScreen(this.hoodDots, index, this.camera, this.canvas.getBoundingClientRect())
+  }
+
+  /** Stops drawing (off-screen, hidden tab). A flight in progress finishes on resume. */
+  pause(): void {
+    this.running = false
+    this.renderer.setAnimationLoop(null)
+  }
+
+  resume(): void {
+    if (this.running || this.disposed) return
+    this.running = true
+    this.renderer.setAnimationLoop(() => this.frame())
+  }
+
   dispose(): void {
     this.disposed = true
     this.flight?.done()
     this.flight = null
-    this.renderer.setAnimationLoop(null)
+    this.pause()
     this.resize.disconnect()
     this.canvas.removeEventListener('pointerdown', this.onPointerDown)
     this.canvas.removeEventListener('pointerup', this.onPointerUp)
@@ -151,6 +175,7 @@ export class MapScene {
     })
     this.renderer.dispose()
     this.tapListeners = []
+    this.hoodTapListeners = []
     const w = window as unknown as { __map?: MapScene }
     if (w.__map === this) delete w.__map
   }
@@ -264,24 +289,12 @@ export class MapScene {
   private readonly onPointerUp = (e: PointerEvent) => {
     const s = this.pointerStart
     this.pointerStart = null
-    if (!s || !this.hoodDots || Math.hypot(e.clientX - s[0], e.clientY - s[1]) > 8) return
-    const hit = this.nearestDot(e.clientX, e.clientY)
-    if (hit >= 0) this.tapListeners.forEach((cb) => cb(hit))
-  }
-
-  /** Index of the shown neighborhood dot nearest the screen point, within TAP_PX, or -1. */
-  private nearestDot(clientX: number, clientY: number): number {
-    const mesh = this.hoodDots as InstancedMesh
+    if (!s || Math.hypot(e.clientX - s[0], e.clientY - s[1]) > 8) return
     const rect = this.canvas.getBoundingClientRect()
-    const arr = mesh.instanceMatrix.array
-    const p = new Vector3()
-    let best = -1
-    let bestD = TAP_PX
-    for (let k = 0; k < mesh.count; k++) {
-      p.set(arr[k * 16 + 12], arr[k * 16 + 13], arr[k * 16 + 14]).project(this.camera)
-      const d = Math.hypot(rect.left + ((p.x + 1) / 2) * rect.width - clientX, rect.top + ((1 - p.y) / 2) * rect.height - clientY)
-      if (d < bestD) [best, bestD] = [k, d]
-    }
-    return best
+    const hit = this.hoodDots ? nearestInstance(this.hoodDots, this.camera, rect, e.clientX, e.clientY, TAP_PX) : -1
+    if (hit >= 0) return this.tapListeners.forEach((cb) => cb(hit))
+    if (this.hoodTapListeners.length === 0) return
+    const slug = tileAt(this.tiles, this.camera, rect, e.clientX, e.clientY)
+    if (slug) this.hoodTapListeners.forEach((cb) => cb(slug))
   }
 }

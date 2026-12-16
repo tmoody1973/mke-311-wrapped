@@ -1,10 +1,28 @@
 import './design/tokens.css'
 import './design/base.css'
+import './design/chapters.css'
 import { loadCity, loadMap, loadNeighborhood } from './data/load.ts'
+import type { Neighborhood } from './data/types.ts'
 import { setLang, t } from './i18n/i18n.ts'
-import { detectLang } from './router.ts'
-import { placeholderChapters } from './story/placeholders.ts'
-import { Story } from './story/Story.ts'
+import { detectLang, parseRoute, routeFor } from './router.ts'
+import { cheeseChapter } from './story/chapters/cheese.ts'
+import { citywideChapter } from './story/chapters/citywide.ts'
+import { pickChapter } from './story/chapters/pick.ts'
+import { questionsChapter } from './story/chapters/questions.ts'
+import { summaryChapter } from './story/chapters/summary.ts'
+import { titleChapter } from './story/chapters/title.ts'
+import { topRequestsChapter } from './story/chapters/topRequests.ts'
+import { yourHoodChapter } from './story/chapters/yourHood.ts'
+import { MapStage } from './story/mapStage.ts'
+import { type Chapter, Story } from './story/Story.ts'
+
+const PRELOAD_MAP_MS = 1500 // after the title is up, fetch three.js and the map so the map chapters open ready
+
+const chaptersFor = (hood: Neighborhood | undefined): Chapter[] => [
+  titleChapter(), citywideChapter(), questionsChapter(), pickChapter(),
+  ...(hood ? [yourHoodChapter(hood), topRequestsChapter(hood), cheeseChapter(hood)] : []),
+  summaryChapter(hood),
+]
 
 async function main(app: HTMLElement): Promise<void> {
   const lang = detectLang(navigator.languages, location.pathname)
@@ -12,7 +30,30 @@ async function main(app: HTMLElement): Promise<void> {
   document.title = t('site.title')
   try {
     const city = await loadCity()
-    new Story(app, placeholderChapters).mount({ city, lang, t })
+    const map = new MapStage(city)
+    let story: Story | null = null
+
+    const show = async (slug: string | null, jumpToHood: boolean): Promise<void> => {
+      const hood = slug === null ? undefined : await loadNeighborhood(slug).catch((err) => {
+        console.error(`Neighborhood "${slug}" failed to load; showing the citywide story`, err)
+        return undefined
+      })
+      story?.destroy()
+      const chapters = chaptersFor(hood)
+      story = new Story(app, chapters)
+      story.mount({ city, hood, lang, t, map, choose })
+      document.title = hood ? t('site.titleHood', { name: hood.name }) : t('site.title')
+      if (jumpToHood && hood) story.goTo(chapters.findIndex((c) => c.id === 'your-hood'), { instant: true })
+    }
+    // Picking a neighborhood swaps the story in place (no reload) and lands on its first chapter.
+    const choose = (slug: string): void => {
+      history.pushState(null, '', routeFor(lang, slug))
+      void show(slug, true)
+    }
+    window.addEventListener('popstate', () => void show(parseRoute(location.pathname).slug, false))
+
+    await show(parseRoute(location.pathname).slug, false)
+    setTimeout(() => void map.preload().catch((err) => console.error('Map preload failed', err)), PRELOAD_MAP_MS)
   } catch (err) {
     console.error('Story failed to start', err)
     const p = document.createElement('p')
@@ -23,7 +64,7 @@ async function main(app: HTMLElement): Promise<void> {
   }
 }
 
-// ponytail: dev view until Task 13 puts the map in the story. `?map` = the citywide map full screen,
+// ponytail: dev view (DEV only). `?map` = the citywide map full screen,
 // `?map=<slug>` = flown to that neighborhood with its own dots. The scene is on window.__map.
 async function mapView(app: HTMLElement, slug: string): Promise<void> {
   const [{ MapScene }, city, geo] = await Promise.all([import('./map/MapScene.ts'), loadCity(), loadMap()])
@@ -37,7 +78,7 @@ async function mapView(app: HTMLElement, slug: string): Promise<void> {
   }
 }
 
-// ponytail: dev view until Task 13 puts the cheese in the story. `?cheese` = all seven side by side;
+// ponytail: dev view (DEV only). `?cheese` = all seven side by side;
 // `?cheese=swiss&holes=12,60&rind=0.1,0.9&age=0.1,0.9` = one Swiss per comma value; `&reveal` loops
 // the reveal. Groups are on window.__cheese.
 async function cheeseView(app: HTMLElement, q: URLSearchParams): Promise<void> {

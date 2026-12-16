@@ -1,12 +1,18 @@
 import type { City, Neighborhood } from '../data/types.ts'
 import type { Lang } from '../router.ts'
 import type { t as translate } from '../i18n/i18n.ts'
+import { playKinetic } from './kinetic.ts'
+import type { MapStage } from './mapStage.ts'
 
 export interface StoryContext {
   city: City
   hood?: Neighborhood
   lang: Lang
   t: typeof translate
+  /** The one shared map (pick and your-neighborhood chapters). */
+  map: MapStage
+  /** Switch the story to this neighborhood (URL, data, remount). */
+  choose: (slug: string) => void
 }
 
 export interface Chapter {
@@ -15,6 +21,8 @@ export interface Chapter {
   render(el: HTMLElement, ctx: StoryContext): void
   enter?(): void
   leave?(): void
+  /** Free what render/enter made (WebGL, observers). Called when the story is torn down or remounted. */
+  dispose?(): void
 }
 
 const NEXT_KEYS = new Set(['ArrowDown', 'PageDown', ' '])
@@ -82,18 +90,19 @@ export class Story {
     window.addEventListener('keydown', this.onKey)
   }
 
-  goTo(index: number): void {
+  goTo(index: number, opts: { instant?: boolean } = {}): void {
     if (!this.scroller || this.cards.length === 0) return
     const i = Math.max(0, Math.min(this.cards.length - 1, index))
     if (i === (this.pending ?? this.active)) return // already there or already headed there
     this.pending = i
-    this.scroller.scrollTo({ top: this.cards[i].offsetTop, behavior: reducedMotion() ? 'auto' : 'smooth' })
+    this.scroller.scrollTo({ top: this.cards[i].offsetTop, behavior: opts.instant || reducedMotion() ? 'auto' : 'smooth' })
   }
 
   destroy(): void {
     this.observer?.disconnect()
     window.removeEventListener('keydown', this.onKey)
     this.observer = null
+    for (const chapter of this.chapters) chapter.dispose?.()
     this.active = -1
     this.pending = null
   }
@@ -133,6 +142,7 @@ export class Story {
     this.root.dataset.surface = card.dataset.surface
     this.segments.forEach((s, i) => s.toggleAttribute('data-done', i <= index))
     if (this.next) this.next.hidden = index === this.cards.length - 1
+    playKinetic(card)
     this.chapters[index].enter?.()
   }
 

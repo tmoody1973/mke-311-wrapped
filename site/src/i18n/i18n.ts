@@ -33,3 +33,21 @@ export function formatDateRange(start: string, end: string): string {
   const fmt = new Intl.DateTimeFormat(locales[current], { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
   return fmt.formatRange(new Date(`${start}T00:00:00Z`), new Date(`${end}T00:00:00Z`))
 }
+
+const utcDay = (iso: string) => new Date(`${iso}T00:00:00Z`)
+
+/** "Mon, Aug 24" / "lun, 24 ago" from an ISO date. */
+export const formatDay = (iso: string): string =>
+  new Intl.DateTimeFormat(locales[current], { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(utcDay(iso))
+
+/** "Aug 24, 2026" from an ISO date. */
+export const formatDate = (iso: string): string =>
+  new Intl.DateTimeFormat(locales[current], { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(utcDay(iso))
+
+/** "December" / "diciembre" (or "Dec" / "dic" with 'short') for month 1-12. */
+export const formatMonth = (month: number, style: 'long' | 'short' = 'long'): string =>
+  new Intl.DateTimeFormat(locales[current], { month: style, timeZone: 'UTC' }).format(new Date(Date.UTC(2026, month - 1, 1)))
+
+/** 0.0442 -> "4.4%". */
+export const formatPercent = (share: number): string =>
+  new Intl.NumberFormat(locales[current], { style: 'percent', maximumFractionDigits: 1 }).format(share)
