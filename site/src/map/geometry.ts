@@ -1,4 +1,4 @@
-// Pure map math, no three.js: heights, coordinates, point-in-neighborhood lookup.
+// Pure map math, no three.js: tint steps, coordinates, point-in-neighborhood lookup.
 //
 // SCENE UNITS: 1 scene unit = 1 km. map.json is in local meters (north = +y); the scene is
 // centered on the bounds' middle, east = +x, up = +y, north = -z (three.js "forward").
@@ -7,14 +7,16 @@ export type Bounds = [number, number, number, number]
 type Ring = [number, number][]
 
 export const METERS_PER_UNIT = 1000
-export const BASE_HEIGHT = 0.2
-const HEIGHT_RANGE = 2.8
+export const TINT_STEPS = 5
 
-/** Tile height in scene units: 0.2 for no rate (non-residential), up to 3.0 for the city's highest per-1k. */
-export function tileHeight(per1k: number | null, maxPer1k: number): number {
-  if (per1k === null || !(maxPer1k > 0)) return BASE_HEIGHT
-  const share = Math.min(Math.max(per1k / maxPer1k, 0), 1)
-  return BASE_HEIGHT + HEIGHT_RANGE * share
+/**
+ * Ground tint step for a requests-per-1,000 rate: 0..4 by quintile of `rates` (the city's residential
+ * neighborhoods), or -1 for null (nobody lives there to rank, so no rank color).
+ */
+export function per1kStep(rates: (number | null)[]): (per1k: number | null) => number {
+  const sorted = rates.filter((r): r is number => r !== null && Number.isFinite(r)).sort((a, b) => a - b)
+  const cuts = [1, 2, 3, 4].map((k) => sorted[Math.floor((k * sorted.length) / TINT_STEPS)])
+  return (r) => (r === null || sorted.length === 0 ? -1 : cuts.filter((c) => r >= c).length)
 }
 
 /** Local meters to scene [x, z]. */

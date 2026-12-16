@@ -3,10 +3,10 @@ from pathlib import Path
 import pytest
 
 from pipeline import sources
-from pipeline.sources import SOURCES, fetch
+from pipeline.sources import SOURCES, fetch, osm_pbf
 
 KEYS = {"requests_311", "mai", "mprop", "parcels", "neighborhoods",
-        "permits", "blocks", "water", "roads"}
+        "permits", "blocks", "water", "roads", "osm"}
 
 
 class FakeResp:
@@ -70,3 +70,14 @@ def test_ckan_url_resolved_at_fetch_time(tmp_path, monkeypatch):
     monkeypatch.setattr(sources.requests, "get", fake_get)
     fetch("mai", tmp_path)
     assert seen[-1] == "https://x/real.csv"
+
+
+def test_osm_pbf_env_override(tmp_path, monkeypatch):
+    local = tmp_path / "mke.osm.pbf"
+    local.write_bytes(b"pbf")
+    monkeypatch.setattr(sources.requests, "get", lambda *a, **k: (_ for _ in ()).throw(AssertionError("network used")))
+    monkeypatch.setenv("OSM_PBF", str(local))
+    assert osm_pbf(tmp_path / "raw") == local
+    monkeypatch.setenv("OSM_PBF", str(tmp_path / "missing.osm.pbf"))
+    with pytest.raises(FileNotFoundError):
+        osm_pbf(tmp_path / "raw")

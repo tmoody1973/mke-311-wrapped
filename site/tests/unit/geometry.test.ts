@@ -1,17 +1,13 @@
 import { expect, test } from 'vitest'
-import { hoodIndex, tileHeight, toScene } from '../../src/map/geometry.ts'
+import { hoodIndex, per1kStep, toScene } from '../../src/map/geometry.ts'
 
-test('tileHeight: null is the base height, the maximum is 3.0', () => {
-  expect(tileHeight(null, 100)).toBe(0.2)
-  expect(tileHeight(100, 100)).toBeCloseTo(3.0)
-  expect(tileHeight(50, 100)).toBeCloseTo(1.6)
-  expect(tileHeight(0, 100)).toBe(0.2)
-})
-
-test('tileHeight never leaves 0.2..3.0, even with bad input', () => {
-  expect(tileHeight(500, 100)).toBeCloseTo(3.0)
-  expect(tileHeight(-5, 100)).toBe(0.2)
-  expect(tileHeight(10, 0)).toBe(0.2)
+test('per1kStep: quintiles 0..4, null is -1 (no rank color)', () => {
+  const step = per1kStep([10, 20, 30, 40, 50, 60, 70, 80, 90, 100, null])
+  expect([10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(step)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4])
+  expect(step(null)).toBe(-1)
+  expect(step(5)).toBe(0)
+  expect(step(500)).toBe(4)
+  expect(per1kStep([null])(10)).toBe(-1)
 })
 
 test('toScene: km units, centered on bounds, north is -z', () => {

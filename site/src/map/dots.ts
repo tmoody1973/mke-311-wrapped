@@ -1,5 +1,6 @@
 // dots.bin decoding. Format (see data/load.ts): 6 bytes/record, little-endian:
 // uint16 x, uint16 y quantized across MapGeo.bounds, uint8 category, uint8 month.
+import type { Color, InstancedBufferAttribute, InstancedMesh } from 'three'
 import type { Bounds } from './geometry.ts'
 
 const RECORD = 6
@@ -37,3 +38,15 @@ export const CATEGORY_SWATCH: readonly string[] = [
   '--cheese-brick', // property
   '--cheese-fresh-curds', // other
 ]
+
+/** Writes each instance's swatch (by category) into its color; categories other than `only` are dimmed by `dim`. */
+export function paintDots(mesh: InstancedMesh, cats: ArrayLike<number>, swatches: Color[], only: number | null, dim: number): void {
+  const attr = mesh.instanceColor as InstancedBufferAttribute
+  const arr = attr.array as Float32Array
+  for (let k = 0; k < cats.length; k++) {
+    const c = swatches[cats[k]] ?? swatches[swatches.length - 1]
+    const d = only === null || cats[k] === only ? 1 : dim
+    arr.set([c.r * d, c.g * d, c.b * d], k * 3)
+  }
+  attr.needsUpdate = true
+}

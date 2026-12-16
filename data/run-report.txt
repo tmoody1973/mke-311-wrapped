@@ -9,4 +9,7 @@ map.json: 431.3 KB raw, 163.9 KB gz
 city.json: 69.9 KB raw, 12.4 KB gz
 dots.bin: 291.6 KB (49772 dots)
 largest neighborhood gz: 22.2 KB (bay-view)
-data dir total: 3753.3 KB
+buildings: 253725 in the city, 6088 in the skyline; height rule: height 298, levels 5230, mprop 147620, type 4403, area 96174
+buildings/city.bin: 311.3 KB raw, 183.9 KB gz
+buildings/<slug>.bin gz: min 0.3 KB, median 11.7 KB, max 121.2 KB
+data dir total: 10808.4 KB

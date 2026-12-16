@@ -4,16 +4,18 @@ The report holds aggregate numbers and file sizes only (no addresses, taxkeys or
 """
 import gzip
 import json
+import statistics
 import zipfile
 from pathlib import Path
 
 import duckdb
 
+from pipeline.buildings import emit_buildings, read_osm_buildings, read_parcel_stories, with_heights
 from pipeline.categories import load_categories
 from pipeline.emit import build_map, build_outputs, emit
 from pipeline.enrich import build_enriched
 from pipeline.geo import block_populations, load_neighborhoods, parcel_centroids
-from pipeline.sources import fetch
+from pipeline.sources import fetch, osm_pbf
 
 OUT = Path("site/public/data")
 REPORT = Path("data/run-report.txt")
@@ -30,7 +32,7 @@ def _kb(n: int) -> str:
 
 
 def main() -> None:
-    paths = {n: fetch(n) for n in ("requests_311", "mai", "parcels", "neighborhoods", "permits", "blocks", "water", "roads")}
+    paths = {n: fetch(n) for n in ("requests_311", "mai", "mprop", "parcels", "neighborhoods", "permits", "blocks", "water", "roads")}
     categories = load_categories()
     hoods_gdf = load_neighborhoods(paths["neighborhoods"])
     populations = block_populations(paths["blocks"], hoods_gdf)
@@ -40,12 +42,16 @@ def main() -> None:
     map_geo = build_map(hoods_gdf, paths["water"], paths["roads"])
     city, hoods, dots = build_outputs(con, hoods_gdf, populations, categories, report, map_geo["origin"])
     emit(OUT, city, hoods, map_geo, dots)
+    bldgs = with_heights(read_osm_buildings(osm_pbf(), hoods_gdf),
+                         read_parcel_stories(paths["parcels"], paths["mprop"]), hoods_gdf)
+    bcount = emit_buildings(OUT, bldgs, map_geo, list(hoods_gdf["slug"]))
 
     unknown = con.execute("select title, count(*) c from requests where excluded_reason is null group by 1 order by c desc, 1").fetchall()
     unknown = [(t, c) for t, c in unknown if t not in categories]
     gz = lambda p: len(gzip.compress(p.read_bytes()))
     nb_files = sorted((OUT / "neighborhoods").glob("*.json"))
     big = max(nb_files, key=gz)
+    hood_bins = sorted(gz(p) for p in (OUT / "buildings").glob("*.bin") if p.stem != "city")
     total = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
     lines = [
         f"EnrichReport: {report}",
@@ -60,6 +66,10 @@ def main() -> None:
         f"city.json: {_kb((OUT / 'city.json').stat().st_size)} raw, {_kb(gz(OUT / 'city.json'))} gz",
         f"dots.bin: {_kb((OUT / 'dots.bin').stat().st_size)} ({len(dots)} dots)",
         f"largest neighborhood gz: {_kb(gz(big))} ({big.stem})",
+        f"buildings: {bcount['buildings']} in the city, {bcount['skyline']} in the skyline; height rule: "
+        + ", ".join(f"{k} {v}" for k, v in bcount["rules"].items()),
+        f"buildings/city.bin: {_kb((OUT / 'buildings/city.bin').stat().st_size)} raw, {_kb(gz(OUT / 'buildings/city.bin'))} gz",
+        f"buildings/<slug>.bin gz: min {_kb(hood_bins[0])}, median {_kb(statistics.median(hood_bins))}, max {_kb(hood_bins[-1])}",
         f"data dir total: {_kb(total)}",
     ]
     REPORT.write_text("\n".join(lines) + "\n")

@@ -93,5 +93,5 @@
   "summary.copied": "Link copied.",
   "summary.pickAnother": "Pick another neighborhood",
   "summary.cutoff": "Requests from {range}.",
-  "summary.credits": "Data: City of Milwaukee Open Data and U.S. Census Bureau."
+  "summary.credits": "Data: City of Milwaukee Open Data and U.S. Census Bureau. Buildings © OpenStreetMap contributors (ODbL)."
 }

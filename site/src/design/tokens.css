@@ -42,8 +42,8 @@
   --cheese-sharp-cheddar: #f08a24;
   --cheese-fresh-curds: #fbf3d5;
 
-  /* The 3D map (read by src/map/ through cssColor; the building-mass map reuses these). A paper
-     model: kraft board, riso-blue tiles getting deeper with more requests, an overprinted lake. */
+  /* The 3D map (read by src/map/ through cssColor). A paper model: kraft board, a riso-blue ground
+     tinted deeper (five steps) with more requests per 1,000 residents, an overprinted lake. */
   --map-bg: var(--paper);
   --map-board: #e6dbc3; /* paper with a little ink: kraft card */
   --map-water: #0b4a75; /* riso blue overprinted with ink */
@@ -54,6 +54,12 @@
   --map-light: var(--paper);
   --map-shade: var(--ink);
   --map-highlight: var(--wax-red); /* "your neighborhood" outline */
+  /* Building masses: a card model printed flat, one tone per face: paper roofs, walls in three
+     densities of ink (toward, across and away from a low western sun) */
+  --map-roof: #fffaf0;
+  --map-wall-lit: #d8ccb2;
+  --map-wall: #8a7f6b;
+  --map-wall-shade: #3d3730;
 
   /* Print texture: grain (SVG noise tile) and halftone dots, both CSS only */
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");

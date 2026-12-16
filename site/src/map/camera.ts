@@ -1,10 +1,10 @@
 // Camera framing for the map: which way it looks, and how far back it stands to fit a box.
 import { type Box3, type PerspectiveCamera, Vector3 } from 'three'
 
-/** From the south; steeper and square-on on portrait screens so the tall city fills a phone. */
+/** From the south, low enough that building walls show; steeper and square-on on portrait screens so the tall city fills a phone. */
 function viewDir(aspect: number): Vector3 {
   const portrait = aspect < 1
-  const elevation = ((portrait ? 64 : 48) * Math.PI) / 180
+  const elevation = ((portrait ? 48 : 32) * Math.PI) / 180
   const yaw = portrait ? 0 : -0.12 // landscape: a quarter-turn from the southwest
   return new Vector3(Math.sin(yaw) * Math.cos(elevation), Math.sin(elevation), Math.cos(yaw) * Math.cos(elevation))
 }

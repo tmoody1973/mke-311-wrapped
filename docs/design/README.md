@@ -228,26 +228,38 @@ rare highlight color (here wax red) so "your neighborhood" is easy to find.
 
 ## The 3D map
 
-Screenshots: `map-390x844-city.png` (phone, whole city), `map-1440x900-city.png` (desktop, whole city),
-`map-390x844-bay-view.png` (phone, flown to Bay View with its own request dots).
+Screenshots (phones at DPR 2): `map-390x844-city.png` and `map-1440x900-city.png` (whole city),
+`map-390x844-bay-view.png` and `map-1440x900-bay-view.png` (flown to Bay View with its own request dots).
+Why buildings replaced the old extruded neighborhood tiles: `docs/decisions/011-building-masses-map.md`.
 
-- **A paper model.** The city sits on a kraft-paper board on the paper sheet, like a cut-paper
-  architect's model. Lake Michigan and the rivers are riso blue overprinted with ink (`#0b4a75`), so
-  the water is darker than any tile. A faint paper-colored street grid shows in the gaps. All map
-  colors are `--map-*` tokens in `tokens.css`; the building-mass map (next task) reuses them.
-- **Height = requests per 1,000 residents.** A neighborhood with no residents to divide by (the port,
-  industrial land) stays at the lowest height. Taller tiles are also a deeper riso blue (from 30% blue to full); a neighborhood with nobody to rank is kraft. One unit in the
-  scene is one kilometer, and the tallest tile is 3 km tall, about a sixth of the city's width.
-- **Wax.** Each tile has a rounded edge and a thin glossy coat, like the wax on a cheese, and a narrow
-  groove separates neighbors.
+- **A paper model of the real city.** Milwaukee's buildings stand on a kraft-paper board, like a card
+  architect's model. Citywide you see the skyline: every building at least 12 m tall or 600 m² in
+  footprint (about 6,100), so downtown's towers rise by the lake and the industrial valley and
+  apartment blocks show around it. Flying into a neighborhood adds every one of its buildings (Bay
+  View: about 10,000 houses, garages and shops), so houses show as blocks along the streets.
+- **Printed flat, not lit.** Each building face is one flat ink: paper roofs, and walls in three
+  densities (`--map-wall-lit`, `--map-wall`, `--map-wall-shade`) by which way they face a low western
+  sun. That reads like a riso print and costs the phone no lighting work.
+- **Heights are stretched.** Real heights would be a few pixels across a whole city on a phone, so
+  buildings are drawn 8 times taller citywide and 2.5 times taller in a neighborhood. The stretch
+  eases between the two during the flight.
+- **Ground tint = requests per 1,000 residents.** Each neighborhood's ground is one of five riso-blue
+  steps (30% blue to full), by fifths of the city's neighborhoods. A neighborhood with nobody living in
+  it to divide by (the port, industrial land, parks) is flat kraft, never a blue step, so it never
+  looks ranked. Lake Michigan and the rivers are riso blue overprinted with ink (`#0b4a75`).
 - **Dots are the cheese.** Every request is a dot in one of the cheese colors, by category (see
   `docs/decisions/008-map-blue-tiles-cheese-dots.md`): pothole Sharp Cheddar, sanitation Colby,
-  lighting Swiss, yard Limburger, property Brick, other Fresh Curds. Highlighting a category dims the rest.
-- **Your neighborhood.** Flying to one neighborhood dims all the others and draws a thin wax-red outline
-  around it. Its own dots are drawn larger, and a tap anywhere within 22 px of one counts.
-- **Camera.** Phones look down from the south, square-on and steep, so the tall city fills the screen;
-  wide screens get a lower three-quarter view from the southwest. Flights take 1.6 seconds and slow
-  as they land. With "reduce motion" on, the camera cuts instead of flying.
+  lighting Swiss, yard Limburger, property Brick, other Fresh Curds. They lie on the ground between
+  the buildings. Highlighting a category dims the rest.
+- **Your neighborhood.** Flying in fades the other neighborhoods' ground and the rest of the skyline
+  toward the paper, draws a thin wax-red outline, and shows the street grid. Its own dots are small
+  enough to sit between houses, and a tap anywhere within 22 px of one counts.
+- **Camera.** From the south, low enough that walls show: phones look down at 48° square-on so the
+  tall city fills the screen; wide screens get a lower 32° three-quarter view from the southwest.
+  Flights take 1.6 seconds and slow as they land. With "reduce motion" on, the camera cuts instead of
+  flying.
+- **Data.** Footprints are OpenStreetMap (ODbL, credited on the summary card); heights come from OSM
+  tags, else the parcel's recorded stories, else an estimate (`pipeline/buildings.py`).
 
 ## The 3D cheese
 

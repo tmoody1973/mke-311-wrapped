@@ -55,3 +55,9 @@ test('red and blue sheets cannot carry body text, which is why small text there 
     expect(Math.max(ratio('paper', bg), ratio('ink', bg))).toBeLessThan(BODY)
   }
 })
+
+test('grain opacity stays at or under 0.35, the value the rendered-contrast measurements were taken at', () => {
+  const v = Number(css.match(/--grain-opacity:\s*([0-9.]+)/)?.[1])
+  expect(v).toBeGreaterThan(0)
+  expect(v).toBeLessThanOrEqual(0.35)
+})

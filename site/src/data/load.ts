@@ -1,4 +1,4 @@
-import type { City, MapGeo, Neighborhood } from './types.ts'
+import type { BuildingsFile, City, MapGeo, Neighborhood } from './types.ts'
 
 const url = (path: string) => `${import.meta.env.BASE_URL}data/${path}`
 
@@ -24,4 +24,10 @@ export function loadNeighborhood(slug: string): Promise<Neighborhood> {
  */
 export async function loadDots(): Promise<DataView> {
   return new DataView(await (await get('dots.bin')).arrayBuffer())
+}
+
+/** buildings/<name>.bin: "city" (the skyline) or a neighborhood slug. Layout: data/types.ts, BuildingsFile. */
+export async function loadBuildings(name: string): Promise<BuildingsFile> {
+  if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`Invalid buildings file name: ${name}`)
+  return new DataView(await (await get(`buildings/${name}.bin`)).arrayBuffer())
 }

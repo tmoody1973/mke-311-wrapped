@@ -1,4 +1,5 @@
 """Source registry and cached fetch for raw input data."""
+import os
 from pathlib import Path
 from typing import NamedTuple
 
@@ -28,6 +29,8 @@ SOURCES: dict[str, Source] = {
     "blocks": Source(f"{TIGER}/TABBLOCK20/tl_2020_55_tabblock20.zip", "blocks.zip"),
     "water": Source(f"{TIGER}/AREAWATER/tl_2020_55079_areawater.zip", "water.zip"),
     "roads": Source(f"{TIGER}/ROADS/tl_2020_55079_roads.zip", "roads.zip"),
+    # OpenStreetMap buildings (ODbL 1.0), ~290 MB; OSM_PBF may point at a local .osm.pbf instead
+    "osm": Source("https://download.geofabrik.de/north-america/us/wisconsin-latest.osm.pbf", "wisconsin-latest.osm.pbf"),
 }
 
 
@@ -62,3 +65,13 @@ def fetch(name: str, raw_dir: Path = Path("data/raw"), force: bool = False) -> P
     finally:
         tmp.unlink(missing_ok=True)
     return dest
+
+
+def osm_pbf(raw_dir: Path = Path("data/raw")) -> Path:
+    """The OSM extract: $OSM_PBF if set (an existing .osm.pbf covering Milwaukee), else the cached download."""
+    local = os.environ.get("OSM_PBF")
+    if local:
+        if not Path(local).is_file():
+            raise FileNotFoundError(f"OSM_PBF does not point at a file: {local}")
+        return Path(local)
+    return fetch("osm", raw_dir)

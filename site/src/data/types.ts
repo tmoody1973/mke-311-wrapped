@@ -94,3 +94,17 @@ export interface MapGeo {
   water: [number, number][][]
   streets: [number, number][][]
 }
+
+/**
+ * buildings/city.bin (the skyline: buildings >= 12 m tall or >= 600 m2, footprints simplified 1.5 m) and
+ * buildings/<slug>.bin (every building in that neighborhood, simplified 0.75 m). Written by
+ * pipeline/buildings.py, decoded by src/map/buildings.ts. OSM-derived: ODbL 1.0 (LICENSE-buildings.txt).
+ * Little-endian, records back to back, no header. Per building:
+ *   uint16 height in decimeters
+ *   uint16 neighborhood index (into MapGeo.neighborhoods); records are sorted by it
+ *   uint16 n, the ring's vertex count (the ring closes implicitly; the first vertex is not repeated)
+ *   uint16 x0, uint16 y0: first vertex, quantized across MapGeo.bounds exactly like dots.bin
+ *   (n - 1) x [int16 dx, int16 dy]: each next vertex as a step in those quantized units
+ * Geometry and height only: no taxkey, owner or address.
+ */
+export type BuildingsFile = DataView
