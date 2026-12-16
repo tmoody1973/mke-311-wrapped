@@ -2,14 +2,17 @@ import { expect, test, type Page } from '@playwright/test'
 
 // Kinetic headlines split into masked word spans while they animate, then go back to plain text.
 // Runs the page's own kinetic module (Vite serves the same instance the story imported).
+// The title headline keeps one span per word for its poster colors (.title__word); only what
+// SplitText adds counts as "split".
 const HEADLINE = '#chapter-title .kinetic'
+const SPLIT = '*:not(.title__word)'
 const KINETIC = '/src/story/kinetic.ts'
 
 const headline = (page: Page) =>
-  page.evaluate((sel) => {
+  page.evaluate(([sel, split]) => {
     const node = document.querySelector<HTMLElement>(sel)!
-    return { text: node.textContent, spans: node.querySelectorAll('*').length }
-  }, HEADLINE)
+    return { text: node.textContent, spans: node.querySelectorAll(split).length }
+  }, [HEADLINE, SPLIT] as const)
 
 async function settled(page: Page) {
   await page.goto('/')
@@ -20,7 +23,7 @@ async function settled(page: Page) {
 
 /** Plays the title card's headline after each wait (ms), optionally stops it, and reports the result. */
 const run = (page: Page, waits: number[], stop: boolean) =>
-  page.evaluate(async ([sel, mod, waits, stop]) => {
+  page.evaluate(async ([sel, split, mod, waits, stop]) => {
     // the exact gsap instance the module uses (Vite rewrites the bare import to a deps URL)
     const src = await (await fetch(mod)).text()
     const { gsap } = await import(src.match(/["']([^"']*\/deps\/gsap\.js[^"']*)["']/)![1])
@@ -32,8 +35,8 @@ const run = (page: Page, waits: number[], stop: boolean) =>
     }
     if (stop) stopKinetic(card)
     const node = document.querySelector<HTMLElement>(sel)!
-    return { text: node.textContent, spans: node.querySelectorAll('*').length, tweens: gsap.globalTimeline.getChildren().length }
-  }, [HEADLINE, KINETIC, waits, stop] as const)
+    return { text: node.textContent, spans: node.querySelectorAll(split).length, tweens: gsap.globalTimeline.getChildren().length }
+  }, [HEADLINE, SPLIT, KINETIC, waits, stop] as const)
 
 // Three plays inside one animation window; the 3rd lands after the 1st tween ended (~1 s) while the
 // 2nd still runs. The last wait outlasts the whole animation.

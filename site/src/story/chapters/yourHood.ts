@@ -25,7 +25,7 @@ export function yourHoodChapter(hood: Neighborhood): Chapter {
     render(card, c) {
       ctx = c
       const { city, t } = c
-      card.dataset.surface = 'lake'
+      card.dataset.surface = 'paper'
       const ranked = city.neighborhoods.filter((n) => !n.nonResidential).length
       const rank = hood.nonResidential || hood.rankPer1k === null || hood.per1k === null
         ? t('hood.nonResidential', { name: hood.name })

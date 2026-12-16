@@ -18,7 +18,7 @@ function ranked(rows: { label: string; count: number }[]): HTMLOListElement {
 export const topRequestsChapter = (hood: Neighborhood): Chapter => ({
   id: 'top-requests',
   render(card, { city, lang, t }) {
-    card.dataset.surface = 'gold'
+    card.dataset.surface = 'yellow'
     const copy = el('div', 'card__copy')
     copy.append(el('h2', 'display display--small kinetic', t('top.heading', { name: hood.name })))
     if (hood.topRequests.length === 0) {

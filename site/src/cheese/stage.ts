@@ -1,5 +1,5 @@
 // Where a cheese is shown: renderer, light and camera, sized to its canvas. Lit like a food shot:
-// a warm key from the upper left, a cool lake-blue rim from behind, soft room reflections, and a
+// a warm key from the upper left, a riso-blue rim from behind, soft room reflections, and a
 // contact shadow on an invisible floor so it sits on whatever card colour is behind it.
 import {
   Box3, Color, DirectionalLight, HemisphereLight, InstancedMesh, Mesh, NeutralToneMapping, Object3D, PCFShadowMap,
@@ -16,6 +16,8 @@ export interface CheeseStage {
   camera: PerspectiveCamera
   /** Points the camera so `objects`, as they are now, fill the view with a margin (kept on resize). */
   frame(objects: Object3D[], margin?: number): void
+  /** Same framing, new margin (no re-measure): for pushing in once the cut wheel has gone. */
+  setMargin(margin: number): void
   /** Stop / restart drawing (off-screen, hidden tab). Drawing starts running. */
   pause(): void
   resume(): void
@@ -38,7 +40,7 @@ function visibleBounds(objects: Object3D[]): Box3 {
   return box
 }
 
-export function createCheeseStage(canvas: HTMLCanvasElement, background: Color | null = cssColor('--lake-deep')): CheeseStage {
+export function createCheeseStage(canvas: HTMLCanvasElement, background: Color | null = cssColor('--ink')): CheeseStage {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: background === null })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.toneMapping = NeutralToneMapping // keeps the cheese colours true to their swatches
@@ -54,13 +56,13 @@ export function createCheeseStage(canvas: HTMLCanvasElement, background: Color |
   room.dispose()
   pmrem.dispose()
 
-  scene.add(new HemisphereLight(cssColor('--cream'), cssColor('--lake-deep'), 0.35))
+  scene.add(new HemisphereLight(cssColor('--paper'), cssColor('--ink'), 0.35))
   const key = new DirectionalLight('#fff0d2', 3.2)
   key.castShadow = true
   key.shadow.mapSize.set(1024, 1024)
   key.shadow.bias = -0.0004
   key.shadow.normalBias = 0.02
-  const rim = new DirectionalLight(cssColor('--lake-light'), 1.4)
+  const rim = new DirectionalLight(cssColor('--riso-blue-light'), 1.4)
   scene.add(key, key.target, rim)
   const floor = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: 0.32 }))
   floor.receiveShadow = true
@@ -69,10 +71,7 @@ export function createCheeseStage(canvas: HTMLCanvasElement, background: Color |
 
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 200)
   let framed: { box: Box3; margin: number } | null = null
-  const fit = () => {
-    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1
-    renderer.setSize(w, h, false)
-    camera.aspect = w / h
+  const aim = () => {
     if (framed) {
       const box = framed.box
       const size = box.getSize(new Vector3()), center = box.getCenter(new Vector3())
@@ -93,6 +92,12 @@ export function createCheeseStage(canvas: HTMLCanvasElement, background: Color |
     }
     camera.updateProjectionMatrix()
   }
+  const fit = () => {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1
+    renderer.setSize(w, h, false)
+    camera.aspect = w / h
+    aim()
+  }
   const resize = new ResizeObserver(fit)
   resize.observe(canvas)
   const draw = () => renderer.render(scene, camera)
@@ -103,6 +108,10 @@ export function createCheeseStage(canvas: HTMLCanvasElement, background: Color |
     frame(objects, margin = 1.05) {
       framed = { box: visibleBounds(objects), margin } // measured now: later moves (the reveal) don't reframe
       fit()
+    },
+    setMargin(margin) {
+      if (framed) framed.margin = margin
+      aim()
     },
     pause: () => renderer.setAnimationLoop(null),
     resume: () => renderer.setAnimationLoop(draw),

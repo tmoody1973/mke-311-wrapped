@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,800..900&family=JetBrains+Mono:wght@500;800&display=block" rel="stylesheet">
+<style>
+:root{--night:#04080f;--deep:#0a1f38;--lake:#1b5fa8;--glowblue:#5fb4ff;--hot:#ff9f1c;--moon:#ffd27a;--white:#eaf2ff;--mute:#8aa6c8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{display:flex;gap:20px}
+.card{width:390px;height:844px;position:relative;overflow:hidden;color:var(--white);font-family:'JetBrains Mono',monospace;background:radial-gradient(100% 55% at 50% 62%,#0c2442 0%,var(--night) 70%)}
+.g{font-family:'Archivo';font-weight:900;font-stretch:112%;text-transform:uppercase;line-height:.9;letter-spacing:-.01em}
+.mono{font-family:'JetBrains Mono';font-weight:800}
+.hot{color:var(--hot);text-shadow:0 0 8px rgba(255,159,28,.9),0 0 26px rgba(255,120,0,.6),0 0 60px rgba(255,100,0,.35)}
+.lbl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.stars{position:absolute;inset:0 0 50% 0;background-image:radial-gradient(1px 1px at 20% 30%,#fff8 50%,transparent),radial-gradient(1px 1px at 70% 12%,#fff6 50%,transparent),radial-gradient(1px 1px at 85% 40%,#fff5 50%,transparent),radial-gradient(1px 1px at 40% 8%,#fff7 50%,transparent),radial-gradient(1px 1px at 60% 45%,#fff4 50%,transparent),radial-gradient(1.5px 1.5px at 12% 52%,#fff6 50%,transparent)}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <radialGradient id="moonfill" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#ffe7ad"/><stop offset=".7" stop-color="#ffc35a"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient>
+  <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>
+
+<section class="card" id="open">
+  <div class="stars"></div>
+  <div style="position:absolute;left:24px;right:24px;top:30px;display:flex;justify-content:space-between" class="lbl"><span>MKE / 311</span><span>43.04°N 87.91°W</span></div>
+  <div style="position:absolute;left:24px;right:24px;top:70px">
+    <h1 class="g" style="font-size:47px">Milwaukee<br>311 Wrapped</h1>
+    <div class="g" style="font-size:47px;color:transparent;-webkit-text-stroke:1.5px var(--glowblue);filter:drop-shadow(0 0 6px rgba(95,180,255,.7))">2026</div>
+    <p style="font-size:13px;line-height:1.55;color:var(--mute);margin-top:16px;max-width:300px;font-weight:500">What Milwaukee asked the city for,<br>Jan 1 – Dec 15, 2026</p>
+    <div class="mono hot" style="font-size:78px;letter-spacing:-.04em;margin-top:22px;line-height:1">50,067</div>
+    <div class="lbl" style="color:var(--white);margin-top:6px;font-size:13px">requests</div>
+  </div>
+  <!-- cheese moon over black water: moon glade + flag stripes as light lines + shoreline lights -->
+  <svg style="position:absolute;left:0;bottom:0" width="390" height="340" viewBox="0 0 390 340">
+    <g filter="url(#bloom)"><path d="M95 150A100 100 0 0 1 295 150Z" fill="url(#moonfill)"/></g>
+    <g fill="#7a3a00" opacity=".55"><circle cx="230" cy="96" r="16"/><circle cx="160" cy="112" r="11"/><circle cx="196" cy="70" r="7"/><circle cx="262" cy="132" r="7"/><circle cx="130" cy="138" r="5"/></g>
+    <g fill="#ffd27a" filter="url(#soft)" id="city"></g>
+    <rect x="0" y="150" width="390" height="190" fill="#030710"/>
+    <g id="glade" filter="url(#soft)"></g>
+    <g stroke="#5fb4ff" stroke-width="1.5" opacity=".55" filter="url(#soft)"><line x1="0" y1="204" x2="390" y2="204"/><line x1="0" y1="250" x2="390" y2="250"/><line x1="0" y1="300" x2="390" y2="300"/></g>
+  </svg>
+</section>
+
+<section class="card" id="share">
+  <div class="stars"></div>
+  <div style="position:absolute;left:24px;right:24px;top:30px;display:flex;justify-content:space-between" class="lbl"><span>MKE 311 Wrapped '26</span><span>42.99°N 87.89°W</span></div>
+  <div style="position:absolute;left:24px;right:24px;top:66px">
+    <div class="mono" style="font-size:24px;letter-spacing:.08em;color:var(--glowblue);text-shadow:0 0 10px rgba(95,180,255,.8)">BAY VIEW</div>
+    <h1 class="g" style="font-size:76px;margin-top:10px;text-shadow:0 0 18px rgba(234,242,255,.35)">You're<br>Swiss.</h1>
+  </div>
+  <svg style="position:absolute;left:60px;top:300px" width="270" height="200" viewBox="-20 -20 240 176">
+    <g filter="url(#bloom)">
+      <polygon points="12,80 150,22 196,50" fill="#2a1800" stroke="#ffc35a" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="12,80 196,50 196,118 12,132" fill="#1a1000" stroke="#ff9f1c" stroke-width="3.5" stroke-linejoin="round"/>
+    </g>
+    <g fill="none" stroke="#ffd27a" stroke-width="2.5" filter="url(#soft)"><ellipse cx="70" cy="100" rx="13" ry="10"/><ellipse cx="128" cy="88" rx="17" ry="13"/><ellipse cx="170" cy="104" rx="9" ry="7"/><ellipse cx="104" cy="118" rx="6" ry="5"/><ellipse cx="38" cy="116" rx="6" ry="5"/><ellipse cx="120" cy="45" rx="9" ry="4"/></g>
+  </svg>
+  <div style="position:absolute;left:24px;right:24px;top:520px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div><div class="mono hot" style="font-size:72px;letter-spacing:-.04em;line-height:1">287</div><div class="lbl" style="color:var(--white);margin-top:6px">potholes reported</div></div>
+    <div style="text-align:right"><div class="mono" style="font-size:40px;line-height:1;color:var(--white)">#18<span style="color:var(--mute);font-size:22px">/158</span></div><div class="lbl" style="margin-top:6px;line-height:1.5">neighborhoods<br>per resident</div></div>
+  </div>
+  <svg style="position:absolute;left:0;bottom:0" width="390" height="190" viewBox="0 0 390 190">
+    <g fill="#ffd27a" filter="url(#soft)" id="city2"></g>
+    <rect x="0" y="30" width="390" height="160" fill="#030710"/>
+    <g stroke="#5fb4ff" stroke-width="1.5" opacity=".5" filter="url(#soft)"><line x1="0" y1="62" x2="390" y2="62"/></g>
+  </svg>
+  <div style="position:absolute;left:24px;right:24px;bottom:30px">
+    <div class="g" style="font-size:30px;font-stretch:100%;white-space:nowrap;color:var(--hot);text-shadow:0 0 14px rgba(255,140,0,.6)">What's your hood?</div>
+    <div class="mono" style="font-size:15px;margin-top:8px;font-weight:500">mke311wrapped.vercel.app</div>
+  </div>
+</section>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function city(id,y,skip){const g=document.getElementById(id);let x=4,s=7;while(x<386){s=(s*9301+49297)%233280;const r=s/233280;if(!(skip&&x>skip[0]&&x<skip[1])){const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y-r*10);c.setAttribute('r',r>.8?1.8:1.1);c.setAttribute('opacity',.5+r*.5);g.appendChild(c)}x+=3+r*7}}
+city('city',148,[90,300]);city('city2',28);
+const gl=document.getElementById('glade');for(let i=0;i<14;i++){const y=160+i*13,w=150-i*8+(i%2?18:0),l=document.createElementNS(NS,'rect');l.setAttribute('x',195-w/2+(i%3-1)*8);l.setAttribute('y',y);l.setAttribute('width',w);l.setAttribute('height',3);l.setAttribute('rx',1.5);l.setAttribute('fill','#ffc35a');l.setAttribute('opacity',1-i*.06);gl.appendChild(l)}
+</script>
+</body></html>

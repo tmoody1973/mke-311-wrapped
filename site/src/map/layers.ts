@@ -48,9 +48,9 @@ export interface Tiles {
 export function buildTiles(geo: MapGeo, city: City): Tiles {
   const per1k = new Map(city.neighborhoods.map((n) => [n.slug, n.per1k]))
   const max = Math.max(...city.neighborhoods.map((n) => n.per1k ?? 0))
-  const low = cssColor('--lake')
-  const high = cssColor('--lake-light')
-  const none = cssColor('--lake-deep').lerp(low, 0.45)
+  const low = cssColor('--map-tile-low')
+  const high = cssColor('--map-tile-high')
+  const none = cssColor('--map-tile-none')
   const parts: BufferGeometry[] = []
   const tiles: Omit<Tiles, 'mesh'> = { slugs: [], heights: [], ranges: [], base: [] }
   let first = 0
@@ -114,14 +114,14 @@ export function buildGround(geo: MapGeo): Mesh[] {
   const thickness = 0.4
   const board = new Mesh(
     new BoxGeometry(x1 - x0, thickness, z1 - z0).translate((x0 + x1) / 2, -thickness / 2 - 0.03, (z0 + z1) / 2),
-    new MeshStandardMaterial({ color: cssColor('--lake-deep').lerp(cssColor('--lake'), 0.22), roughness: 0.9 }),
+    new MeshStandardMaterial({ color: cssColor('--map-board'), roughness: 0.9 }),
   )
   board.name = 'board'
   // Rivers overlap the lake polygon: each ring sits 2 m above the last so no two share a plane.
   const rings = geo.water.map((r, i) => new ShapeGeometry(shapeOf(r, geo.bounds), 1).rotateX(-Math.PI / 2).translate(0, i * 0.002, 0))
   const flat = mergeGeometries(rings)
   rings.forEach((g) => g.dispose())
-  const water = new Mesh(flat, new MeshBasicMaterial({ color: cssColor('--lake') }))
+  const water = new Mesh(flat, new MeshBasicMaterial({ color: cssColor('--map-water') }))
   water.name = 'lake'
   return [board, water] // water at y = 0, board top 3 cm (30 m) under it: no z-fighting
 }
@@ -137,7 +137,7 @@ export function buildStreets(geo: MapGeo): LineSegments {
     }
   }
   const g = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(pts, 3))
-  const lines = new LineSegments(g, new LineBasicMaterial({ color: cssColor('--lake-light'), transparent: true, opacity: 0.22 }))
+  const lines = new LineSegments(g, new LineBasicMaterial({ color: cssColor('--map-street'), transparent: true, opacity: 0.5 }))
   lines.name = 'streets'
   return lines
 }
@@ -163,7 +163,7 @@ export function buildDots(name: string, xyz: Float32Array, radius: number, round
   return mesh
 }
 
-/** Gold outline around a tile's top, the one highlight color for "your neighborhood". */
+/** Wax-red outline around a tile's top, the one highlight color for "your neighborhood". */
 export function buildOutline(rings: Ring[], h: number, b: Bounds): LineSegments {
   const pts: number[] = []
   for (const ring of rings) {
@@ -174,7 +174,7 @@ export function buildOutline(rings: Ring[], h: number, b: Bounds): LineSegments 
     }
   }
   const g = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(pts, 3))
-  const line = new LineSegments(g, new LineBasicMaterial({ color: cssColor('--gold') }))
+  const line = new LineSegments(g, new LineBasicMaterial({ color: cssColor('--map-highlight') }))
   line.name = 'selection'
   return line
 }

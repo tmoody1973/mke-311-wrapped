@@ -1,8 +1,9 @@
 import type { Neighborhood } from '../../data/types.ts'
 import { formatDateRange, formatNumber } from '../../i18n/i18n.ts'
 import { routeFor } from '../../router.ts'
-import { el, stage } from '../dom.ts'
+import { el } from '../dom.ts'
 import type { Chapter } from '../Story.ts'
+import { wedgeSvg } from '../wedge.ts'
 
 // ponytail: shares the link only. Task 14's shareNeighborhood() replaces this with the image file + analytics.
 async function shareLink(url: string, text: string, status: HTMLElement, copied: string): Promise<void> {
@@ -15,25 +16,45 @@ async function shareLink(url: string, text: string, status: HTMLElement, copied:
   }
 }
 
+/** A stat on a paper (or yellow) label: the big number in Bagel, its caption in mono. */
+function statChip(number: string, caption: string, yellow = false): HTMLElement {
+  const chip = el('p', `chip summary__stat${yellow ? ' chip--yellow' : ''}`)
+  chip.append(el('span', 'summary__stat-num', number), el('span', 'summary__stat-label', caption))
+  return chip
+}
+
+// The share card, recreated from docs/design/directions/wax-share.png: tape with the name, the
+// verdict, the cut-paper cheese, stats on labels, the "What's your hood?" sticker, the URL bar.
 export const summaryChapter = (hood: Neighborhood | undefined): Chapter => ({
   id: 'summary',
   render(card, { city, lang, t }) {
-    card.dataset.surface = 'lake'
+    card.dataset.surface = 'red'
+    card.classList.add('card--summary')
     const cheese = hood ? t(`cheese.${hood.cheese.type}`) : ''
-    const top = hood?.topRequests[0]
-    const type = top ? city.requestTypes[top.t] : undefined
-    const facts = el('ul', 'facts facts--big')
-    if (hood) {
-      facts.append(el('li', '', t('summary.requests', { count: formatNumber(hood.requests) })))
-      if (type) facts.append(el('li', '', t('summary.top', { request: lang === 'es' ? type.labelEs : type.title })))
-      facts.append(el('li', '', t('summary.cheese', { cheese })))
-    } else {
-      facts.append(
-        el('li', '', t('summary.requests', { count: formatNumber(city.total) })),
-        el('li', '', t('summary.cityCheese', { hoods: formatNumber(city.neighborhoods.length), cheeses: formatNumber(Object.keys(city.cheeseCounts).length) })),
-      )
+    const ranked = city.neighborhoods.filter((n) => !n.nonResidential).length
+
+    const head = el('div', 'card__copy summary__head')
+    head.append(
+      el('p', 'tape tape--name', hood ? hood.name : t('title.tape')),
+      el('h2', 'display summary__verdict kinetic', hood ? t('summary.verdict', { cheese }) : t('summary.cityHeading')),
+    )
+
+    const art = el('div', 'summary__art')
+    art.innerHTML = wedgeSvg(hood?.cheese.type ?? 'swiss')
+    const sticker = el('a', 'sticker summary__sticker', t('pick.heading'))
+    sticker.href = '#chapter-pick'
+    art.append(sticker)
+
+    const stats = el('div', 'summary__stats')
+    stats.append(statChip(formatNumber(hood ? hood.requests : city.total), t('summary.requestsLabel')))
+    if (hood?.rankPer1k != null && !hood.nonResidential) {
+      stats.append(statChip(t('summary.rankNumber', { rank: formatNumber(hood.rankPer1k) }), t('summary.rankLabel', { of: formatNumber(ranked) }), true))
+    } else if (!hood) {
+      const cheeses = formatNumber(Object.keys(city.cheeseCounts).length)
+      stats.append(statChip(formatNumber(city.neighborhoods.length), t('summary.hoodsLabel', { cheeses }), true))
     }
-    const status = el('p', 'note')
+
+    const status = el('p', 'chip note summary__status')
     status.setAttribute('aria-live', 'polite')
     const share = el('button', 'button button--primary', t('summary.share'))
     share.type = 'button'
@@ -41,16 +62,15 @@ export const summaryChapter = (hood: Neighborhood | undefined): Chapter => ({
       new URL(routeFor(lang, hood?.slug ?? null), location.origin).href,
       hood ? t('summary.shareText', { name: hood.name, cheese }) : t('summary.shareCityText'), status, t('summary.copied'),
     ))
-    const again = el('a', 'button', t('summary.pickAnother'))
-    again.href = '#chapter-pick'
     const actions = el('div', 'actions')
-    actions.append(share, again)
-    const copy = el('div', 'card__copy')
-    copy.append(
-      el('h2', 'display kinetic', hood ? t('summary.heading', { name: hood.name }) : t('summary.cityHeading')),
-      facts, actions, status,
+    actions.append(share, status)
+    stats.append(actions)
+
+    const foot = el('footer', 'summary__foot')
+    foot.append(
       el('p', 'note', `${t('summary.cutoff', { range: formatDateRange(city.period.start, city.period.end) })} ${t('summary.credits')}`),
+      el('p', 'summary__url', t('site.url')),
     )
-    card.append(copy, stage())
+    card.append(head, art, stats, foot)
   },
 })

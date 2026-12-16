@@ -8,9 +8,11 @@ const CATEGORY_OF: Partial<Record<CheeseType, Category>> = {
   swiss: 'pothole', limburger: 'sanitation', smoked_gouda: 'lighting', colby: 'yard', brick: 'property',
 }
 // Framing margins around the finished cheese (and its crumbs). A cut cheese starts as the whole wheel,
-// about twice the wedge's size, which overfilled a tight frame for the first ~1.5 s (T12): leave it room.
-const WHEEL_MARGIN = 1.4
-const MARGIN = 1.0
+// several times the wedge's size, so the camera starts wide and pushes in on the wedge once it is cut
+// free. A fixed wide frame left the finished wedge small, with an empty band above it (T13a).
+const WHEEL_MARGIN = 2.4
+const MARGIN = 0.85 // the box includes stray crumbs, so a hair under 1 still clears the wedge itself
+const PUSH_IN = 1.1 // seconds
 
 /** The line that says why this neighborhood got this cheese. */
 export function reasonLine(hood: Neighborhood, t: typeof tr): string {
@@ -36,9 +38,16 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
     canvas.parentElement?.querySelector('.horizon')?.remove() // the stand-in picture would show through too
     const cheese = buildCheese(hood.cheese, hood.slug)
     view.scene.add(cheese)
-    view.frame([cheese], cheeseParts(cheese).rest ? WHEEL_MARGIN : MARGIN) // measured on the finished cheese, before the reveal moves it
+    // Measured on the finished cheese, before the reveal moves it. Only a rolling wheel needs the wide
+    // start; with reduced motion the finished cheese appears at once in the tight frame.
+    const wheel = cheeseParts(cheese).rest !== null && !reducedMotion()
+    view.frame([cheese], wheel ? WHEEL_MARGIN : MARGIN)
     const out = counter
     const tl = revealTimeline(cheese, { reducedMotion: reducedMotion(), onCount: (n) => (out.textContent = tr('cheese.holes', { count: formatNumber(n) })) })
+    if (wheel) {
+      const zoom = { margin: WHEEL_MARGIN }
+      tl.to(zoom, { margin: MARGIN, duration: PUSH_IN, ease: 'power2.inOut', onUpdate: () => view.setMargin(zoom.margin) }, 'cut')
+    }
     const stopWatching = watchVisible(canvas, (visible) => (visible ? view.resume() : view.pause()))
     cleanup = () => {
       tl.kill()
@@ -51,27 +60,30 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
   return {
     id: 'cheese',
     render(card, { city, lang, t }: StoryContext) {
-      card.dataset.surface = 'cream'
+      card.dataset.surface = 'blue' // every cheese swatch, pale curds to dark gouda, reads on riso blue
       const name = t(`cheese.${hood.cheese.type}`)
       const rarest = hood.cheese.rarity === Math.min(...Object.values(city.cheeseCounts))
       const notes = [...new Set(hood.cheese.tastingNotes.map((n) => n[lang]))] // two request types can share a note
       counter = el('p', 'cheese__holes') // filled by the reveal as the holes punch in
+      // Small text can't sit on blue (paper on blue is 4.05 : 1), so it goes on a paper label.
+      const label = el('div', 'chip cheese__label')
+      label.append(el('p', '', reasonLine(hood, t)))
+      if (notes.length) label.append(el('p', '', t('cheese.notes', { notes: notes.join(', ') })))
+      label.append(el('p', 'note', t(rarest ? 'cheese.rarest' : 'cheese.rarity',
+        { count: formatNumber(hood.cheese.rarity), of: formatNumber(city.neighborhoods.length), cheese: name })))
       const copy = el('div', 'card__copy')
       copy.append(
-        el('p', 'lede', t('cheese.kicker', { name: hood.name })),
+        el('p', 'tape tape--name', t('cheese.kicker', { name: hood.name })),
         el('h2', 'display kinetic', name),
-        el('p', '', reasonLine(hood, t)),
-      )
-      if (notes.length) copy.append(el('p', '', t('cheese.notes', { notes: notes.join(', ') })))
-      copy.append(
-        el('p', 'note', t(rarest ? 'cheese.rarest' : 'cheese.rarity',
-          { count: formatNumber(hood.cheese.rarity), of: formatNumber(city.neighborhoods.length), cheese: name })),
+        label,
       )
       const s = stage('card__stage--cheese')
       canvas = el('canvas', 'cheese-canvas')
       canvas.setAttribute('role', 'img')
       canvas.setAttribute('aria-label', t('cheese.label', { cheese: name, name: hood.name }))
-      s.append(canvas, counter, el('p', 'cheese__holes-note note', t('cheese.holesNote')))
+      const tally = el('div', 'cheese__tally')
+      tally.append(counter, el('p', 'chip note', t('cheese.holesNote')))
+      s.append(canvas, tally)
       card.append(copy, s)
     },
     enter() {

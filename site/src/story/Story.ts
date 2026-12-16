@@ -17,7 +17,7 @@ export interface StoryContext {
 
 export interface Chapter {
   id: string
-  /** Fill the card. Set el.dataset.surface ('lake' | 'gold' | 'cream'); add a .card__copy and, optionally, a .card__stage. */
+  /** Fill the card. Set el.dataset.surface ('paper' | 'yellow' | 'ink' | 'red' | 'blue'; small text on red or blue goes on a .chip); add a .card__copy and, optionally, a .card__stage. */
   render(el: HTMLElement, ctx: StoryContext): void
   enter?(): void
   leave?(): void
@@ -116,7 +116,7 @@ export class Story {
     const el = document.createElement('section')
     el.className = 'card'
     el.id = `chapter-${chapter.id}`
-    el.dataset.surface = 'lake'
+    el.dataset.surface = 'paper'
     try {
       chapter.render(el, ctx)
     } catch (err) {

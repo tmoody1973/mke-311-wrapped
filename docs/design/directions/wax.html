@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Space+Mono:wght@700&display=block" rel="stylesheet">
+<style>
+:root{--red:#e23b2e;--yel:#ffd23f;--blue:#0078bf;--ink:#161412;--paper:#f6eedd}
+*{margin:0;padding:0;box-sizing:border-box}
+body{display:flex;gap:20px}
+.card{width:390px;height:844px;position:relative;overflow:hidden;font-family:'Space Mono',monospace;color:var(--ink)}
+.paper{background:var(--paper)}
+.red{background:var(--red)}
+.grain::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+.half{background-image:radial-gradient(circle,rgba(22,20,18,.22) 1.6px,transparent 2px);background-size:8px 8px}
+.bf{font-family:'Bagel Fat One',cursive;text-transform:uppercase;line-height:.88}
+.mis{text-shadow:4px 3px 0 var(--red)}
+.tape{display:inline-block;background:var(--ink);color:var(--paper);padding:4px 10px;font-size:13px;letter-spacing:.04em}
+.sticker{position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 0 5px var(--paper),5px 6px 0 5px var(--ink)}
+</style></head><body>
+
+<section class="card paper grain" id="open">
+  <div style="position:absolute;right:-70px;top:150px;width:260px;height:260px;border-radius:50%;background:var(--red)"></div><div class="half" style="position:absolute;right:-70px;top:150px;width:260px;height:260px;border-radius:50%"></div>
+  <div style="position:absolute;left:22px;right:22px;top:34px">
+    <div class="tape" style="transform:rotate(-2deg)">MKE · 311 · 2026</div>
+    <h1 class="bf mis" style="font-size:57px;margin-top:14px">Milwaukee</h1>
+    <div style="display:flex;align-items:flex-end;gap:10px;margin-top:2px">
+      <span class="bf" style="font-size:150px;color:var(--blue);text-shadow:5px 4px 0 var(--ink);line-height:.8">311</span>
+    </div>
+    <h1 class="bf mis" style="font-size:66px;margin-top:6px">Wrapped</h1>
+    <h1 class="bf" style="font-size:66px;color:var(--red);text-shadow:4px 3px 0 var(--ink)">2026</h1>
+    <p style="font-size:14px;line-height:1.45;margin-top:14px;max-width:230px">What Milwaukee asked the city for, Jan 1 – Dec 15, 2026</p>
+  </div>
+  <div class="sticker" style="right:24px;top:440px;width:128px;height:128px;background:var(--ink);color:var(--yel);transform:rotate(10deg)">
+    <span class="bf" style="font-size:31px">50,067</span><span style="font-size:13px;color:var(--paper)">requests</span>
+  </div>
+  <!-- cut-paper cheese sun + riso lake -->
+  <svg style="position:absolute;left:0;bottom:0" width="390" height="240" viewBox="0 0 390 240">
+    <defs><pattern id="ht" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.8" fill="#161412" opacity=".28"/></pattern>
+    <mask id="holes"><rect width="390" height="240" fill="#fff"/><circle cx="230" cy="70" r="20" fill="#000"/><circle cx="150" cy="96" r="15" fill="#000"/><circle cx="186" cy="38" r="9" fill="#000"/><circle cx="272" cy="118" r="11" fill="#000"/><circle cx="118" cy="132" r="8" fill="#000"/></mask></defs>
+    <g transform="rotate(-6 195 150)">
+      <path d="M70 150A125 125 0 0 1 320 150Z" fill="#161412" transform="translate(6 6)"/>
+      <path d="M70 150A125 125 0 0 1 320 150Z" fill="#ffd23f" mask="url(#holes)"/>
+      <path d="M70 150A125 125 0 0 1 320 150Z" fill="url(#ht)" mask="url(#holes)" clip-path="inset(0 0 0 50%)"/>
+    </g>
+    <path d="M0 150 C40 136 70 164 110 150 S180 136 220 150 S300 164 340 150 S380 140 390 146 V240 H0Z" fill="#0078bf"/>
+    <path d="M0 180 C40 166 70 194 110 180 S180 166 220 180 S300 194 340 180 S380 170 390 176 V240 H0Z" fill="#f6eedd"/>
+    <path d="M0 196 C40 182 70 210 110 196 S180 182 220 196 S300 210 340 196 S380 186 390 192 V240 H0Z" fill="#0078bf"/>
+    <path d="M0 222 C40 208 70 236 110 222 S180 208 220 222 S300 236 340 222 S380 212 390 218 V240 H0Z" fill="#f6eedd"/>
+    <path d="M0 150 C40 136 70 164 110 150 S180 136 220 150 S300 164 340 150 S380 140 390 146 V240 H0Z" fill="url(#ht)"/>
+  </svg>
+</section>
+
+<section class="card red grain" id="share">
+  <div class="half" style="position:absolute;inset:0;opacity:.5"></div>
+  <div style="position:absolute;left:22px;right:22px;top:34px">
+    <div class="tape" style="font-size:22px;padding:6px 14px;transform:rotate(-3deg);font-family:'Bagel Fat One';background:var(--paper);color:var(--ink)">BAY VIEW</div>
+    <h1 class="bf" style="font-size:98px;color:var(--yel);text-shadow:5px 5px 0 var(--ink);margin-top:16px">You're<br>Swiss.</h1>
+  </div>
+  <svg style="position:absolute;left:28px;top:330px;transform:rotate(-8deg)" width="300" height="210" viewBox="-8 0 216 150">
+    <defs><mask id="wh"><rect x="-10" y="0" width="230" height="150" fill="#fff"/><ellipse cx="70" cy="100" rx="13" ry="10" fill="#000"/><ellipse cx="128" cy="88" rx="17" ry="13" fill="#000"/><ellipse cx="170" cy="106" rx="9" ry="7" fill="#000"/><ellipse cx="104" cy="120" rx="6" ry="5" fill="#000"/><ellipse cx="120" cy="45" rx="10" ry="5" fill="#000"/><circle cx="196" cy="80" r="9" fill="#000"/><circle cx="60" cy="62" r="7" fill="#000"/></mask></defs>
+    <g transform="translate(7 7)" fill="#161412" mask="url(#wh)"><polygon points="12,80 150,22 196,50"/><polygon points="12,80 196,50 196,118 12,132"/></g>
+    <g stroke="#f6eedd" stroke-width="10" stroke-linejoin="round" fill="#f6eedd" mask="url(#wh)"><polygon points="12,80 150,22 196,50 196,118 12,132"/></g>
+    <g mask="url(#wh)"><polygon points="12,80 150,22 196,50" fill="#ffe680"/><polygon points="12,80 196,50 196,118 12,132" fill="#ffd23f"/><polygon points="104,66 196,50 196,118 104,125" fill="url(#ht2)"/></g>
+    <defs><pattern id="ht2" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#161412" opacity=".3"/></pattern></defs>
+  </svg>
+  <div style="position:absolute;left:22px;top:560px;display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+    <div style="background:var(--paper);padding:6px 12px;transform:rotate(-2deg);box-shadow:4px 4px 0 var(--ink)"><span class="bf" style="font-size:40px;vertical-align:middle">287</span> <span style="font-size:14px">potholes reported</span></div>
+    <div style="background:var(--yel);padding:6px 12px;transform:rotate(1.5deg);box-shadow:4px 4px 0 var(--ink)"><span class="bf" style="font-size:40px;vertical-align:middle">#18</span> <span style="font-size:13px;display:inline-block;vertical-align:middle;line-height:1.25">of 158 neighborhoods<br>per resident</span></div>
+  </div>
+  <div class="sticker" style="right:16px;top:452px;width:108px;height:108px;background:var(--blue);color:var(--paper);transform:rotate(12deg)"><span class="bf" style="font-size:21px;line-height:.95">What's<br>your<br>hood?</span></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--ink);color:var(--yel);display:flex;align-items:center;justify-content:center;font-size:17px">mke311wrapped.vercel.app</div>
+</section>
+</body></html>

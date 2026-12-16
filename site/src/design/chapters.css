@@ -1,7 +1,7 @@
 /* Chapter pieces. Colors, type, radii and motion come from tokens.css and the card surface only. */
 
 .display--small {
-  font-size: min(var(--step-2), 12cqi);
+  font-size: min(var(--step-2), calc(100cqi / (var(--chars, 9) * var(--display-em-per-char))));
 }
 
 .facts {
@@ -10,16 +10,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  font-family: var(--font-label);
+  font-size: var(--step--1);
   font-weight: 700;
 }
 
-.facts--big {
-  font-size: var(--step-1);
-  line-height: 1.2;
-  gap: var(--space-2);
-}
-
-/* Daily chart: one series, so no legend; bars in the surface accent, labels in the muted text ink. */
+/* Daily chart: one series, so no legend; bars in the surface accent, labels in the text ink. */
 .daily-chart {
   display: block;
   inline-size: 100%;
@@ -40,25 +36,25 @@
 }
 
 .daily-chart__axis line {
-  stroke: var(--fg-muted);
-  stroke-width: 1;
+  stroke: var(--fg);
+  stroke-width: 1.5;
 }
 
 .daily-chart__axis text {
-  fill: var(--fg-muted);
-  font-family: var(--font-text);
-  font-size: 11px;
+  fill: var(--fg);
+  font-family: var(--font-label);
+  font-size: var(--size-chart-label);
+  font-weight: 700;
 }
 
 .daily-chart__axis .daily-chart__peak {
   fill: var(--fg);
-  font-weight: 700;
 }
 
-/* Burning Questions */
+/* Burning Questions (ink sheet): the count is the loud part, the question reads under it. */
 .questions {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -66,27 +62,27 @@
 
 .questions li {
   display: grid;
-  gap: 0;
+  gap: var(--space-1);
 }
 
 .questions__count {
   font-family: var(--font-display);
-  font-size: var(--step-1);
-  font-weight: 900;
-  font-stretch: 72%;
-  color: var(--accent);
+  font-size: max(var(--size-large-min), var(--step-1));
   line-height: 1;
+  color: var(--number);
+  text-shadow: var(--misprint) 0 var(--number-shadow);
 }
 
 .questions__q {
   font-weight: 700;
 }
 
-/* Controls */
+/* Controls: cut-paper labels with a lifted ink shadow; pressing pushes them flat. */
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .button {
@@ -94,19 +90,26 @@
   align-items: center;
   min-block-size: 48px;
   padding: var(--space-2) var(--space-5);
-  border: 2px solid var(--fg);
+  border: 2px solid var(--ink);
   border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--fg);
-  font: inherit;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--lift) 0 var(--edge);
+  font-family: var(--font-label);
+  font-size: var(--step--1);
   font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  transition: transform var(--dur-quick) var(--ease-out-expo);
+  transition:
+    transform var(--dur-quick) var(--ease-out-expo),
+    box-shadow var(--dur-quick) var(--ease-out-expo);
 }
 
 .button:hover {
-  transform: translateY(-1px);
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--edge);
 }
 
 .button:disabled {
@@ -115,8 +118,7 @@
 }
 
 .button--primary {
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--cheese-yellow);
 }
 
 .pick__status:empty {
@@ -124,6 +126,8 @@
 }
 
 .pick__status {
+  font-family: var(--font-label);
+  font-size: var(--step--1);
   font-weight: 700;
 }
 
@@ -132,6 +136,7 @@
   display: grid;
   gap: var(--space-2);
   min-block-size: 0;
+  inline-size: 100%;
 }
 
 .hood-list[hidden] {
@@ -179,7 +184,7 @@
   }
 }
 
-/* The shared map and the cheese draw over the stage's sunrise picture. */
+/* The shared map and the cheese draw over the stage's cutout picture. */
 .map-canvas,
 .cheese-canvas {
   position: absolute;
@@ -200,8 +205,9 @@
   max-inline-size: 15rem;
   padding: var(--space-3) var(--space-6) var(--space-3) var(--space-4);
   border-radius: var(--radius-surface);
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--lift) 0 var(--wax-red);
   font-size: var(--step--1);
   translate: -50% calc(-100% - var(--space-3));
 }
@@ -217,20 +223,27 @@
 .map-popup__close {
   position: absolute;
   inset: var(--space-1) var(--space-1) auto auto;
+  display: grid;
+  place-items: center;
   inline-size: 32px;
   block-size: 32px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
-  font: inherit;
-  font-size: var(--step-0);
   cursor: pointer;
+}
+
+.map-popup__close svg {
+  inline-size: 18px;
+  block-size: 18px;
 }
 
 /* Ranked lists: label, count, and a bar whose length is the count's share of the top row. */
 .ranked {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  inline-size: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -248,31 +261,264 @@
 .ranked li::after {
   content: '';
   grid-column: 1 / -1;
-  block-size: 6px;
+  block-size: 10px;
   inline-size: calc(var(--share) * 100%);
-  border-radius: 3px;
   background: var(--accent);
+  box-shadow: 3px 3px 0 var(--edge);
 }
 
 .ranked__count {
+  font-family: var(--font-label);
   font-variant-numeric: tabular-nums;
 }
 
-/* Cheese */
-/* Counter and its note sit bottom-left, clear of the cheese and of the Next button on the right. */
-.cheese__holes {
+/* Title: the opening poster (docs/design/directions/wax-open.png) */
+.title__heading {
+  line-height: 0.88;
+}
+
+.title__word {
+  display: block;
+}
+
+.title__word + .title__word {
+  font-size: 1.15em;
+}
+
+.title__word.title__word--big {
+  margin-block: 0.02em 0.04em;
+  font-size: 2.6em; /* the huge "311" */
+  line-height: 0.8;
+  color: var(--riso-blue);
+  text-shadow: var(--misprint-big) 0 var(--ink);
+}
+
+.title__word--year {
+  color: var(--wax-red);
+  text-shadow: var(--misprint) 0 var(--ink);
+}
+
+.title__period {
+  font-size: var(--step--1);
+  max-inline-size: 26ch;
+}
+
+/* The red halftone sun behind the headline, half off the right edge. */
+.title__sun {
   position: absolute;
-  inset: auto calc(var(--gutter) + 64px) calc(var(--gutter) + var(--space-6)) var(--gutter);
+  inset-block-start: 18%;
+  inset-inline-end: -18%;
+  inline-size: min(67vw, 60vh);
+  aspect-ratio: 1;
+  border-radius: var(--radius-sticker);
+  background-color: var(--wax-red);
+  background-image: var(--halftone);
+  background-size: var(--halftone-size);
+}
+
+.title__sticker {
+  inset-block-start: 0;
+  inset-inline-end: calc(var(--gutter) + var(--space-2));
+  inline-size: 8rem;
+  aspect-ratio: 1;
   margin: 0;
+  background: var(--ink);
+  color: var(--cheese-yellow);
+  transform: rotate(10deg);
+}
+
+.title__sticker-num {
+  font-family: var(--font-display);
+  font-size: var(--size-large-min);
+  line-height: 1;
+}
+
+.title__sticker-label {
+  color: var(--paper);
+  font-family: var(--font-label);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+
+@media (min-width: 900px) {
+  .title__sun {
+    inset-inline-end: 4%;
+    inset-block-start: 10%;
+  }
+
+  .title__sticker {
+    inset-block-start: 12%;
+  }
+}
+
+/* Cheese: on riso blue, with the words on a paper label and the hole count under the cheese. */
+.cheese__label {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: var(--measure);
+}
+
+.card__stage--cheese {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The canvas takes the stage's room down to the tally, so the cheese sits right under the label. */
+.card__stage--cheese .cheese-canvas {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.cheese__tally {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: 0 calc(var(--gutter) + 64px) var(--gutter) var(--gutter); /* clear of the Next button */
+}
+
+.cheese__holes {
   font-family: var(--font-display);
   font-size: var(--step-2);
-  font-weight: 900;
-  font-stretch: 72%;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--accent);
+  color: var(--number);
+  text-shadow: var(--misprint) 0 var(--number-shadow);
 }
 
-.cheese__holes-note {
-  position: absolute;
-  inset: auto calc(var(--gutter) + 64px) var(--gutter) var(--gutter);
+.cheese__holes:empty {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .cheese__tally {
+    padding-inline-start: 0;
+  }
+}
+
+/* Summary: the share card (docs/design/directions/wax-share.png) */
+.card--summary {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: var(--space-4);
+  padding-block-end: 0;
+}
+
+.summary__head {
+  gap: var(--space-3);
+}
+
+.summary__verdict {
+  font-size: min(6.125rem, calc(100cqi / (var(--chars, 6) * var(--display-em-per-char))));
+  color: var(--display);
+  text-shadow: var(--misprint-big) 0 var(--display-shadow);
+}
+
+.summary__art {
+  position: relative;
+  min-block-size: 0;
+}
+
+.wedge {
+  display: block;
+  inline-size: min(100%, 22rem);
+  block-size: 100%;
+  margin-inline: auto;
+  transform: rotate(-8deg);
+}
+
+.summary__sticker {
+  inset: auto 0 0 auto;
+  inline-size: 7rem;
+  aspect-ratio: 1;
+  background: var(--riso-blue);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: var(--size-large-min);
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: rotate(12deg);
+}
+
+.summary__stats {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.summary__stat {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.summary__stat-num {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1;
+}
+
+.summary__stat-label {
+  max-inline-size: 22ch;
+  font-family: var(--font-label);
+  font-size: var(--step--1);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.summary__status:empty {
+  display: none;
+}
+
+/* The URL bar: ink strip across the foot, with the credits above the address. */
+.summary__foot {
+  display: grid;
+  gap: var(--space-1);
+  margin-inline: calc(-1 * var(--gutter));
+  padding: var(--space-3) var(--gutter);
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+}
+
+.summary__foot .note {
+  max-inline-size: none;
+}
+
+.summary__url {
+  color: var(--cheese-yellow);
+  font-family: var(--font-label);
+  font-size: var(--step-0);
+  font-weight: 700;
+}
+
+@media (min-width: 900px) {
+  .card.card--summary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'head art' 'stats art' 'foot foot';
+    align-items: start;
+    padding-block-end: 0;
+  }
+
+  .summary__head {
+    grid-area: head;
+  }
+
+  .summary__art {
+    grid-area: art;
+    align-self: stretch;
+  }
+
+  .summary__stats {
+    grid-area: stats;
+  }
+
+  .summary__foot {
+    grid-area: foot;
+  }
 }

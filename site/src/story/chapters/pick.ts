@@ -49,7 +49,7 @@ export function pickChapter(): Chapter {
     render(card, c) {
       ctx = c
       const { city, hood, t } = c
-      card.dataset.surface = 'cream'
+      card.dataset.surface = 'paper'
       const list = hoodList(c)
       const status = el('p', 'pick__status')
       status.setAttribute('aria-live', 'polite')

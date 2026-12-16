@@ -1,3 +1,5 @@
+> Superseded by 010 (`010-cheese-wax-pop-identity.md`): the look is now "Cheese Wax Pop". The reasoning below for a loud, share-first look still holds.
+
 # 007 — 311 Wrapped gets its own loud, share-first look
 
 **Decision** — The site has its own visual identity, built for posting: giant, squeezed, all-caps headlines; each card painted edge to edge in one color (Lake Michigan blue, cheese yellow or Cream City cream); and a cheese rising over the lake as the recurring picture. It does not reuse the calmer look of Tarik's civic tools.

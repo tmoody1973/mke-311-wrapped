@@ -11,7 +11,7 @@ export const questionKey = (title: string): string =>
 export const questionsChapter = (): Chapter => ({
   id: 'questions',
   render(card, { city, t }) {
-    card.dataset.surface = 'cream'
+    card.dataset.surface = 'ink'
     const list = el('ol', 'questions')
     for (const q of city.infoOnlyTop.slice(0, 5)) {
       const key = questionKey(q.title)

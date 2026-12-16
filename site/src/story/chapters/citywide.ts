@@ -56,7 +56,7 @@ export function dailyChart(city: City, t: typeof tr): SVGSVGElement {
 export const citywideChapter = (): Chapter => ({
   id: 'citywide',
   render(card, { city, t }) {
-    card.dataset.surface = 'gold'
+    card.dataset.surface = 'yellow'
     const range = formatDateRange(city.period.start, city.period.end)
     const copy = el('div', 'card__copy')
     const facts = el('ul', 'facts')

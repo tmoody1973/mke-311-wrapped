@@ -1,14 +1,20 @@
 // Small DOM helpers shared by the chapters. Text always goes in as textContent (data is never HTML).
 import { horizonSvg } from './horizon.ts'
 
+/** Letters in the longest word: .display / .number size themselves so that word fits the column. */
+export const longestWord = (text: string): number => Math.max(1, ...text.split(/\s+/).map((w) => [...w].length))
+
+const FITTED = /\b(display|number)\b/
+
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag)
   if (className) node.className = className
   if (text !== undefined) node.textContent = text
+  if (text !== undefined && FITTED.test(className)) node.style.setProperty('--chars', String(longestWord(text)))
   return node
 }
 
-/** The card's 3D/picture area, with the sunrise drawing underneath as the stand-in until a canvas arrives. */
+/** The card's 3D/picture area, with the cheese-sun-over-the-lake cutout underneath as the stand-in until a canvas arrives. */
 export function stage(extraClass = ''): HTMLElement {
   const s = el('div', `card__stage ${extraClass}`.trim())
   s.innerHTML = horizonSvg()

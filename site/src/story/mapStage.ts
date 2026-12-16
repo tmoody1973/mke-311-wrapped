@@ -6,6 +6,9 @@ import type { City, MapGeo, Neighborhood } from '../data/types.ts'
 import type { MapScene } from '../map/MapScene.ts'
 import { el, watchVisible } from './dom.ts'
 
+const CLOSE_SVG =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+
 export type MapMode =
   | { kind: 'pick'; onPick: (slug: string) => void }
   | { kind: 'hood'; hood: Neighborhood; describeDot: (index: number) => string[]; closeLabel: string }
@@ -67,7 +70,8 @@ export class MapStage {
     const host = this.canvas.parentElement
     const at = map.dotScreenPoint(index)
     if (mode?.kind !== 'hood' || !host || !at) return
-    const close = el('button', 'map-popup__close', '×')
+    const close = el('button', 'map-popup__close')
+    close.innerHTML = CLOSE_SVG // an icon, not a glyph: the only words are the i18n aria-label
     close.type = 'button'
     close.setAttribute('aria-label', mode.closeLabel)
     close.addEventListener('click', () => (this.popup.hidden = true))

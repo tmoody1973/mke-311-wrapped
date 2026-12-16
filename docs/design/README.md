@@ -1,112 +1,169 @@
 # Milwaukee 311 Wrapped — design decisions
 
 This page explains how the site looks and moves, and why, for someone who doesn't write code.
-The values themselves live in `site/src/design/tokens.css` (colors, sizes, spacing, timing) and
-`site/src/design/base.css` (how the cards are laid out). If this page and those files disagree,
-the files are what ships; fix this page.
+It is the design source of truth for later tasks (the share images included). The values themselves
+live in `site/src/design/tokens.css` (colors, type, sizes, texture, timing), `site/src/design/base.css`
+(the card layout and the five paper surfaces) and `site/src/design/chapters.css` (each chapter's
+pieces). If this page and those files disagree, the files are what ships; fix this page.
 
-Screenshots of the story shell (three stand-in chapters, real numbers from the data):
+**The look was chosen from mockups, and the mockups are the reference:** `docs/design/directions/`
+holds the four directions Tarik compared (`overview-share-cards.png`), and the chosen one, B, as
+HTML (`wax.html`) and pictures (`wax-open.png`, the opening card; `wax-share.png`, the share card;
+`compare-wax.png`, both). `compare-wax-built.png` puts the built title and summary cards next to them.
 
-- Phone, 390 × 844: `shell-390x844.png`, all cards: `shell-390x844-all-cards.png`
-- Desktop, 1440 × 900: `shell-1440x900.png`, all cards: `shell-1440x900-all-cards.png`
+Screenshots of the built story (real numbers, "reduce motion" on so every frame is final):
+
+- Phone, 390 × 844: `story-390x844-title.png`, `-citywide`, `-questions`, `-pick`, `-your-hood`,
+  `-your-hood-popup`, `-your-hood-nonresidential`, `-top-requests`, `-cheese`, `-cheese-swiss`,
+  `-summary`, `-summary-swiss`.
+- Desktop, 1440 × 900: `story-1440x900-your-hood.png`, `story-1440x900-cheese.png`.
+- `shell-*.png` are from the first story shell, in the retired "Flag sunrise" look; kept for history.
 
 ## The identity in one sentence
 
-**A cheese rising over Lake Michigan, told in huge squeezed type on full-color cards.**
+**A risograph-printed sticker sheet: Milwaukee's 311 year in fat, misprinted type on sheets of
+colored paper, with a cut-paper cheese sun sinking into the lake.**
 
-This is a provisional ruling (see `docs/decisions/007-own-loud-identity.md`): 311 Wrapped gets its
-own loud, share-first look rather than the restrained look of Tarik's civic tools. The reason is
-that the site only works if people post it. A card in an Instagram story gets about half a second,
-so the look has to read at thumbnail size and feel like Milwaukee at a glance.
+Chosen by Tarik on 2026-12-16 (option B, "Cheese Wax Pop", on Claude's recommendation), replacing
+the earlier "Flag sunrise" look. See `docs/decisions/010-cheese-wax-pop-identity.md`. The reason for
+a loud look at all is unchanged (`007`): the site only works if people post it, and a card in an
+Instagram story gets about half a second.
 
-Where it comes from, all Milwaukee:
+Where it comes from:
 
-- **Lake Michigan blue** — the city's whole east edge, and the deep blue of the People's Flag of Milwaukee.
-- **Cheese yellow** — the hook of the whole project, and the flag's gold sun.
-- **Cream City cream** — the pale yellow brick Milwaukee is nicknamed for.
-- **The sunrise over the lake** — the People's Flag shows a sun rising over the lake. Ours is a
-  Swiss wheel with holes in it. It appears on the cards now and is the stand-in for the 3D scene
-  on devices that can't run it.
-
-What it deliberately is not: Spotify's look copied (borrowed, and we'd lose the comparison), or a
-government dashboard (correct, tidy and never shared).
+- **Cheese wax.** The red wax on a Gouda or a Babybel, the yellow of the cheese inside.
+- **Risograph print.** The cheap, bright, slightly off-register printing of zines and gig posters:
+  flat inks, visible grain, halftone dots, the second color landing a few pixels off.
+- **Stickers and tape.** Labels slapped on at an angle, a round "What's your hood?" sticker. It reads
+  as something made by hand in Milwaukee, not by a dashboard.
+- **The cheese sun over the lake.** The People's Flag of Milwaukee shows a sun rising over the lake.
+  Ours is a cut-paper Swiss wheel sinking into wavy strips of riso-blue paper (Tarik asked to keep this).
 
 ## Color
 
-Every card is painted edge to edge in one of three "surfaces". There are no colored accents
-sprinkled on a white page: a whole card is the color. Spotify Wrapped works this way too, and it
-is what makes a screenshot recognizable from across the room.
+Five inks, exactly as in the mockup, and nothing in between. A card is one whole sheet of one of them.
 
 | Name | Hex | Used for |
 |---|---|---|
-| Lake deep | `#0b2d4f` | Lake surface background; text on cream and gold cards |
-| Lake | `#1f5fa6` | The lake in the sunrise picture; small secondary text on cream |
-| Lake light | `#8cc4ea` | Lake stripes; secondary text on lake cards |
-| Cheese gold | `#ffc629` | Gold surface background; the sun; big numbers on lake cards |
-| Cream City cream | `#f6eedb` | Cream surface background; main text on lake cards |
-| Ink | `#0a1b2e` | Main text on gold cards |
+| Wax red | `#e23b2e` | The share card's sheet; the title's sun and red year; misprint shadows on paper |
+| Cheese yellow | `#ffd23f` | A sheet; the cheese sun; big type on ink and blue; primary buttons; stat labels |
+| Riso blue | `#0078bf` | The cheese card's sheet; the lake; big numbers on paper; chart and list bars |
+| Ink | `#161412` | All body text on light sheets; a sheet; tape, stickers, offset shadows |
+| Paper | `#f6eedd` | The default sheet; labels (chips) on red and blue; text on ink |
 
-The three surfaces:
+Two derived colors exist for a reason each:
 
-| Surface | Background | Main text | Secondary text | Highlight |
-|---|---|---|---|---|
-| `lake` | Lake deep | Cream | Lake light | Cheese gold |
-| `gold` | Cheese gold | Ink | Lake deep | Lake deep |
-| `cream` | Cream | Lake deep | Lake | Lake deep |
+- **Lifted yellow `#ffd545`** is used only for big yellow type on the red sheet. The palette yellow
+  on wax red measures 2.97 : 1, a hair under the 3 : 1 that large text needs; this one step lighter
+  measures 3.03 and looks the same.
+- **Riso blue at 30% `#a9cbe3`** is the low end of the map's tile colors and the cheese's rim light.
 
-Each cheese also has its own color, for the 3D cheese, the cheese chapter and share images later:
+The five surfaces (`data-surface` on each card):
+
+| Surface | Sheet | Body text | Big type (offset shadow) | Big numbers | Used by |
+|---|---|---|---|---|---|
+| `paper` | Paper | Ink | Ink (red) | Riso blue (ink) | Title, Pick, Your hood |
+| `yellow` | Cheese yellow | Ink | Ink (red) | Riso blue (ink) | Citywide, Top requests |
+| `ink` | Ink | Paper | Paper (red) | Yellow (red) | Burning Questions |
+| `blue` | Riso blue | *on a paper chip* | Yellow (ink) | Yellow (ink) | Cheese |
+| `red` | Wax red | *on a paper chip* | Lifted yellow (ink) | Lifted yellow (ink) | Summary / share card |
+
+**Red and blue sheets cannot hold small text.** Neither ink nor paper reaches 4.5 : 1 on them
+(paper on red 3.71, ink on red 4.29, paper on blue 4.10, ink on blue 3.88). So, as in the mockup,
+every sentence on those cards sits on a paper or yellow label ("chip") with an ink shadow. A test
+(`site/tests/unit/contrast.test.ts`) fails if a token change breaks this.
+
+Each cheese also has its own swatch, for the 3D cheese, the cheese chapter and share images:
 Swiss `#f4dc7e`, Limburger `#d9c48a`, Smoked Gouda `#7a4a23`, Colby `#f2a541`, Brick `#e0b467`,
-Sharp Cheddar `#f08a24`, Fresh Curds `#fbf3d5`.
+Sharp Cheddar `#f08a24`, Fresh Curds `#fbf3d5`. None was changed for the new look: the 3D cheese sits
+on riso blue, where all seven read, pale curds and dark gouda included. The flat cheese wedge on the
+share card mixes the swatch half-and-half with cheese yellow so pale cheeses still read as cheese on red.
 
 ### Contrast (WCAG AA)
 
 WCAG AA (the accessibility standard the plan requires) asks for a contrast ratio of at least 4.5 : 1
-for normal text and 3 : 1 for large text and for the outlines of buttons. Every pair the site uses:
+for normal text and 3 : 1 for large text (24 px and up for a regular-weight face like Bagel Fat One)
+and for bars and outlines. Every pair the site uses, computed with the WCAG 2.x formula:
 
-| Text | On | Ratio | Passes for |
-|---|---|---|---|
-| Cream | Lake deep | 12.09 | all text |
-| Cheese gold | Lake deep | 8.89 | all text |
-| Lake light | Lake deep | 7.45 | all text |
-| Ink | Cheese gold | 11.05 | all text |
-| Lake deep | Cheese gold | 8.89 | all text |
-| Lake deep | Cream | 12.09 | all text |
-| Lake | Cream | 5.60 | all text |
-| Ink | Cream | 15.03 | all text |
-| Ink | Lake light | 9.26 | all text |
-| Cream | Lake | 5.60 | all text |
-| Ink | each cheese color except Smoked Gouda | 6.92 (Cheddar) to 15.62 (Curds) | all text |
-| Cream | Smoked Gouda | 6.42 | all text |
+| Text | On | Ratio | Needs | Where |
+|---|---|---|---|---|
+| Ink | Paper | 15.92 | 4.5 | Paper sheet text; every chip, label and name tape |
+| Paper | Ink | 15.92 | 4.5 | Ink sheet text; tape; map popup; the share card's URL bar |
+| Ink | Cheese yellow | 12.72 | 4.5 | Yellow sheet; yellow labels; buttons |
+| Cheese yellow | Ink | 12.72 | 4.5 | Numbers on ink; the title sticker; the URL |
+| Riso blue | Paper | 4.10 | 3 (large only) | Big numbers on paper (the "311") |
+| Paper | Riso blue | 4.10 | 3 (large only) | "What's your hood?" sticker (24 px) |
+| Wax red | Paper | 3.71 | 3 (large only) | The red "2026" |
+| Paper | Wax red | 3.71 | 3 (non-text) | Progress bars on red |
+| Riso blue | Cheese yellow | 3.28 | 3 (large / bars) | Big number and bars on yellow |
+| Cheese yellow | Riso blue | 3.28 | 3 (large only) | Cheese name and hole count on blue |
+| Lifted yellow | Wax red | 3.03 | 3 (large only) | The share card's verdict ("You're Swiss.") |
 
-One pair is **not allowed**: cheese gold on the middle lake blue (4.12) is too weak for normal text,
-so gold text never sits on the lake stripes. Ratios were computed with the WCAG 2.x formula.
+**Worst pair in use:** lifted yellow on wax red, 3.03 : 1, large type only, always with a thick ink
+offset shadow behind it. Pairs **not allowed**: any small text straight on red or blue (see above),
+and the palette yellow `#ffd23f` on red (2.97).
+
+The print grain lies over every card and darkens it by a few percent, the same for text and sheet;
+the ratios above are for the flat inks.
 
 ## Typefaces
 
-Both are free under the SIL Open Font License (license files sit next to them in
-`site/public/fonts/`), self-hosted (no font service is contacted when the page loads), and trimmed
-to the characters English and Spanish need: all of á é í ó ú ñ ü, the capitals, and ¿ ¡ are included.
+All three are free under the SIL Open Font License (license files sit next to them in
+`site/public/fonts/`), self-hosted (no font service is contacted when the page loads; a test checks
+that no request leaves the site), and trimmed to the characters English and Spanish need: all of
+á é í ó ú ñ ü and their capitals, ¿ ¡ º, curly quotes, dashes and the ellipsis.
 
 | Role | Face | Why | File size |
 |---|---|---|---|
-| Headlines and big numbers | **Anybody** (weight 100–900, width 50–150%) | A "variable" font: one file that can be squeezed narrow or stretched wide smoothly. Squeezed, it fits "MILWAUKEE" huge on a phone; the stretch is what makes the type move (see Motion). Heavy and friendly, closer to a cheese-shop sign than a newspaper. | 48.6 KB |
-| Everything you read | **Atkinson Hyperlegible Next** (weight 200–800) | Designed by the Braille Institute so letters that are easy to confuse (I, l, 1; 0, O) look different. Right for a civic dataset that has to be read by everyone, including on a cracked phone in the sun. | 30.5 KB |
+| Names, verdicts, big numbers | **Bagel Fat One** | Round, very fat, a little goofy: a cheese-shop sign printed at a zine shop. One weight, no variable axes, so nothing animates its shape. | 21.8 KB |
+| Labels, captions, stats, the URL, buttons, short headlines | **Space Mono Bold** | The typewriter voice of the mockup. Monospaced digits, so counts line up. | 13.4 KB |
+| Everything longer than a line or two | **Atkinson Hyperlegible Next** | Kept from the first look. Designed by the Braille Institute so letters that are easy to confuse look different. | 29.8 KB |
 
-**Fonts total: 79.1 KB**, about 5% of the 1.5 MB first-load budget on a phone. The whole shell today
-(fonts, code, styles and the city data, compressed as sent) is about 100 KB.
+**Why paragraphs stayed in Atkinson.** The brief allowed Space Mono for body text if it passed the
+readability bar. Looking at it on the phone screenshots: at body size Space Mono Bold is fine for one
+line ("requests to 311 from Bay View") and tiring for three sentences (the timeline note, the cheese's
+reason line, the privacy note): every letter takes the same width, so words lose their shapes and a
+long line becomes a grey bar. So short lines are mono, sentences are Atkinson.
 
-Sizes grow with the screen. Headlines are all caps, very heavy, squeezed to 72% width, and sized to
-their column (they never break mid-word). Big numbers use "tabular" digits (every digit the same
-width) so a counting number doesn't wobble.
+**Fonts total: 65.0 KB** (was 77.3 KB with Anybody, which is removed). Whole first load for
+`/n/bay-view/` on a phone, everything fetched in the first five seconds including the map: 707 KB
+compressed, was 716 KB.
+
+**How headlines fit.** Headlines are all caps. Bagel is wide (about 0.7 of its size per letter), so
+each headline is sized so its longest word fits its column, then capped (`--chars` in the CSS, set
+from the text). "MENOMONEE RIVER VALLEY" and "CUAJADA FRESCA" never break mid-word; a test checks
+two long cases.
+
+## Print texture
+
+All CSS and inline SVG: no image files.
+
+- **Grain:** a tile of SVG noise over every card, type and pictures included, at 35% (from the mockup).
+- **Halftone dots:** red and blue sheets carry a fine dot screen; the cheese sun, the lake and the share
+  wedge carry dots on their shaded side.
+- **Misprint:** big type has a second ink offset 4–5 px down and right (red under ink, ink under yellow).
+- **Stickers, tape and chips:** tilted a degree or three, each with an ink offset shadow, as if stuck on.
+- **Cut paper:** the cheese sun (title card, and under the map and cheese until they load) and the
+  share card's wedge are flat shapes with an ink shadow showing through their punched holes.
 
 ## Layout
 
-- **Phone (primary):** one chapter = one full screen, portrait. Words at the top, the picture (later
-  the 3D map or cheese) fills the rest and runs to the screen edges.
+- **Phone (primary):** one chapter = one full screen, portrait. Words at the top, the picture (the
+  3D map, the cheese, or the cut-paper sun) fills the rest and runs to the screen edges.
 - **Desktop (900 px and wider):** the same card splits in two: words on the left, picture on the
-  right, side by side. A card without a picture (like the big-number card) uses the whole width.
+  right. A card without a picture uses the whole width. The share card puts its stats under the
+  verdict on the left and the wedge and sticker on the right, with the URL bar across the foot.
 - Thin bars across the top show how far through the story you are, one bar per chapter.
-- A round arrow button in the corner goes to the next chapter; it disappears on the last one.
+- A round sticker with an arrow goes to the next chapter; it disappears on the last one.
+- **The share card** (`summary`) is built to look like `wax-share.png`, because the share images
+  (Task 14) are rendered from it: name on paper tape, the verdict "You're {cheese}." in yellow, the
+  cut-paper wedge, two stats on labels (requests; rank per resident, when the neighborhood has
+  residents to rank), the "What's your hood?" sticker (a link back to the picker), the Share button,
+  and an ink URL bar with the data credits.
+- **The cheese card** puts the hole count under the cheese and the words on one paper label, so the
+  cheese sits right under the label. A cut cheese (Swiss, Gouda...) starts wide enough to show the
+  whole wheel rolling in, then the camera pushes in on the wedge once it is cut free, so the finished
+  wedge fills its space instead of floating small in an empty band.
 
 ## Getting around
 
@@ -115,53 +172,56 @@ width) so a counting number doesn't wobble.
 - **Desktop keyboard:** ↓ / Page Down / Space go to the next chapter, ↑ / Page Up / Shift+Space go
   back, Home and End jump to the first and last. The arrow button is reachable with Tab.
 - When a chapter comes into view the site tells it so ("enter"), and when it leaves ("leave"). That
-  is the hook later chapters use to start and stop their animations, so nothing animates off screen.
+  is the hook chapters use to start and stop their animations, so nothing animates off screen.
 
 ## Motion
 
-- **One authored moment per card:** when a card arrives, its headline starts squeezed and stretches
-  out to its normal width over 0.9 seconds, slowing as it lands. The text is readable from the first
-  frame; it only changes shape.
-- Timing: quick feedback 160 ms, card color changes 520 ms, the headline stretch 900 ms. Movement
-  eases out (fast start, gentle stop).
+- **One authored moment per card:** when a card arrives, each word of its headline rises into place
+  inside its own little window, one after another (0.8 seconds, slowing as it lands). It moves the
+  words, never their shape: Bagel Fat One has no width or weight axis to animate.
+- Timing: quick feedback 160 ms, card color changes 520 ms, headline 0.8–0.9 s. Movement eases out
+  (fast start, gentle stop). Buttons press flat into their shadow on hover.
 - **Reduced motion.** If a phone or computer is set to "reduce motion" (an accessibility setting),
-  all of the above is switched off: no stretching type, instant jumps between chapters instead of
-  smooth scrolling, and (per the project rules) the cheese will be a still picture with no camera
-  flights. The words and numbers are exactly the same; only the movement goes.
+  all of that is off: headlines simply appear, chapters jump instead of scrolling smoothly, the cheese
+  appears finished with no reveal and no camera push, and the map camera cuts instead of flying. The
+  words and numbers are exactly the same; only the movement goes.
 
 ## Accessibility basics
 
 - Every number is real text on the page, not part of a picture, so screen readers read it and
-  translation tools can see it.
-- Every visible word comes from the English and Spanish string files (`site/src/i18n/`); nothing is
-  typed into the layout code. A test fails if the two files ever have different keys.
-- Keyboard focus shows as a thick outline in the card's text color, so it is visible on all three
-  surfaces. Text you select highlights in cheese gold.
-- The sunrise picture is marked decorative, so screen readers skip it.
+  translation tools can see it. The stickers and labels are real text too.
+- Every visible word comes from the English and Spanish string files (`site/src/i18n/`), the share
+  card's URL included; nothing is typed into the layout code. The map popup's close button is an
+  icon with a translated label. A test fails if the two files ever have different keys.
+- Keyboard focus shows as a thick outline in each sheet's own focus ink (ink on paper and yellow,
+  yellow on ink, red and blue), at least 3 : 1 against the sheet. Selected text highlights yellow.
+- The cut-paper pictures are marked decorative, so screen readers skip them.
 
 ## Borrowed from "Milwaukee in Miniature" (map only)
 
 `/Users/tarikmoody/Projects/mke3d/DESIGN.md` was read as a reference for the 3D map only; its look
 (dark rail, cream toolbar, amber, Barlow type) is not used here. Two rules carry over to the map
 chapters: the 3D city is the main thing on screen and labels never cover it, and selection uses one
-rare highlight color (here cheese gold, as there it was amber) so "your neighborhood" is easy to find.
+rare highlight color (here wax red) so "your neighborhood" is easy to find.
 
 ## The 3D map
 
 Screenshots: `map-390x844-city.png` (phone, whole city), `map-1440x900-city.png` (desktop, whole city),
 `map-390x844-bay-view.png` (phone, flown to Bay View with its own request dots).
 
-- **A model on a board.** The city sits on a dark board like an architect's model. Lake Michigan glows
-  down the east side; rivers glow the same blue. A faint street grid shows in the gaps.
+- **A paper model.** The city sits on a kraft-paper board on the paper sheet, like a cut-paper
+  architect's model. Lake Michigan and the rivers are riso blue overprinted with ink (`#0b4a75`), so
+  the water is darker than any tile. A faint paper-colored street grid shows in the gaps. All map
+  colors are `--map-*` tokens in `tokens.css`; the building-mass map (next task) reuses them.
 - **Height = requests per 1,000 residents.** A neighborhood with no residents to divide by (the port,
-  industrial land) stays at the lowest height. Taller tiles are also a lighter blue. One unit in the
+  industrial land) stays at the lowest height. Taller tiles are also a deeper riso blue (from 30% blue to full); a neighborhood with nobody to rank is kraft. One unit in the
   scene is one kilometer, and the tallest tile is 3 km tall, about a sixth of the city's width.
 - **Wax.** Each tile has a rounded edge and a thin glossy coat, like the wax on a cheese, and a narrow
   groove separates neighbors.
 - **Dots are the cheese.** Every request is a dot in one of the cheese colors, by category (see
   `docs/decisions/008-map-blue-tiles-cheese-dots.md`): pothole Sharp Cheddar, sanitation Colby,
   lighting Swiss, yard Limburger, property Brick, other Fresh Curds. Highlighting a category dims the rest.
-- **Your neighborhood.** Flying to one neighborhood dims all the others and draws a thin gold outline
+- **Your neighborhood.** Flying to one neighborhood dims all the others and draws a thin wax-red outline
   around it. Its own dots are drawn larger, and a tap anywhere within 22 px of one counts.
 - **Camera.** Phones look down from the south, square-on and steep, so the tall city fills the screen;
   wide screens get a lower three-quarter view from the southwest. Flights take 1.6 seconds and slow
@@ -183,19 +243,18 @@ values), `cheese-1440x900-two-swiss.png` (8 holes, young, pale rind beside 60 ho
 - **Real food, not a model.** The cut faces have a fine grain and a soft sheen, glow slightly in
   their shadows the way wax and cheese do, and carry a thin band of rind at the edges. The holes are
   real openings with depth (`docs/decisions/009-cheese-holes-without-csg.md`). The light is warm
-  from the upper left with a cool lake-blue rim from behind.
+  from the upper left with a pale riso-blue rim from behind.
 - **The reveal.** The whole wheel rolls in on its edge, tips over, the rest of the wheel slides away
   to leave the wedge, the holes punch in one at a time while the counter ticks up, then the rind
-  darkens to this neighborhood's shade (about 5 seconds). With "reduce motion" on, the finished
-  cheese appears at once. Before each hole punches, a faint disc shows where it will open.
+  darkens to this neighborhood's shade (about 5 seconds). Once the wedge is cut free the camera pushes
+  in on it (1.1 seconds). With "reduce motion" on, the finished cheese appears at once, already framed tight. Before each hole punches, a faint disc shows where it will open.
 - **Colors** come from the cheese swatches above; for Smoked Gouda the swatch is the rind.
 
 ## How this was designed, and what was skipped
 
-The plan asked for the `impeccable` design skill. Its full process interviews the owner, writes a
-`PRODUCT.md`, rolls competing design directions on a decision page and sends the build to a separate
-reviewer. This task ran as a sub-step with no way to ask Tarik questions and with instructions not
-to start reviewers of its own, so that interactive part was skipped. The direction came from the
-written brief and the controller's ruling instead, and the skill's quality checklist and its
-automatic checker (no findings) were applied to the result. If Tarik wants to see alternative
-directions, that round can still be run on its own.
+The first look ("Flag sunrise") came from a written brief without the owner in the loop. For this
+one Tarik compared four directions as finished share cards (`directions/overview-share-cards.png`)
+and chose B. The build recreates `wax.html` rather than re-deriving a look from words: the palette,
+the grain filter, the halftone, the misprint offsets, the sun, the lake waves and the wedge are its
+values and shapes, copied. Where the mockup could not be followed exactly, the reason is above
+(lifted yellow on red; small text on chips; paragraphs in Atkinson).

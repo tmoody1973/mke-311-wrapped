@@ -59,11 +59,11 @@ export class MapScene {
     canvas.setAttribute('role', 'img')
     canvas.setAttribute('aria-label', t('map.label'))
 
-    const deep = cssColor('--lake-deep')
-    this.scene.background = deep
-    this.scene.fog = new Fog(deep, 30, 90)
-    this.scene.add(new HemisphereLight(cssColor('--cream'), deep, 1.25))
-    const sun = new DirectionalLight(cssColor('--cream'), 1.7)
+    const bg = cssColor('--map-bg')
+    this.scene.background = bg
+    this.scene.fog = new Fog(bg, 30, 90)
+    this.scene.add(new HemisphereLight(cssColor('--map-light'), cssColor('--map-shade'), 1.25))
+    const sun = new DirectionalLight(cssColor('--map-light'), 1.7)
     sun.position.set(-6, 10, 7) // low winter sun from the southwest: lit south faces, shaded north
     this.scene.add(sun)
 
