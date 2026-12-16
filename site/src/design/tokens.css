@@ -1,0 +1,79 @@
+/* Milwaukee 311 Wrapped — design tokens. Why each value: docs/design/README.md */
+
+@font-face {
+  font-family: 'Anybody';
+  src: url('/fonts/anybody-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/atkinson-hyperlegible-next-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  /* Anchors: the lake and the cheese */
+  --lake-deep: #0b2d4f;
+  --lake: #1f5fa6;
+  --lake-light: #8cc4ea;
+  --gold: #ffc629;
+  --cream: #f6eedb; /* Cream City brick */
+  --ink: #0a1b2e;
+
+  /* One swatch per cheese, for the 3D cheese, cards and share images */
+  --cheese-swiss: #f4dc7e;
+  --cheese-limburger: #d9c48a;
+  --cheese-smoked-gouda: #7a4a23;
+  --cheese-colby: #f2a541;
+  --cheese-brick: #e0b467;
+  --cheese-sharp-cheddar: #f08a24;
+  --cheese-fresh-curds: #fbf3d5;
+
+  /* Type */
+  --font-display: 'Anybody', 'Arial Narrow', sans-serif;
+  --font-text: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --step--1: clamp(0.875rem, 0.84rem + 0.15vw, 0.95rem);
+  --step-0: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --step-1: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  --step-2: clamp(2rem, 1.5rem + 2.4vw, 3.25rem);
+  --step-display: clamp(3.75rem, 1.6rem + 10vw, 8.5rem);
+  --step-number: clamp(5rem, 2rem + 14vw, 16rem);
+  --leading-display: 0.86;
+  --leading-text: 1.45;
+  --tracking-display: -0.01em;
+
+  /* Space (one rhythm, 4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --gutter: clamp(1.25rem, 0.8rem + 2.5vw, 4rem);
+  --measure: 34ch;
+
+  /* Shape */
+  --radius-control: 999px;
+  --radius-surface: 14px;
+
+  /* Motion */
+  --dur-quick: 160ms;
+  --dur-card: 520ms;
+  --dur-kinetic: 900ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-quick: 0ms;
+    --dur-card: 0ms;
+    --dur-kinetic: 0ms;
+  }
+}

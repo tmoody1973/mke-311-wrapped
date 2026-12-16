@@ -1,0 +1,251 @@
+/* Reset, story shell, card layout, surfaces. Tokens live in tokens.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--lake-deep);
+  color: var(--cream);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: var(--leading-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--fg, var(--gold));
+  outline-offset: 4px;
+}
+
+/* Surfaces: every card owns one whole color field. Pairs are AA-checked in the README. */
+[data-surface='lake'] {
+  --bg: var(--lake-deep);
+  --fg: var(--cream);
+  --fg-muted: var(--lake-light);
+  --accent: var(--gold);
+}
+
+[data-surface='gold'] {
+  --bg: var(--gold);
+  --fg: var(--ink);
+  --fg-muted: var(--lake-deep);
+  --accent: var(--lake-deep);
+}
+
+[data-surface='cream'] {
+  --bg: var(--cream);
+  --fg: var(--lake-deep);
+  --fg-muted: var(--lake);
+  --accent: var(--lake-deep);
+}
+
+/* The story: one scroller, one card per viewport, native snap does the swipe. */
+.story-root {
+  position: fixed;
+  inset: 0;
+  color: var(--fg);
+}
+
+.story {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.story::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-5);
+  block-size: 100%;
+  padding: calc(var(--gutter) + var(--space-5)) var(--gutter) var(--gutter);
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: var(--bg);
+  color: var(--fg);
+  transition: background-color var(--dur-card) var(--ease-out-expo);
+}
+
+.card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+/* The stage bleeds to the card's edges so the lake meets the screen edge. */
+.card__stage {
+  position: relative;
+  min-block-size: 0;
+  margin-inline: calc(-1 * var(--gutter));
+  margin-block-end: calc(-1 * var(--gutter));
+}
+
+@media (min-width: 900px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-7);
+    padding-block: var(--space-8);
+  }
+
+  .card__stage {
+    align-self: stretch;
+    margin-inline-start: 0;
+    margin-block: calc(-1 * var(--space-8));
+  }
+
+  .card:not(:has(.card__stage)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Type roles */
+.display {
+  font-family: var(--font-display);
+  font-size: min(var(--step-display), 19cqi);
+  font-weight: 900;
+  font-stretch: 72%;
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+.number {
+  font-family: var(--font-display);
+  font-size: min(var(--step-number), 26cqi);
+  font-weight: 900;
+  font-stretch: 60%;
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--accent);
+}
+
+.lede {
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.2;
+  max-inline-size: var(--measure);
+  text-wrap: balance;
+}
+
+.note {
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+  max-inline-size: var(--measure);
+}
+
+/* Kinetic type: the active card's headline stretches out from condensed. Visible from frame one. */
+.card.is-active .kinetic {
+  animation: kinetic-stretch var(--dur-kinetic) var(--ease-out-expo) both;
+}
+
+@keyframes kinetic-stretch {
+  from {
+    font-stretch: 50%;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.is-active .kinetic {
+    animation: none;
+  }
+}
+
+/* Progress: one segment per chapter, colored by the current card's surface. */
+.story-progress {
+  position: absolute;
+  inset: var(--space-4) var(--gutter) auto;
+  z-index: 2;
+  display: flex;
+  gap: var(--space-1);
+  pointer-events: none;
+}
+
+.story-progress span {
+  flex: 1;
+  block-size: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.28;
+  transition: opacity var(--dur-quick) var(--ease-out-expo);
+}
+
+.story-progress span[data-done] {
+  opacity: 1;
+}
+
+.story-next {
+  position: absolute;
+  inset: auto var(--gutter) var(--gutter) auto;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  padding: 0;
+  border: 2px solid var(--fg);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    transform var(--dur-quick) var(--ease-out-expo),
+    opacity var(--dur-quick) var(--ease-out-expo);
+}
+
+.story-next:hover {
+  transform: translateY(2px);
+}
+
+.story-next[hidden] {
+  display: none;
+}
+
+.story-next svg {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+/* Sunrise over the lake (after the People's Flag of Milwaukee), with a cheese for a sun. */
+.horizon {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}

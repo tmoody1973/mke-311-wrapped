@@ -1,5 +1,15 @@
 {
   "site.title": "Milwaukee 311 Wrapped",
   "timeline.note": "La ciudad empezó a publicar todas las solicitudes a fines de agosto; antes, solo se publicaban algunas.",
-  "hello": "Hola, {name}"
+  "hello": "Hola, {name}",
+  "story.label": "El 2026 de Milwaukee en solicitudes al 311",
+  "story.next": "Siguiente",
+  "error.load": "No pudimos cargar los datos de la ciudad. Revisa tu conexión y vuelve a cargar la página.",
+  "error.chapter": "Esta parte de la historia no cargó. Sigue deslizando.",
+  "title.heading": "Milwaukee 311 Wrapped 2026",
+  "title.period": "Lo que Milwaukee le pidió a la ciudad, {range}",
+  "placeholder.total.lede": "solicitudes de servicio a la ciudad",
+  "placeholder.hood.heading": "¿Cuál es tu barrio?",
+  "placeholder.hood.lede": "{hoods} barrios. {cheeses} quesos. Uno de ellos es el tuyo.",
+  "placeholder.hood.note": "Las historias de cada barrio vienen en camino."
 }

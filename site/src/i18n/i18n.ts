@@ -27,3 +27,9 @@ export function t(key: string, vars?: Record<string, string | number>): string {
 }
 
 export const formatNumber = (n: number): string => new Intl.NumberFormat(locales[current]).format(n)
+
+/** "Jan 1 – Dec 15, 2026" from two ISO dates (YYYY-MM-DD, read as calendar days). */
+export function formatDateRange(start: string, end: string): string {
+  const fmt = new Intl.DateTimeFormat(locales[current], { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  return fmt.formatRange(new Date(`${start}T00:00:00Z`), new Date(`${end}T00:00:00Z`))
+}
