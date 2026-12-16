@@ -1,0 +1,10 @@
+.superpowers/
+.remember/
+.claude/
+data/raw/
+site/node_modules/
+site/dist/
+.vercel/
+__pycache__/
+.venv/
+.pytest_cache/
