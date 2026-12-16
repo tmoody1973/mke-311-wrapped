@@ -39,11 +39,11 @@ Building Needs Paint,property,Department of Neighborhood Services,Departamento d
 Bulky Large Item Owner Request,sanitation,Department of Public Works,Departamento de Obras Públicas,Recolección de artículos voluminosos,bulky item,mueble voluminoso
 Bulky Pickup & San Inspector Notification,sanitation,Department of Public Works,Departamento de Obras Públicas,Recolección voluminosa y aviso al inspector,curbside heap,montón en la acera
 Bulky Pickup - Skid Referral - Too Heavy (Field Use Only),other,Department of Public Works,Departamento de Obras Públicas,Artículo voluminoso demasiado pesado,,
-Bump in City Street or Alley,other,Department of Public Works,Departamento de Obras Públicas,Bulto en la calle o callejón,,
+Bump in City Street or Alley,pothole,Department of Public Works,Departamento de Obras Públicas,Bulto en la calle o callejón,street bump,bulto en la calle
 Bus Stops - Snow and Ice,other,Department of Public Works,Departamento de Obras Públicas,Nieve y hielo en parada de autobús,,
 Cable Identification,other,Department of Public Works,Departamento de Obras Públicas,Identificación de cables,,
 Cart Billing Inquiry,other,Department of Public Works,Departamento de Obras Públicas,Consulta de cobro de carritos,,
-"Cave-In, Sinkhole, or Void",other,Department of Public Works,Departamento de Obras Públicas,Hundimiento o sumidero,,
+"Cave-In, Sinkhole, or Void",pothole,Department of Public Works,Departamento de Obras Públicas,Hundimiento o sumidero,sinkhole,hundimiento
 Christmas Tree Pickup,yard,Department of Public Works,Departamento de Obras Públicas,Recolección de árboles de Navidad,spent pine,pino seco
 City Attorney Claim,other,City Attorney's Office,Fiscalía Municipal,Reclamo ante la Fiscalía Municipal,,
 City Clerk's Office Internal Transfer,other,City Clerk's Office,Oficina del Secretario Municipal,Transferencia a la Oficina del Secretario,,
@@ -79,7 +79,7 @@ Damaged Underground Facility,other,Department of Public Works,Departamento de Ob
 Damages to Sewers,other,Department of Public Works,Departamento de Obras Públicas,Daños al alcantarillado,,
 Day Care Operation,property,Department of Neighborhood Services,Departamento de Servicios Vecinales,Guardería sin licencia,home daycare,guardería en casa
 DCD Internal Transfer,other,Department of City Development,Departamento de Desarrollo de la Ciudad,Transferencia a Desarrollo de la Ciudad,,
-Dead Animal,other,Department of Public Works,Departamento de Obras Públicas,Animal muerto,,
+Dead Animal,sanitation,Department of Public Works,Departamento de Obras Públicas,Animal muerto,roadkill,animal muerto
 Defective Parking Meter,other,Department of Public Works,Departamento de Obras Públicas,Parquímetro defectuoso,,
 "Defective Wiring, Outlets or Fixtures",property,Department of Neighborhood Services,Departamento de Servicios Vecinales,Cableado o enchufes defectuosos,faulty wiring,cableado dudoso
 Dispatch Office X5561 or X2708 Internal Transfer,other,Department of Public Works,Departamento de Obras Públicas,Transferencia a la oficina de despacho,,
@@ -118,7 +118,7 @@ Garbage Supervisor Callback,sanitation,Department of Public Works,Departamento d
 Garbage Supervisor Notification,sanitation,Department of Public Works,Departamento de Obras Públicas,Aviso al supervisor de basura,,
 Gas Station / Gas Pump Issue,other,Health Department,Departamento de Salud,Problema en gasolinera,,
 Gates / Signals Problem,other,Department of Public Works,Departamento de Obras Públicas,Problema con barreras o señales,,
-Graffiti,other,Department of Neighborhood Services,Departamento de Servicios Vecinales,Grafiti,,
+Graffiti,property,Department of Neighborhood Services,Departamento de Servicios Vecinales,Grafiti,fresh graffiti,grafiti
 Graffiti Hotline X8715 Internal Transfer,other,Department of Neighborhood Services,Departamento de Servicios Vecinales,Transferencia a línea de grafiti,,
 Gutters Defective,property,Department of Neighborhood Services,Departamento de Servicios Vecinales,Canalones defectuosos,dangling gutter,canalón colgando
 Hanging Light Fixture,lighting,Department of Public Works,Departamento de Obras Públicas,Luminaria colgando,dangling light,luz colgante
@@ -241,7 +241,7 @@ Potholes,pothole,Department of Public Works,Departamento de Obras Públicas,Bach
 Private Tree Problems or Questions,other,Department of Neighborhood Services,Departamento de Servicios Vecinales,Árboles privados: problemas o preguntas,,
 Property Damage (Mailbox),other,Department of Public Works,Departamento de Obras Públicas,Daño a la propiedad (buzón),,
 Property Not Recorded Properly,property,Department of Neighborhood Services,Departamento de Servicios Vecinales,Propiedad mal registrada,,
-Rats or Rat Harborage,other,Health Department,Departamento de Salud,Ratas o madrigueras,,
+Rats or Rat Harborage,sanitation,Health Department,Departamento de Salud,Ratas o madrigueras,rat sightings,ratas
 Recurring Rummage Sales,property,Department of Neighborhood Services,Departamento de Servicios Vecinales,Ventas de garaje recurrentes,yard sale sprawl,venta de garaje sin fin
 Recycling Cart Collection Request: Cart Not at Collection Point,sanitation,Department of Public Works,Departamento de Obras Públicas,Carrito de reciclaje fuera del punto de recolección,stranded cart,carrito olvidado
 Recycling Cart Contaminated,sanitation,Department of Public Works,Departamento de Obras Públicas,Carrito de reciclaje contaminado,contaminated recycling,reciclaje contaminado
