@@ -11,5 +11,6 @@
   "placeholder.total.lede": "service requests to the city",
   "placeholder.hood.heading": "What's your hood?",
   "placeholder.hood.lede": "{hoods} neighborhoods. {cheeses} cheeses. One of them is yours.",
-  "placeholder.hood.note": "Neighborhood stories are on the way."
+  "placeholder.hood.note": "Neighborhood stories are on the way.",
+  "map.label": "3D map of Milwaukee's neighborhoods. Taller tiles made more 311 requests per 1,000 residents; Lake Michigan is on the right."
 }

@@ -146,6 +146,27 @@ width) so a counting number doesn't wobble.
 chapters: the 3D city is the main thing on screen and labels never cover it, and selection uses one
 rare highlight color (here cheese gold, as there it was amber) so "your neighborhood" is easy to find.
 
+## The 3D map
+
+Screenshots: `map-390x844-city.png` (phone, whole city), `map-1440x900-city.png` (desktop, whole city),
+`map-390x844-bay-view.png` (phone, flown to Bay View with its own request dots).
+
+- **A model on a board.** The city sits on a dark board like an architect's model. Lake Michigan glows
+  down the east side; rivers glow the same blue. A faint street grid shows in the gaps.
+- **Height = requests per 1,000 residents.** A neighborhood with no residents to divide by (the port,
+  industrial land) stays at the lowest height. Taller tiles are also a lighter blue. One unit in the
+  scene is one kilometer, and the tallest tile is 3 km tall, about a sixth of the city's width.
+- **Wax.** Each tile has a rounded edge and a thin glossy coat, like the wax on a cheese, and a narrow
+  groove separates neighbors.
+- **Dots are the cheese.** Every request is a dot in one of the cheese colors, by category (see
+  `docs/decisions/008-map-blue-tiles-cheese-dots.md`): pothole Sharp Cheddar, sanitation Colby,
+  lighting Swiss, yard Limburger, property Brick, other Fresh Curds. Highlighting a category dims the rest.
+- **Your neighborhood.** Flying to one neighborhood dims all the others and draws a thin gold outline
+  around it. Its own dots are drawn larger, and a tap anywhere within 22 px of one counts.
+- **Camera.** Phones look down from the south, square-on and steep, so the tall city fills the screen;
+  wide screens get a lower three-quarter view from the southwest. Flights take 1.6 seconds and slow
+  as they land. With "reduce motion" on, the camera cuts instead of flying.
+
 ## How this was designed, and what was skipped
 
 The plan asked for the `impeccable` design skill. Its full process interviews the owner, writes a

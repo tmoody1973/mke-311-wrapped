@@ -11,5 +11,6 @@
   "placeholder.total.lede": "solicitudes de servicio a la ciudad",
   "placeholder.hood.heading": "¿Cuál es tu barrio?",
   "placeholder.hood.lede": "{hoods} barrios. {cheeses} quesos. Uno de ellos es el tuyo.",
-  "placeholder.hood.note": "Las historias de cada barrio vienen en camino."
+  "placeholder.hood.note": "Las historias de cada barrio vienen en camino.",
+  "map.label": "Mapa 3D de los barrios de Milwaukee. Los bloques más altos hicieron más solicitudes al 311 por cada 1,000 residentes; el lago Michigan está a la derecha."
 }
