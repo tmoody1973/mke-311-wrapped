@@ -91,8 +91,20 @@
   "summary.share": "Share",
   "summary.shareText": "{name} got {cheese} in Milwaukee 311 Wrapped. What's your hood?",
   "summary.shareCityText": "Milwaukee 311 Wrapped 2026. What's your hood?",
-  "summary.copied": "Link copied.",
   "summary.pickAnother": "Pick another neighborhood",
   "summary.cutoff": "Requests from {range}.",
-  "summary.credits": "Data: City of Milwaukee Open Data and U.S. Census Bureau. Buildings © OpenStreetMap contributors (ODbL)."
+  "summary.credits": "Data: City of Milwaukee Open Data and U.S. Census Bureau. Buildings © OpenStreetMap contributors (ODbL).",
+  "share.challenge": "What's your hood?",
+  "share.stat.pothole": "potholes reported",
+  "share.stat.sanitation": "garbage & recycling calls",
+  "share.stat.lighting": "streetlight calls",
+  "share.stat.yard": "yard waste calls",
+  "share.stat.property": "building & property calls",
+  "share.stat.permits": "new-construction permits",
+  "share.stat.per1k": "requests per 1,000 residents",
+  "share.done.shared": "Shared. Now ask them theirs.",
+  "share.done.downloaded": "Image saved. Link copied.",
+  "share.done.copied": "Link copied.",
+  "share.failed": "Sharing didn't work. Try again, or copy the address from your browser.",
+  "share.ogDescription": "{name} got {cheese}: Milwaukee's 2026 in 311 requests, one cheese per neighborhood. What's your hood?"
 }

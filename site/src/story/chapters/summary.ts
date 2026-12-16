@@ -1,18 +1,39 @@
 import type { Neighborhood } from '../../data/types.ts'
-import { formatDateRange, formatNumber } from '../../i18n/i18n.ts'
-import { routeFor } from '../../router.ts'
+import { formatDateRange, formatNumber, t as tr } from '../../i18n/i18n.ts'
+import { routeFor, type Lang } from '../../router.ts'
+import { trackShare } from '../../share/analytics.ts'
+import { shareNeighborhood } from '../../share/share.ts'
 import { el } from '../dom.ts'
 import type { Chapter } from '../Story.ts'
 import { wedgeSvg } from '../wedge.ts'
 
-// ponytail: shares the link only. Task 14's shareNeighborhood() replaces this with the image file + analytics.
-async function shareLink(url: string, text: string, status: HTMLElement, copied: string): Promise<void> {
+const SHARE_FORMAT = 'story' // the tall image: what Instagram and WhatsApp stories take, and fine in a chat
+
+/** The citywide card has no image of its own: it shares the link. */
+async function shareCityLink(lang: Lang, text: string): Promise<'shared' | 'copied'> {
+  const url = new URL(routeFor(lang, null), location.origin).href
+  let result: 'shared' | 'copied' = 'copied'
+  if (navigator.share) {
+    await navigator.share({ title: document.title, text, url })
+    result = 'shared'
+  } else await navigator.clipboard.writeText(url)
+  trackShare('link', lang)
+  return result
+}
+
+async function onShare(hood: Neighborhood | undefined, lang: Lang, t: typeof tr, status: HTMLElement): Promise<void> {
+  status.textContent = ''
   try {
-    if (navigator.share) return await navigator.share({ title: document.title, text, url })
-    await navigator.clipboard.writeText(url)
-    status.textContent = copied
+    const result = hood
+      ? await shareNeighborhood(hood.slug, lang, SHARE_FORMAT, {
+          navigator, fetch: (u) => fetch(u), text: t('summary.shareText', { name: hood.name, cheese: t(`cheese.${hood.cheese.type}`) }),
+        })
+      : await shareCityLink(lang, t('summary.shareCityText'))
+    status.textContent = t(`share.done.${result}`)
   } catch (err) {
-    if ((err as DOMException).name !== 'AbortError') console.error('Share failed', err) // AbortError = the visitor closed the sheet
+    if ((err as DOMException).name === 'AbortError') return // the visitor closed the share sheet
+    console.error('Share failed', err)
+    status.textContent = t('share.failed')
   }
 }
 
@@ -58,10 +79,7 @@ export const summaryChapter = (hood: Neighborhood | undefined): Chapter => ({
     status.setAttribute('aria-live', 'polite')
     const share = el('button', 'button button--primary', t('summary.share'))
     share.type = 'button'
-    share.addEventListener('click', () => void shareLink(
-      new URL(routeFor(lang, hood?.slug ?? null), location.origin).href,
-      hood ? t('summary.shareText', { name: hood.name, cheese }) : t('summary.shareCityText'), status, t('summary.copied'),
-    ))
+    share.addEventListener('click', () => void onShare(hood, lang, t, status))
     const actions = el('div', 'actions')
     actions.append(share, status)
     stats.append(actions)

@@ -91,8 +91,20 @@
   "summary.share": "Compartir",
   "summary.shareText": "A {name} le tocó {cheese} en Milwaukee 311 Wrapped. ¿Y a tu barrio?",
   "summary.shareCityText": "Milwaukee 311 Wrapped 2026. ¿Cuál es tu barrio?",
-  "summary.copied": "Enlace copiado.",
   "summary.pickAnother": "Escoger otro barrio",
   "summary.cutoff": "Solicitudes del {range}.",
-  "summary.credits": "Datos: City of Milwaukee Open Data y U.S. Census Bureau. Edificios © colaboradores de OpenStreetMap (ODbL)."
+  "summary.credits": "Datos: City of Milwaukee Open Data y U.S. Census Bureau. Edificios © colaboradores de OpenStreetMap (ODbL).",
+  "share.challenge": "¿Y tu barrio?",
+  "share.stat.pothole": "baches reportados",
+  "share.stat.sanitation": "llamadas por basura y reciclaje",
+  "share.stat.lighting": "llamadas por alumbrado",
+  "share.stat.yard": "llamadas por ramas y hojas",
+  "share.stat.property": "llamadas por casas y edificios",
+  "share.stat.permits": "permisos de construcción nueva",
+  "share.stat.per1k": "solicitudes por cada 1,000 residentes",
+  "share.done.shared": "¡Listo! Ahora pregúntales por el suyo.",
+  "share.done.downloaded": "Imagen guardada. Enlace copiado.",
+  "share.done.copied": "Enlace copiado.",
+  "share.failed": "No se pudo compartir. Inténtalo otra vez o copia la dirección del navegador.",
+  "share.ogDescription": "A {name} le tocó {cheese}: el 2026 de Milwaukee en solicitudes al 311, un queso por barrio. ¿Y tu barrio?"
 }

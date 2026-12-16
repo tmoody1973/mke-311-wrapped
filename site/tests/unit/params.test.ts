@@ -133,3 +133,38 @@ test('disposeCheese disposes every geometry, material, texture and instanced mes
   expect(group.children).toHaveLength(0)
   expect(() => cheeseParts(group)).toThrow()
 })
+
+test('print style: toon tones, an ink outline per piece, no crumbs, same holes; dispose releases all of it', () => {
+  const soft = buildCheese(cheese('brick', 24), 'bay-view')
+  const print = buildCheese(cheese('brick', 24), 'bay-view', { style: 'print' })
+  const parts = cheeseParts(print)
+  expect(parts.materials.paste.type).toBe('MeshToonMaterial')
+  expect(parts.materials.rind.type).toBe('MeshToonMaterial')
+  expect(holePositions(parts.holes)).toEqual(holePositions(cheeseParts(soft).holes)) // same shape, new surface
+  expect(parts.crumbs.count).toBe(0)
+  const outlines: Mesh[] = []
+  print.traverse((o) => { if (o.name === 'outline') outlines.push(o as Mesh) })
+  expect(outlines.length).toBe(2) // the piece and the rest of the loaf it was cut from
+  // Two neighborhoods with the same cheese still differ in print: holes come from the data.
+  expect(holePositions(cheeseParts(buildCheese(cheese('brick', 24), 'harambee', { style: 'print' })).holes))
+    .not.toEqual(holePositions(parts.holes))
+
+  revealTimeline(print, { reducedMotion: true, onCount: () => {} })
+  const disposables = new Set<{ dispose(): void; name?: string }>()
+  print.traverse((o) => {
+    const m = o as Mesh
+    if (!m.isMesh) return
+    disposables.add(m.geometry)
+    for (const mat of [m.material].flat()) {
+      disposables.add(mat)
+      for (const v of Object.values(mat)) if ((v as Texture)?.isTexture) disposables.add(v as Texture)
+    }
+  })
+  const textures = [...disposables].filter((d) => (d as Texture).isTexture)
+  expect(textures.length).toBeGreaterThan(0) // the toon gradient map
+  const spies = [...disposables].map((d) => [d, vi.spyOn(d, 'dispose')] as const)
+  disposeCheese(print)
+  for (const [d, spy] of spies) expect(spy, d.name || d.constructor.name).toHaveBeenCalled()
+  expect(print.children).toHaveLength(0)
+  disposeCheese(soft)
+})

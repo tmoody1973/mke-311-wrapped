@@ -383,6 +383,11 @@
   position: relative;
   flex: 1;
   min-block-size: 0;
+  /* The print-look cheese cut out like a sticker, as on the share image (src/share/card.css): a paper
+     edge round its silhouette and a hard ink shadow. */
+  filter: drop-shadow(var(--sticker-edge) 0 0 var(--paper)) drop-shadow(calc(-1 * var(--sticker-edge)) 0 0 var(--paper))
+    drop-shadow(0 var(--sticker-edge) 0 var(--paper)) drop-shadow(0 calc(-1 * var(--sticker-edge)) 0 var(--paper))
+    drop-shadow(6px 7px 0 var(--ink));
 }
 
 .cheese__tally {

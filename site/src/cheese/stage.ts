@@ -2,7 +2,7 @@
 // a warm key from the upper left, a riso-blue rim from behind, soft room reflections, and a
 // contact shadow on an invisible floor so it sits on whatever card colour is behind it.
 import {
-  Box3, Color, DirectionalLight, HemisphereLight, InstancedMesh, Mesh, NeutralToneMapping, Object3D, PCFShadowMap,
+  Box3, Color, DirectionalLight, HemisphereLight, InstancedMesh, Mesh, NeutralToneMapping, NoToneMapping, Object3D, PCFShadowMap,
   PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, Sphere, Vector3, WebGLRenderer,
 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
@@ -10,6 +10,11 @@ import { cssColor } from '../map/layers.ts'
 
 const ELEVATION = 0.5 // radians the camera looks down; each body turns its own hero face to it
 const FOV = 30
+// Print look: even ambient plus a key, summing to the swatch on a fully lit face (three's Lambert
+// divides by pi, hence the factor). The toon steps (print.ts) then set the turned and shadow tones.
+const PRINT_AMBIENT = 0.45 * Math.PI
+const PRINT_KEY = 0.6 * Math.PI
+const PRINT_SHADE = '#fff0e0' // warm ambient: shaded yellow goes toward orange, not olive
 
 export interface CheeseStage {
   scene: Scene
@@ -40,32 +45,43 @@ function visibleBounds(objects: Object3D[]): Box3 {
   return box
 }
 
-export function createCheeseStage(canvas: HTMLCanvasElement, background: Color | null = cssColor('--ink')): CheeseStage {
+export interface StageOptions {
+  /**
+   * For a cheese built with style 'print': flat light so the toon tones land on the swatches (no tone
+   * mapping, no room reflections), and no soft floor shadow (the card draws a hard ink one in CSS).
+   */
+  print?: boolean
+}
+
+export function createCheeseStage(canvas: HTMLCanvasElement, background: Color | null = cssColor('--ink'), { print = false }: StageOptions = {}): CheeseStage {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: background === null })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-  renderer.toneMapping = NeutralToneMapping // keeps the cheese colours true to their swatches
+  renderer.toneMapping = print ? NoToneMapping : NeutralToneMapping // neutral keeps the soft cheese true to its swatches
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap // r187 dropped PCFSoft; PCF now filters softly
 
   const scene = new Scene()
   scene.background = background
-  const pmrem = new PMREMGenerator(renderer)
-  const room = new RoomEnvironment()
-  scene.environment = pmrem.fromScene(room, 0.04).texture
-  scene.environmentIntensity = 0.35
-  room.dispose()
-  pmrem.dispose()
+  if (!print) {
+    const pmrem = new PMREMGenerator(renderer)
+    const room = new RoomEnvironment()
+    scene.environment = pmrem.fromScene(room, 0.04).texture
+    scene.environmentIntensity = 0.35
+    room.dispose()
+    pmrem.dispose()
+  }
 
-  scene.add(new HemisphereLight(cssColor('--paper'), cssColor('--ink'), 0.35))
-  const key = new DirectionalLight('#fff0d2', 3.2)
+  scene.add(print ? new HemisphereLight(PRINT_SHADE, PRINT_SHADE, PRINT_AMBIENT) : new HemisphereLight(cssColor('--paper'), cssColor('--ink'), 0.35))
+  const key = new DirectionalLight(print ? '#ffffff' : '#fff0d2', print ? PRINT_KEY : 3.2)
   key.castShadow = true
   key.shadow.mapSize.set(1024, 1024)
   key.shadow.bias = -0.0004
   key.shadow.normalBias = 0.02
-  const rim = new DirectionalLight(cssColor('--riso-blue-light'), 1.4)
+  const rim = new DirectionalLight(cssColor('--riso-blue-light'), print ? 0 : 1.4)
   scene.add(key, key.target, rim)
   const floor = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: 0.32 }))
   floor.receiveShadow = true
+  floor.visible = !print
   floor.name = 'floor'
   scene.add(floor)
 

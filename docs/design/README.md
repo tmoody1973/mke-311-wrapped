@@ -283,6 +283,47 @@ values), `cheese-1440x900-two-swiss.png` (8 holes, young, pale rind beside 60 ho
   darkens to this neighborhood's shade (about 5 seconds). Once the wedge is cut free the camera pushes
   in on it (1.1 seconds). With "reduce motion" on, the finished cheese appears at once, already framed tight. Before each hole punches, a faint disc shows where it will open.
 - **Colors** come from the cheese swatches above; for Smoked Gouda the swatch is the rind.
+- **Two looks, one cheese.** The soft, lit food look above is `style: 'soft'` in `buildCheese`, kept
+  for the dev view. The story's cheese card and the share images use `style: 'print'`
+  (`site/src/cheese/print.ts`): the same shape, holes, rind darkness and age, drawn the way the rest
+  of the sheet is printed. Each surface gets three flat tones (lit, turned away, in shadow) instead of
+  a smooth gradient, an ink line runs round each piece, the eyes go ink-dark, and the card cuts the
+  whole cheese out like a sticker (a paper edge and a hard ink shadow, in CSS). The soft look's
+  shading clashed with the flat type and chips around it. What the print look drops: the crumbs
+  (outlined, on a flat sheet, they read as noise rather than cheese; age still deepens the paste)
+  and the fine grain on the cut face. A darkened rind goes toward a warm wax brown rather than black,
+  because darkened yellow printed flat turns olive. Optional halftone on the shaded side was skipped.
+
+## Share images
+
+The image people post is the growth engine, so it follows the mockup's share card
+(`directions/wax-share.png`) at three sizes, per neighborhood and per language (190 × 3 × 2 = 1,140):
+link preview 1200 × 630 (iMessage, X, Facebook unfurls), Stories 1080 × 1920, square 1080 × 1080.
+Examples, committed: `share-en-swiss-story.png` / `-og` / `-square` (Layton Park),
+`share-es-curds-*.png` (Morgandale, in Spanish), `share-nonresidential-*.png` (Menomonee River Valley).
+
+- **What is on it.** The neighborhood's name on paper tape, the verdict ("YOU'RE SWISS." / "TE TOCÓ
+  SUIZO."), this neighborhood's own 3D cheese in the print look, one surprising number, the rank,
+  the "What's your hood?" sticker ("¿Y tu barrio?") and the site address on an ink bar. Red sheet,
+  halftone and grain, as in the mockup.
+- **The one surprising number** is chosen by a fixed rule (`site/src/share/stats.ts`): the count
+  behind the cheese's reason. Swiss shows potholes reported, Limburger garbage and recycling calls,
+  Smoked Gouda streetlight calls, Colby yard waste calls, Brick building and property calls, Fresh
+  Curds new-construction permits, Sharp Cheddar requests per 1,000 residents; a quiet year shows total
+  requests. The rank chip under it is "#18 of 158 neighborhoods per resident". A neighborhood with too
+  few residents to rank (non-residential) never shows a "#": its second chip is total requests instead,
+  or nothing if the first number already is.
+- **Sizes.** Stories keeps the mockup's column and starts the name below the top 13% and the address
+  high in a tall footer, where Instagram's own bars don't cover them. The square puts the verdict
+  across the top and the numbers beside the cheese. The link preview sets words left and cheese right,
+  with bigger type, because unfurls show it small. The verdict shrinks to fit (never breaking a word)
+  until it leaves the cheese enough room and doesn't run into the numbers. Checked at 25% size: the
+  verdict and the number still read.
+- **How it is made.** `site/render.html` draws one image; `site/scripts/render-share.ts` opens it at
+  each size in headless Chromium and saves a PNG to `dist/share/<lang>/<slug>-<format>.png`. Nothing
+  moves and the cheese is seeded, so the same data always gives the same picture.
+- **The grain costs file size.** Riso grain is noise, and noise doesn't compress: with it, a Stories
+  image is about 1.5 MB and the whole set about three times bigger than without it.
 
 ## How this was designed, and what was skipped
 

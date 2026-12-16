@@ -5,6 +5,7 @@ import { loadCity, loadMap, loadNeighborhood } from './data/load.ts'
 import type { Neighborhood } from './data/types.ts'
 import { setLang, t } from './i18n/i18n.ts'
 import { detectLang, parseRoute, routeFor } from './router.ts'
+import { startAnalytics } from './share/analytics.ts'
 import { cheeseChapter } from './story/chapters/cheese.ts'
 import { citywideChapter } from './story/chapters/citywide.ts'
 import { pickChapter } from './story/chapters/pick.ts'
@@ -25,6 +26,7 @@ const chaptersFor = (hood: Neighborhood | undefined): Chapter[] => [
 ]
 
 async function main(app: HTMLElement): Promise<void> {
+  if (import.meta.env.PROD) startAnalytics() // page views + the "share" event; cookie-free, nothing per visitor
   const lang = detectLang(navigator.languages, location.pathname)
   setLang(lang)
   document.title = t('site.title')

@@ -8,7 +8,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "pages": "node scripts/build-pages.ts",
+    "share": "node scripts/render-share.ts",
+    "release": "vite build && node scripts/build-pages.ts --prod && node scripts/render-share.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

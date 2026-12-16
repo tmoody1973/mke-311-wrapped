@@ -2,7 +2,7 @@
 // scattering under the surface), a rind whose darkness is data, and a seeded grain normal map.
 import {
   Color, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MeshPhysicalMaterial, RepeatWrapping, RGBAFormat,
-  Vector2,
+  Vector2, type MeshToonMaterial,
 } from 'three'
 import type { CheeseLook } from './params.ts'
 import { RIND_DARKEST } from './params.ts'
@@ -45,10 +45,13 @@ function grainNormals(rand: () => number, rough: boolean): DataTexture {
   return tex
 }
 
+/** Physical for the soft look, toon for the print look (print.ts). */
+export type CheeseMaterial = MeshPhysicalMaterial | MeshToonMaterial
+
 export interface CheeseMaterials {
-  paste: MeshPhysicalMaterial
-  eyes: MeshPhysicalMaterial // the inside of the holes: a touch deeper and moister than the cut face
-  rind: MeshPhysicalMaterial
+  paste: CheeseMaterial
+  eyes: CheeseMaterial // the inside of the holes: a touch deeper and moister than the cut face
+  rind: CheeseMaterial
   rindLight: Color // rind colour before it darkens (the reveal animates from here)
   rindDark: Color // rind colour at this neighborhood's darkness
 }

@@ -1,17 +1,13 @@
-import type { Category, CheeseType, Neighborhood } from '../../data/types.ts'
+import type { Neighborhood } from '../../data/types.ts'
 import { formatNumber, t as tr } from '../../i18n/i18n.ts'
+import { CATEGORY_OF } from '../../share/stats.ts'
 import { el, reducedMotion, stage, watchVisible } from '../dom.ts'
 import type { Chapter, StoryContext } from '../Story.ts'
-
-// Which request category a cheese stands for (pipeline/cheese.py CHEESE_BY_CATEGORY, reversed).
-const CATEGORY_OF: Partial<Record<CheeseType, Category>> = {
-  swiss: 'pothole', limburger: 'sanitation', smoked_gouda: 'lighting', colby: 'yard', brick: 'property',
-}
 // Framing margins around the finished cheese (and its crumbs). A cut cheese starts as the whole wheel,
 // several times the wedge's size, so the camera starts wide and pushes in on the wedge once it is cut
 // free. A fixed wide frame left the finished wedge small, with an empty band above it (T13a).
 const WHEEL_MARGIN = 2.4
-const MARGIN = 0.85 // the box includes stray crumbs, so a hair under 1 still clears the wedge itself
+const MARGIN = 1 // the print look has no crumbs, so the box is the cheese: 1 keeps its paper edge inside the canvas
 const PUSH_IN = 1.1 // seconds
 
 /** The line that says why this neighborhood got this cheese. */
@@ -34,9 +30,10 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
     const [{ buildCheese, cheeseParts, disposeCheese }, { revealTimeline }, { createCheeseStage }] = await Promise.all([
       import('../../cheese/CheeseModel.ts'), import('../../cheese/reveal.ts'), import('../../cheese/stage.ts')])
     if (!canvas || !counter) return // disposed while loading
-    const view = createCheeseStage(canvas, null) // transparent: the card's surface shows through
+    // Transparent, so the card's surface shows through; the flat print look, so it matches the share image.
+    const view = createCheeseStage(canvas, null, { print: true })
     canvas.parentElement?.querySelector('.horizon')?.remove() // the stand-in picture would show through too
-    const cheese = buildCheese(hood.cheese, hood.slug)
+    const cheese = buildCheese(hood.cheese, hood.slug, { style: 'print' })
     view.scene.add(cheese)
     // Measured on the finished cheese, before the reveal moves it. Only a rolling wheel needs the wide
     // start; with reduced motion the finished cheese appears at once in the tight frame.

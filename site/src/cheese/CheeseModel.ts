@@ -11,14 +11,19 @@
 //       crumbs
 import {
   BackSide, Box3, BufferGeometry, CircleGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, Object3D,
-  SphereGeometry, Vector3, type Material,
+  SphereGeometry, Vector3, type Material, type MeshBasicMaterial, type Texture,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Neighborhood } from '../data/types.ts'
 import { makeBody } from './bodies.ts'
 import { faceGeometry, holeMatrix, placeHoles, planarUVs, type Face, type Hole } from './holes.ts'
 import { cheeseLook, seededRandom } from './params.ts'
+import { inkMaterial, outlineHull, printMaterials } from './print.ts'
 import { cheeseMaterials, type CheeseMaterials } from './surface.ts'
+
+/** soft: the lit food look. print: flat toon tones and an ink outline, for the flat Wax Pop sheets (print.ts). */
+export type CheeseStyle = 'soft' | 'print'
+export interface CheeseOptions { style?: CheeseStyle }
 
 const MAX_HOLES = 120 // the pipeline emits 3..60; anything above this is bad data
 const PLUG_LIFT = 0.0015 // plugs sit a hair proud of the face so they cover the opening cleanly
@@ -58,8 +63,8 @@ function instanced(name: string, g: BufferGeometry, m: Material, matrices: Matri
   return im
 }
 
-/** Rind + paste meshes for a set of faces (holes cut where given). */
-function skin(rindParts: BufferGeometry[], faces: Face[], holes: Hole[], mats: CheeseMaterials): Mesh[] {
+/** Rind + paste meshes for a set of faces (holes cut where given), and their ink outline if `ink`. */
+function skin(rindParts: BufferGeometry[], faces: Face[], holes: Hole[], mats: CheeseMaterials, ink: MeshBasicMaterial | null): Mesh[] {
   const paste: BufferGeometry[] = []
   const rind = rindParts.map(planarUVs)
   faces.forEach((f, i) => {
@@ -67,9 +72,9 @@ function skin(rindParts: BufferGeometry[], faces: Face[], holes: Hole[], mats: C
     paste.push(g.paste)
     if (g.band) rind.push(g.band)
   })
-  const out = [mesh('rind', merge(rind), mats.rind)]
+  const out: Mesh[] = [mesh('rind', merge(rind), mats.rind)]
   if (paste.length) out.push(mesh('paste', merge(paste), mats.paste))
-  return out
+  return ink ? [...out, outlineHull(out.map((m) => m.geometry), ink)] : out
 }
 
 function merge(parts: BufferGeometry[]): BufferGeometry {
@@ -87,17 +92,20 @@ function crumbMatrices(count: number, footprint: number, rand: () => number): Ma
   })
 }
 
-export function buildCheese(c: Neighborhood['cheese'], seed: string): Group {
+export function buildCheese(c: Neighborhood['cheese'], seed: string, { style = 'soft' }: CheeseOptions = {}): Group {
   const look = cheeseLook(c.type)
   const holeCount = Math.min(MAX_HOLES, Math.max(0, Math.round(c.shape.holes) || 0))
   const age = clamp01(c.shape.age)
-  const mats = cheeseMaterials(look, age, clamp01(c.shape.rindDarkness), seededRandom(`${seed}:grain`))
+  const rindDarkness = clamp01(c.shape.rindDarkness)
+  const print = style === 'print'
+  const mats = print ? printMaterials(look, age, rindDarkness) : cheeseMaterials(look, age, rindDarkness, seededRandom(`${seed}:grain`))
+  const ink = print ? inkMaterial() : null
   const body = makeBody(c.type, seededRandom(`${seed}:${c.type}:body`))
   const holes = placeHoles(body.faces, holeCount, seededRandom(`${seed}:${c.type}:holes`), look.texture)
 
   const piece = new Group()
   piece.name = 'piece'
-  piece.add(...skin(body.rind, body.faces, holes, mats))
+  piece.add(...skin(body.rind, body.faces, holes, mats, ink))
   const bowls = holes.map((h) => holeMatrix(body.faces[h.face], h, h.depth))
   const plugMatrices = holes.map((h) => holeMatrix(body.faces[h.face], h, 1, PLUG_LIFT))
   const holeMesh = instanced('holes', bowlGeometry(), mats.eyes, bowls)
@@ -110,7 +118,7 @@ export function buildCheese(c: Neighborhood['cheese'], seed: string): Group {
   if (body.rest) {
     rest = new Group()
     rest.name = 'rest'
-    rest.add(...skin(body.rest.rind, body.rest.faces, [], mats))
+    rest.add(...skin(body.rest.rind, body.rest.faces, [], mats, ink))
     rest.visible = false
   }
 
@@ -119,7 +127,7 @@ export function buildCheese(c: Neighborhood['cheese'], seed: string): Group {
   const [cx, cz] = centerXZ(piece)
   center.position.set(-cx, 0, -cz)
 
-  const crumbCount = Math.round(age * (look.texture === 'crumbly' ? 36 : 10)) + (look.texture === 'crumbly' ? 10 : 2)
+  const crumbCount = print ? 0 : Math.round(age * (look.texture === 'crumbly' ? 36 : 10)) + (look.texture === 'crumbly' ? 10 : 2)
   const crumbs = instanced('crumbs', new IcosahedronGeometry(1, 0), mats.paste,
     crumbMatrices(crumbCount, body.footprint, seededRandom(`${seed}:crumbs`)))
   crumbs.castShadow = true
@@ -170,7 +178,7 @@ export function disposeCheese(group: Group): void {
     }
   })
   for (const m of materials) {
-    ;(m as Material & { normalMap?: { dispose(): void } | null }).normalMap?.dispose()
+    for (const v of Object.values(m)) if ((v as Texture | null)?.isTexture) (v as Texture).dispose() // normal / gradient maps
     m.dispose()
   }
   group.clear()
