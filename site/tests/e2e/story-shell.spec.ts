@@ -70,3 +70,21 @@ test.describe('desktop keyboard', () => {
     await expect.poll(() => snappedIndex(page)).toBe(1)
   })
 })
+
+test.describe('desktop keyboard mixed with scrolling', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test('ArrowDown after a wheel/swipe scroll moves on from the visible card', async ({ page }) => {
+    await page.goto('/')
+    await expect(cards(page)).toHaveCount(3)
+    await expect.poll(() => snappedIndex(page)).toBe(0)
+    await page.keyboard.press('ArrowUp') // no-op on the first card
+    await page.evaluate(() => {
+      const s = document.querySelector<HTMLElement>('.story')!
+      s.scrollTo({ top: s.querySelectorAll<HTMLElement>(':scope > .card')[1].offsetTop })
+    })
+    await expect(cards(page).nth(1)).toHaveClass(/is-active/)
+    await page.keyboard.press('ArrowDown')
+    await expect.poll(() => snappedIndex(page)).toBe(2)
+  })
+})

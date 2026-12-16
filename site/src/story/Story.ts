@@ -77,12 +77,15 @@ export class Story {
       { root: scroller, threshold: 0.6 },
     )
     for (const card of this.cards) this.observer.observe(card)
+    // Any scroll that settles (ours, or a wheel/swipe that interrupted ours) ends the key chain.
+    scroller.addEventListener('scrollend', () => (this.pending = null))
     window.addEventListener('keydown', this.onKey)
   }
 
   goTo(index: number): void {
     if (!this.scroller || this.cards.length === 0) return
     const i = Math.max(0, Math.min(this.cards.length - 1, index))
+    if (i === (this.pending ?? this.active)) return // already there or already headed there
     this.pending = i
     this.scroller.scrollTo({ top: this.cards[i].offsetTop, behavior: reducedMotion() ? 'auto' : 'smooth' })
   }
