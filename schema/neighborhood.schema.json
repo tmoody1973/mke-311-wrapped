@@ -1,0 +1,266 @@
+{
+  "type": "object",
+  "properties": {
+    "slug": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "population": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nonResidential": {
+      "type": "boolean"
+    },
+    "requests": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "per1k": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "rankPer1k": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rankTotal": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rankOf": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "shareOfCity": {
+      "type": "number"
+    },
+    "busiestMonth": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}$"
+    },
+    "topRequests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "t": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "t",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "topDepartments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "nameEs": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "name",
+          "nameEs",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "categoryCounts": {
+      "type": "object",
+      "properties": {
+        "pothole": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sanitation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lighting": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "yard": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "property": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "other": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "pothole",
+        "sanitation",
+        "lighting",
+        "yard",
+        "property",
+        "other"
+      ],
+      "additionalProperties": false
+    },
+    "newConstructionPermits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cheese": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "swiss",
+            "limburger",
+            "smoked_gouda",
+            "colby",
+            "brick",
+            "sharp_cheddar",
+            "fresh_curds"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "tastingNotes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string"
+              },
+              "es": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "en",
+              "es"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rarity": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shape": {
+          "type": "object",
+          "properties": {
+            "holes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rindDarkness": {
+              "type": "number"
+            },
+            "age": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "holes",
+            "rindDarkness",
+            "age"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "reason",
+        "tastingNotes",
+        "rarity",
+        "shape"
+      ],
+      "additionalProperties": false
+    },
+    "dots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "t": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "m": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "b": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "t",
+          "m",
+          "b"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "slug",
+    "name",
+    "population",
+    "nonResidential",
+    "requests",
+    "per1k",
+    "rankPer1k",
+    "rankTotal",
+    "rankOf",
+    "shareOfCity",
+    "busiestMonth",
+    "topRequests",
+    "topDepartments",
+    "categoryCounts",
+    "newConstructionPermits",
+    "cheese",
+    "dots"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "neighborhoods/<slug>.json"
+}

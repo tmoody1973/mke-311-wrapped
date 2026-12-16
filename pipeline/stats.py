@@ -14,6 +14,9 @@ from pipeline.enrich import PERIOD_START, EnrichReport
 
 POP_FLOOR = 500  # below this a neighborhood is nonResidential (no per-1k rate)
 TOP_N = 5
+# The city's published request volume jumps ~15x on this date (a data-publishing change, not
+# a real surge), so busiest/quietest day are only meaningful from here on. `daily` stays full.
+TIMELINE_START = "2026-08-24"
 _REAL = "excluded_reason is null"
 _DEFAULT_CATS = Path(__file__).parents[1] / "data" / "request_categories.csv"
 
@@ -24,14 +27,18 @@ def _top(con, where: str, col: str, n: int = TOP_N) -> list[tuple]:
     ).fetchall()
 
 
-def city_stats(con: duckdb.DuckDBPyConnection, report: EnrichReport) -> dict:
+def city_stats(con: duckdb.DuckDBPyConnection, report: EnrichReport, timeline_start: str = TIMELINE_START) -> dict:
     """`report` splits unplaced rows into nullAddress/unlocated (the table can't) and supplies matchRate."""
     end = con.execute("select max(date) from requests").fetchone()[0]
     start = date.fromisoformat(PERIOD_START)
     counts = dict(con.execute(f"select date, count(*) from requests where {_REAL} group by 1").fetchall())
     days = [start + timedelta(d) for d in range((end - start).days + 1)]
     daily = [counts.get(d, 0) for d in days]
-    hi, lo = daily.index(max(daily)), daily.index(min(daily))  # index() = earliest on ties
+    first = max(0, (date.fromisoformat(timeline_start) - start).days)
+    first = first if first < len(daily) else 0  # period ends before the timeline starts: use it all
+    tail = daily[first:]
+    hi = first + tail.index(max(tail))  # index() = earliest on ties
+    lo = first + tail.index(min(tail))
     n_reason = dict(con.execute(
         "select excluded_reason, count(*) from requests where excluded_reason is not null group by 1").fetchall())
     n_unplaced = con.execute(f"select count(*) from requests where {_REAL} and slug is null").fetchone()[0]
@@ -44,6 +51,7 @@ def city_stats(con: duckdb.DuckDBPyConnection, report: EnrichReport) -> dict:
         "busiestDay": {"date": days[hi].isoformat(), "count": daily[hi]},
         "quietestDay": {"date": days[lo].isoformat(), "count": daily[lo]},
         "daily": daily,
+        "timeline": {"start": timeline_start, "reason": "publishing_change"},
         "excluded": {"infoOnly": n_reason.get("info_only", 0),
                      "internalTransfer": n_reason.get("internal_transfer", 0),
                      "nullAddress": n_null, "unlocated": n_unloc},

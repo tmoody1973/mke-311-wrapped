@@ -49,9 +49,15 @@ def test_nonresidential_excluded_from_per1k_rank():
 
 
 def test_busiest_and_quietest_day():
-    c = city_stats(_con(), REP)
+    c = city_stats(_con(), REP, timeline_start="2026-01-01")
     assert c["busiestDay"] == {"date": "2026-01-03", "count": 3}
     assert c["quietestDay"] == {"date": "2026-01-02", "count": 0}  # first zero day wins the tie
+
+
+def test_busiest_quietest_only_from_timeline_start():
+    c = city_stats(_con(), REP, timeline_start="2026-01-04")  # skips the 3-request day
+    assert c["busiestDay"] == {"date": "2026-01-04", "count": 2} and c["quietestDay"] == c["busiestDay"]
+    assert c["daily"] == [1, 0, 3, 2] and c["timeline"] == {"start": "2026-01-04", "reason": "publishing_change"}
 
 
 def test_daily_length_matches_period():

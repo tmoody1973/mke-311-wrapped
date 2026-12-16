@@ -1,0 +1,287 @@
+{
+  "type": "object",
+  "properties": {
+    "period": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "avgPerDay": {
+      "type": "number"
+    },
+    "busiestDay": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "date",
+        "count"
+      ],
+      "additionalProperties": false
+    },
+    "quietestDay": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "date",
+        "count"
+      ],
+      "additionalProperties": false
+    },
+    "daily": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "timeline": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "reason": {
+          "const": "publishing_change"
+        }
+      },
+      "required": [
+        "start",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "excluded": {
+      "type": "object",
+      "properties": {
+        "infoOnly": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "internalTransfer": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nullAddress": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unlocated": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "infoOnly",
+        "internalTransfer",
+        "nullAddress",
+        "unlocated"
+      ],
+      "additionalProperties": false
+    },
+    "infoOnlyTop": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "title",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "requestTypes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "labelEs": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "pothole",
+              "sanitation",
+              "lighting",
+              "yard",
+              "property",
+              "other"
+            ]
+          },
+          "department": {
+            "type": "string"
+          },
+          "departmentEs": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "labelEs",
+          "category",
+          "department",
+          "departmentEs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "cheeseCounts": {
+      "type": "object",
+      "properties": {
+        "swiss": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limburger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "smoked_gouda": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "colby": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "brick": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sharp_cheddar": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fresh_curds": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "swiss",
+        "limburger",
+        "smoked_gouda",
+        "colby",
+        "brick",
+        "sharp_cheddar",
+        "fresh_curds"
+      ],
+      "additionalProperties": false
+    },
+    "neighborhoods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "cheese": {
+            "enum": [
+              "swiss",
+              "limburger",
+              "smoked_gouda",
+              "colby",
+              "brick",
+              "sharp_cheddar",
+              "fresh_curds"
+            ]
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "per1k": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "nonResidential": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "cheese",
+          "requests",
+          "per1k",
+          "nonResidential"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "matchRate": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "period",
+    "total",
+    "avgPerDay",
+    "busiestDay",
+    "quietestDay",
+    "daily",
+    "timeline",
+    "excluded",
+    "infoOnlyTop",
+    "requestTypes",
+    "cheeseCounts",
+    "neighborhoods",
+    "matchRate"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "city.json"
+}
