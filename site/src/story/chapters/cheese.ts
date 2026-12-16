@@ -65,7 +65,7 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
       const rarest = hood.cheese.rarity === Math.min(...Object.values(city.cheeseCounts))
       const notes = [...new Set(hood.cheese.tastingNotes.map((n) => n[lang]))] // two request types can share a note
       counter = el('p', 'cheese__holes') // filled by the reveal as the holes punch in
-      // Small text can't sit on blue (paper on blue is 4.05 : 1), so it goes on a paper label.
+      // Small text can't sit on blue (paper on blue is 4.10 : 1), so it goes on a paper label.
       const label = el('div', 'chip cheese__label')
       label.append(el('p', '', reasonLine(hood, t)))
       if (notes.length) label.append(el('p', '', t('cheese.notes', { notes: notes.join(', ') })))

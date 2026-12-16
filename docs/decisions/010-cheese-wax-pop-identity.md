@@ -13,7 +13,7 @@
 
 **What we gave up**
 - Some of the brief's exact choices, where they missed the accessibility bar:
-  - The palette yellow on wax red measures 2.97 : 1, just under the 3 : 1 that big text needs. Big yellow type on red uses a lifted yellow (`#ffd545`, 3.03 : 1) instead.
+  - The palette yellow on wax red measures 2.97 : 1, just under the 3 : 1 that big text needs. Big yellow type on red uses a lifted yellow (`#ffde5e`, 3.24 : 1) instead, and the print grain sits under the words rather than on top, so it cannot pull them below the bar.
   - Paragraphs stay in Atkinson Hyperlegible rather than Space Mono. A typewriter face tires the eye after a line or two.
 - Small type straight on red or blue. It always sits on a paper chip, which is busier than the mockup in a few places.
 - The flat look of the old map. The map only got new colors here, and the building-mass rebuild comes next.

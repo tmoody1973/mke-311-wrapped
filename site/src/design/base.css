@@ -39,7 +39,7 @@ p {
 /*
  * Surfaces: every card is one whole sheet of colored paper. Pairs are contrast-checked in the README.
  * --fg is for body text and is only ever ≥ 4.5 : 1 on --bg. Red and blue sheets have no such ink
- * (paper on red is 3.67, on blue 4.05), so small text on them always sits on a .chip.
+ * (paper on red is 3.71, on blue 4.10), so small text on them always sits on a .chip.
  * --display / --number are for large type only (≥ 3 : 1).
  */
 [data-surface='paper'] {
@@ -145,12 +145,14 @@ p {
   transition: background-color var(--dur-card) var(--ease-out-expo);
 }
 
-/* Riso grain over the whole sheet, type and pictures included, as on a print. */
+/* Riso grain over the sheet and its pictures. It sits under the words (copy, chips, stickers, tallies
+   are z-index 1 and up), so their measured contrast is what a reader sees: grain on top of type
+   would darken it with the sheet and cut the ratio. */
 .card::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 0;
   pointer-events: none;
   opacity: var(--grain-opacity);
   background-image: var(--grain); /* black noise at partial alpha: the same as multiply, minus a blend layer */

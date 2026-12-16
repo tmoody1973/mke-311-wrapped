@@ -71,3 +71,29 @@ for (const path of ['/n/menomonee-river-valley/', '/es/n/bay-view/']) {
     expect(broken).toEqual([])
   })
 }
+
+// The print grain (.card::after, z-index 0) darkens whatever it covers. Words must sit above it, so the
+// flat-ink contrast ratios in tests/unit/contrast.test.ts are what a reader actually sees.
+for (const path of ['/n/bay-view/', '/']) {
+  test(`${path}: every word sits above the grain`, async ({ page }) => {
+    await page.goto(path)
+    await expect(page.locator('#chapter-summary')).toBeAttached()
+    const under = await page.evaluate(() => {
+      const out: string[] = []
+      const walker = document.createTreeWalker(document.querySelector('.story')!, NodeFilter.SHOW_TEXT)
+      for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+        if (!t.textContent?.trim()) continue
+        let node = t.parentElement
+        let above = false
+        while (node && !node.classList.contains('card')) {
+          const cs = getComputedStyle(node)
+          if (cs.position !== 'static' && Number(cs.zIndex) >= 1) { above = true; break }
+          node = node.parentElement
+        }
+        if (!above && node) out.push(`${node.id}: ${t.textContent.trim().slice(0, 40)}`)
+      }
+      return out
+    })
+    expect(under).toEqual([])
+  })
+}

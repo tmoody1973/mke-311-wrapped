@@ -443,6 +443,12 @@
   transform: rotate(12deg);
 }
 
+.summary__stats,
+.summary__foot {
+  position: relative;
+  z-index: 1; /* above the grain, like .card__copy */
+}
+
 .summary__stats {
   display: grid;
   justify-items: start;

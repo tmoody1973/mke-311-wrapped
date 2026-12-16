@@ -42,6 +42,10 @@ test.each(PAIRS)('%s on %s ≥ %s : 1 (%s)', (fg, bg, min) => {
   expect(ratio(fg, bg)).toBeGreaterThanOrEqual(min)
 })
 
+test('big yellow type on red keeps a margin over 3 : 1', () => {
+  expect(ratio('cheese-yellow-on-red', 'wax-red')).toBeGreaterThanOrEqual(3.2)
+})
+
 test('the palette yellow itself misses 3 : 1 on wax red, which is why red sheets use the lifted yellow', () => {
   expect(ratio('cheese-yellow', 'wax-red')).toBeLessThan(LARGE)
 })

@@ -53,9 +53,9 @@ Five inks, exactly as in the mockup, and nothing in between. A card is one whole
 
 Two derived colors exist for a reason each:
 
-- **Lifted yellow `#ffd545`** is used only for big yellow type on the red sheet. The palette yellow
-  on wax red measures 2.97 : 1, a hair under the 3 : 1 that large text needs; this one step lighter
-  measures 3.03 and looks the same.
+- **Lifted yellow `#ffde5e`** is used only for big yellow type on the red sheet. The palette yellow
+  on wax red measures 2.97 : 1, a hair under the 3 : 1 that large text needs; this lighter yellow
+  measures 3.24, which leaves some margin, and still reads as the same cheese yellow.
 - **Riso blue at 30% `#a9cbe3`** is the low end of the map's tile colors and the cheese's rim light.
 
 The five surfaces (`data-surface` on each card):
@@ -97,14 +97,19 @@ and for bars and outlines. Every pair the site uses, computed with the WCAG 2.x 
 | Paper | Wax red | 3.71 | 3 (non-text) | Progress bars on red |
 | Riso blue | Cheese yellow | 3.28 | 3 (large / bars) | Big number and bars on yellow |
 | Cheese yellow | Riso blue | 3.28 | 3 (large only) | Cheese name and hole count on blue |
-| Lifted yellow | Wax red | 3.03 | 3 (large only) | The share card's verdict ("You're Swiss.") |
+| Lifted yellow | Wax red | 3.24 | 3 (large only) | The share card's verdict ("You're Swiss.") |
 
-**Worst pair in use:** lifted yellow on wax red, 3.03 : 1, large type only, always with a thick ink
-offset shadow behind it. Pairs **not allowed**: any small text straight on red or blue (see above),
+**Worst pair in use:** lifted yellow on wax red, 3.24 : 1, then riso blue and cheese yellow on each
+other, 3.28 : 1. All three are large type (or bars) only, always with a thick ink offset shadow
+behind the type. Pairs **not allowed**: any small text straight on red or blue (see above),
 and the palette yellow `#ffd23f` on red (2.97).
 
-The print grain lies over every card and darkens it by a few percent, the same for text and sheet;
-the ratios above are for the flat inks.
+The print grain covers the sheet and its pictures but sits **under** the words (headlines, numbers,
+labels, stickers, the URL bar). Grain on top of type would darken the type as well as the sheet and
+pull these ratios down (yellow on red would drop under 3 : 1), so the ratios above, measured on the
+flat inks, are what a reader sees. Grain under the words only darkens the sheet around light type,
+which raises its contrast. A test (`site/tests/e2e/identity.spec.ts`) fails if any word ends up under
+the grain.
 
 ## Typefaces
 
@@ -138,7 +143,7 @@ two long cases.
 
 All CSS and inline SVG: no image files.
 
-- **Grain:** a tile of SVG noise over every card, type and pictures included, at 35% (from the mockup).
+- **Grain:** a tile of SVG noise over every sheet and picture at 35% (from the mockup), kept under the words so it never lowers their contrast.
 - **Halftone dots:** red and blue sheets carry a fine dot screen; the cheese sun, the lake and the share
   wedge carry dots on their shaded side.
 - **Misprint:** big type has a second ink offset 4–5 px down and right (red under ink, ink under yellow).
@@ -199,7 +204,7 @@ All CSS and inline SVG: no image files.
 
 ## Borrowed from "Milwaukee in Miniature" (map only)
 
-`/Users/tarikmoody/Projects/mke3d/DESIGN.md` was read as a reference for the 3D map only; its look
+The `DESIGN.md` of the owner's separate mke3d project ("Milwaukee in Miniature") was read as a reference for the 3D map only; its look
 (dark rail, cream toolbar, amber, Barlow type) is not used here. Two rules carry over to the map
 chapters: the 3D city is the main thing on screen and labels never cover it, and selection uses one
 rare highlight color (here wax red) so "your neighborhood" is easy to find.

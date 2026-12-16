@@ -28,7 +28,7 @@
   --riso-blue: #0078bf;
   --ink: #161412;
   --paper: #f6eedd;
-  --cheese-yellow-on-red: #ffd545; /* yellow lifted a hair: #ffd23f on wax red is 2.97 : 1, this is 3.03 */
+  --cheese-yellow-on-red: #ffde5e; /* yellow lifted: #ffd23f on wax red is 2.97 : 1, this is 3.24 (margin over 3) */
   --riso-blue-light: #a9cbe3; /* riso blue at 30% on paper: map tiles, the cheese's rim light */
 
   /* One swatch per cheese, for the 3D cheese, cards and share images */
