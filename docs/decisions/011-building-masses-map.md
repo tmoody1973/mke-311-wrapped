@@ -15,7 +15,7 @@
 - **Exact heights.** OpenStreetMap has a height for only about 5,500 Milwaukee buildings. For the rest, the height comes from the number of stories the city records for the parcel (the plot of land) the building stands on, about 148,000 buildings. The rest are estimated from the building's type or footprint size, about 100,000 buildings. A garage on a parcel with a three-story house gets an estimate, not the house's height.
 - **Courtyards.** Holes in footprints are dropped, so a building with a courtyard draws as solid.
 - **True scale.** Buildings are drawn 8 times taller citywide and 2.5 times taller in a neighborhood, or they would vanish on a phone.
-- **A simpler license.** The building files are a derivative of OpenStreetMap, so they are shared under the Open Database License (ODbL: anyone may reuse them if they credit OpenStreetMap and share changes under the same terms). The site credits "© OpenStreetMap contributors" on the summary card in English and Spanish, and `site/public/data/LICENSE-buildings.txt` says so in full.
+- **A simpler license.** The building files are a derivative of OpenStreetMap, so they are shared under the Open Database License (ODbL: anyone may reuse them if they credit OpenStreetMap and share changes under the same terms). The site credits "© OpenStreetMap contributors" in a corner of every map view and on the summary card, in English and Spanish, and `site/public/data/LICENSE-buildings.txt` says so in full.
 - **Height as the ranking.** The request rate is now only a ground tint in five steps. That is less dramatic than a tall slab, and close shades are harder to tell apart.
 
 **How we'll know if this was right**

@@ -116,3 +116,15 @@ test('BuildingLayer loads a neighborhood once when asked again (a resize re-fram
   await layer.show('a', 0)
   expect(loads).toEqual(['a', 'a'])
 })
+
+test('BuildingLayer still frees the shown neighborhood on show(null) after another one failed to load', async () => {
+  const layer = new BuildingLayer(bounds, tones, async (name) => {
+    if (name === 'broken') throw new Error('404')
+    return encode([{ h: 6, hood: 0, ring: square(0, 0, 10) }])
+  })
+  await layer.show('a', 0)
+  await expect(layer.show('broken', 1)).rejects.toThrow('404')
+  expect(layer.group.getObjectByName('hood-buildings')).toBeTruthy() // the old one stays until something replaces it
+  await layer.show(null, -1)
+  expect(layer.group.getObjectByName('hood-buildings')).toBeUndefined()
+})

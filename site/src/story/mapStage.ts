@@ -4,6 +4,7 @@
 import { loadMap } from '../data/load.ts'
 import type { City, MapGeo, Neighborhood } from '../data/types.ts'
 import type { MapScene } from '../map/MapScene.ts'
+import { t } from '../i18n/i18n.ts'
 import { el, watchVisible } from './dom.ts'
 
 const CLOSE_SVG =
@@ -20,6 +21,7 @@ export const loadGeo = (): Promise<MapGeo> => (geo ??= loadMap().catch((err) => 
 export class MapStage {
   private readonly canvas = el('canvas', 'map-canvas')
   private readonly popup = el('div', 'map-popup')
+  private readonly credit = el('small', 'map-credit', t('map.credit')) // ODbL: credit where the buildings show
   private scene: Promise<MapScene> | null = null
   private mode: MapMode | null = null
   private visible = false
@@ -53,7 +55,7 @@ export class MapStage {
   async show(host: HTMLElement, mode: MapMode): Promise<void> {
     this.mode = mode
     this.popup.hidden = true
-    if (this.canvas.parentElement !== host) host.append(this.canvas, this.popup)
+    if (this.canvas.parentElement !== host) host.append(this.canvas, this.popup, this.credit)
     try {
       const map = await this.preload()
       if (this.mode !== mode) return // another chapter took the map meanwhile
@@ -62,6 +64,7 @@ export class MapStage {
     } catch (err) {
       console.error('Map failed to start; the card keeps its picture instead', err)
       this.canvas.remove()
+      this.credit.remove()
     }
   }
 

@@ -16,7 +16,7 @@ export class BuildingLayer {
   private hood: Mesh | null = null
   private hoodIndex = -1
   private request = 0
-  private wanted: string | null = null
+  private wanted: string | null | undefined = null // undefined: unknown (after a failed load)
   private pending: Promise<void> = Promise.resolve()
   private disposed = false
 
@@ -50,7 +50,7 @@ export class BuildingLayer {
     if (slug === this.wanted) return this.pending
     this.wanted = slug
     this.pending = this.swap(slug, index, ++this.request).catch((err) => {
-      if (this.wanted === slug) this.wanted = null // let the next ask retry
+      if (this.wanted === slug) this.wanted = undefined // the next ask, null included, runs again
       throw err
     })
     return this.pending

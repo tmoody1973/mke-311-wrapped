@@ -19,6 +19,28 @@ export function per1kStep(rates: (number | null)[]): (per1k: number | null) => n
   return (r) => (r === null || sorted.length === 0 ? -1 : cuts.filter((c) => r >= c).length)
 }
 
+/**
+ * A ground plane per neighborhood such that any two whose bounding boxes overlap get different
+ * ones. Source polygons overlap along some borders (38 pairs in the 2026 data); tiles on one plane
+ * would z-fight there. Greedy coloring: 0 is the lowest plane; 6 levels for the 2026 data.
+ * ponytail: bounding boxes over-count overlap (more levels than needed); polygon tests if levels run out.
+ */
+export function planeLevels(hoods: Ring[][]): number[] {
+  const boxes = hoods.map((rings) => {
+    const xs = rings.flat().map((p) => p[0])
+    const ys = rings.flat().map((p) => p[1])
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+  })
+  const levels: number[] = []
+  boxes.forEach((a, i) => {
+    const used = new Set(boxes.slice(0, i).flatMap((b, j) => (a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3] ? [levels[j]] : [])))
+    let k = 0
+    while (used.has(k)) k++
+    levels.push(k)
+  })
+  return levels
+}
+
 /** Local meters to scene [x, z]. */
 export function toScene(x: number, y: number, b: Bounds): [number, number] {
   return [(x - (b[0] + b[2]) / 2) / METERS_PER_UNIT, -(y - (b[1] + b[3]) / 2) / METERS_PER_UNIT]

@@ -258,7 +258,7 @@ Why buildings replaced the old extruded neighborhood tiles: `docs/decisions/011-
   tall city fills the screen; wide screens get a lower 32° three-quarter view from the southwest.
   Flights take 1.6 seconds and slow as they land. With "reduce motion" on, the camera cuts instead of
   flying.
-- **Data.** Footprints are OpenStreetMap (ODbL, credited on the summary card); heights come from OSM
+- **Data.** Footprints are OpenStreetMap (ODbL, credited in the map's bottom corner and on the summary card); heights come from OSM
   tags, else the parcel's recorded stories, else an estimate (`pipeline/buildings.py`).
 
 ## The 3D cheese

@@ -7,10 +7,11 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { City, MapGeo } from '../data/types.ts'
 import type { Tones } from './buildings.ts'
-import { per1kStep, TINT_STEPS, toScene, type Bounds } from './geometry.ts'
+import { per1kStep, planeLevels, TINT_STEPS, toScene, type Bounds } from './geometry.ts'
 
 // Ground layers (km): tiles at 0 to 1.2 m, water 2 m, streets 4 m, dots 5 m. Buildings stand on 0.
 export const WATER_Y = 0.002
+const TILE_STEP = 0.0004 // km between ground planes: what the depth buffer tells apart from across the city
 const STREET_Y = 0.004
 export const DOT_Y = 0.005
 
@@ -64,11 +65,12 @@ export function buildTiles(geo: MapGeo, city: City): Tiles {
   const parts: BufferGeometry[] = []
   const tiles: Omit<Tiles, 'mesh'> = { slugs: [], ranges: [], base: [], fade: cssColor('--map-bg') }
   let first = 0
-  for (const hood of geo.neighborhoods) {
-    // Neighborhood polygons overlap a little in the source data: stagger the tiles 0-1.2 m so
-    // overlapping neighbors never share a plane (no z-fighting along the borders).
+  // Overlapping neighbors sit on different planes, all between the board (-0.003) and y = 0.
+  const levels = planeLevels(geo.neighborhoods.map((h) => h.rings))
+  const gap = Math.min(TILE_STEP, 0.0028 / (Math.max(...levels) + 1))
+  geo.neighborhoods.forEach((hood, i) => {
     const g = new ShapeGeometry(hood.rings.map((r) => shapeOf(r, geo.bounds)), 1)
-      .rotateX(-Math.PI / 2).translate(0, (parts.length % 4) * 0.0004, 0).toNonIndexed()
+      .rotateX(-Math.PI / 2).translate(0, -(levels[i] + 1) * gap, 0).toNonIndexed()
     const count = g.getAttribute('position').count
     const k = step(rate.get(hood.slug) ?? null)
     tiles.slugs.push(hood.slug)
@@ -76,7 +78,7 @@ export function buildTiles(geo: MapGeo, city: City): Tiles {
     tiles.base.push(k < 0 ? none.clone() : low.clone().lerp(high, k / (TINT_STEPS - 1)))
     first += count
     parts.push(g)
-  }
+  })
   const merged = mergeGeometries(parts)
   parts.forEach((g) => g.dispose())
   merged.setAttribute('color', new BufferAttribute(new Float32Array(first * 3), 3))

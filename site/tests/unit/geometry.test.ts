@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { hoodIndex, per1kStep, toScene } from '../../src/map/geometry.ts'
+import { hoodIndex, per1kStep, planeLevels, toScene } from '../../src/map/geometry.ts'
 
 test('per1kStep: quintiles 0..4, null is -1 (no rank color)', () => {
   const step = per1kStep([10, 20, 30, 40, 50, 60, 70, 80, 90, 100, null])
@@ -25,4 +25,13 @@ test('hoodIndex finds which polygon a point falls in', () => {
   expect(at(2500, 2500)).toBe(1)
   expect(at(3500, 2500)).toBe(-1) // inside the L's bounding box, outside the L
   expect(at(9000, 9000)).toBe(-1)
+})
+
+test('planeLevels: any two neighborhoods whose areas could overlap get different planes', () => {
+  const sq = (x: number, y: number, w: number): [number, number][][] => [[[x, y], [x + w, y], [x + w, y + w], [x, y + w]]]
+  // a, b and c overlap one another (as source polygons do along borders); d is far away
+  const levels = planeLevels([sq(0, 0, 10), sq(9, 0, 10), sq(4, 9, 10), sq(100, 100, 10), sq(18, 0, 10)])
+  expect(new Set(levels.slice(0, 3)).size).toBe(3)
+  expect(levels[3]).toBe(0) // touches nothing, so it reuses the lowest plane
+  expect(levels[4]).not.toBe(levels[1]) // b and e overlap
 })

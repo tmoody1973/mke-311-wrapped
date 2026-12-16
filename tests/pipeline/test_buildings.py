@@ -1,3 +1,5 @@
+import signal
+
 import geopandas as gpd
 import numpy as np
 import pandas as pd
@@ -96,6 +98,20 @@ def test_quantization_round_trip_within_half_meter():
         want = np.asarray(poly.exterior.coords)[:-1] - [OX, OY]
         assert np.abs(pts - want).max() <= 0.5
 
+
+
+def test_decode_past_64_kb():
+    """numpy uint16 header math once wrapped the read offset at 65,536 bytes and looped forever."""
+    signal.alarm(20)  # a regression hangs; this turns it into a failure (Unix only, as CI is)
+    rng = np.random.default_rng(2)
+    polys = [_sq(x, y, 15, 12) for x, y in rng.uniform(0, 2900, (5000, 2))]
+    b = gpd.GeoDataFrame({"h": [9.0] * 5000, "hood": [0] * 5000}, geometry=polys, crs=CRS)
+    raw = encode_buildings(b, MAP, 0.0)
+    assert len(raw) > 65536
+    try:
+        assert len(decode_buildings(raw, MAP)) == 5000
+    finally:
+        signal.alarm(0)
 
 def test_emit_files_hold_geometry_only(tmp_path):
     b = with_heights(_bldgs(), _parcels(), HOODS)
