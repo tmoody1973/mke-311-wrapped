@@ -77,6 +77,44 @@ test.describe('desktop', () => {
     expect(Math.hypot(end.x - start.x, end.z - start.z)).toBeGreaterThan(0.1) // not flown back over the reader
   })
 
+  test('a drag that comes back to where it started is still a drag, not a tap', async ({ page }) => {
+    await openHood(page)
+    const p = await page.evaluate(() => {
+      const map = (window as unknown as { __map: { dotScreenPoint(i: number): [number, number] | null } }).__map
+      const canvas = document.querySelector('#chapter-your-hood canvas.map-canvas')
+      for (let i = 0; i < 400; i++) {
+        const q = map.dotScreenPoint(i)
+        if (q && document.elementFromPoint(q[0], q[1]) === canvas) return q
+      }
+      return null
+    })
+    expect(p).not.toBeNull()
+    await page.mouse.move(p![0], p![1])
+    await page.mouse.down()
+    await page.mouse.move(p![0] + 100, p![1], { steps: 5 })
+    await page.mouse.move(p![0] + 2, p![1], { steps: 5 })
+    await page.mouse.up()
+    await expect(card(page).locator('.map-popup')).toBeHidden()
+  })
+
+  test('on the pick map, a drag out and back does not open a neighborhood', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const pick = page.locator('#chapter-pick')
+    await pick.evaluate((el) => el.scrollIntoView())
+    await expect.poll(() => page.evaluate(() => !!(window as unknown as { __map?: unknown }).__map), { timeout: 15_000 }).toBe(true)
+    await page.waitForTimeout(500)
+    const box = (await pick.locator('canvas.map-canvas').boundingBox())!
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 120, y + 40, { steps: 5 })
+    await page.mouse.move(x + 1, y, { steps: 5 })
+    await page.mouse.up()
+    await page.waitForTimeout(500)
+    expect(new URL(page.url()).pathname).toBe('/')
+  })
+
   test('+ and − zoom in and out', async ({ page }) => {
     await openHood(page)
     const start = await view(page)

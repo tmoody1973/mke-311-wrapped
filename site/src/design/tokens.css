@@ -53,7 +53,8 @@
   --map-street: var(--paper);
   --map-light: var(--paper);
   --map-shade: var(--ink);
-  --map-highlight: var(--ink); /* "your neighborhood" outline: full ink, crisp against the blue tile and the gray streets */
+  --map-highlight: var(--ink); /* "your neighborhood" outline: full ink... */
+  --map-highlight-casing: var(--paper); /* ...on a paper casing, so it reads on the tile and the lake alike */
   /* Building masses: a card model printed flat, one tone per face: paper roofs, walls in three
      densities of ink (toward, across and away from a low western sun) */
   --map-roof: #fffaf0;

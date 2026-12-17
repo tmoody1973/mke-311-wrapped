@@ -14,9 +14,12 @@ export interface MapView {
 const TAP_PX = 8 // a mouse moving less than this between down and up is a tap (MapScene picks), not a drag
 const WHEEL_ZOOM = 0.01 // zoom factor per wheel delta unit: e^(-deltaY * this)
 
-/** Visible ground width at the target per unit of camera distance (the horizontal field of view). */
+/**
+ * The view's shorter side at the target per unit of camera distance: its width on a portrait stage, its
+ * height on a landscape one (a phone held sideways is ~2.2:1, where the width alone would allow too close).
+ */
 export const acrossPerDistance = (camera: PerspectiveCamera): number =>
-  2 * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect
+  2 * Math.tan((camera.fov * Math.PI) / 360) * Math.min(camera.aspect, 1)
 
 /**
  * The view the map may show: never narrower than `minWidthM` across at the target (privacy: dots are only
@@ -49,6 +52,7 @@ export function attachControls(canvas: HTMLCanvasElement, view: MapView): () => 
 
   const onDown = (e: PointerEvent) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
+    if (e.isPrimary) points.clear() // a new gesture: forget any pointer whose end we never heard
     points.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType })
     if (e.pointerType === 'mouse') {
       mouseFrom = [e.clientX, e.clientY]
@@ -60,6 +64,7 @@ export function attachControls(canvas: HTMLCanvasElement, view: MapView): () => 
     const p = points.get(e.pointerId)
     if (!p) return
     if (p.type === 'mouse') {
+      if (e.buttons === 0) return onUp(e) // released outside the page: its pointerup never came
       if (mouseFrom && Math.hypot(e.clientX - mouseFrom[0], e.clientY - mouseFrom[1]) < TAP_PX) return
       mouseFrom = null
       view.pan(e.clientX - p.x, e.clientY - p.y)
@@ -95,6 +100,7 @@ export function attachControls(canvas: HTMLCanvasElement, view: MapView): () => 
     ['pointermove', onMove as EventListener],
     ['pointerup', onUp as EventListener],
     ['pointercancel', onUp as EventListener],
+    ['lostpointercapture', onUp as EventListener],
     ['wheel', onWheel as EventListener, { passive: false }],
     ['touchmove', onTouchMove as EventListener, { passive: false }],
   ]

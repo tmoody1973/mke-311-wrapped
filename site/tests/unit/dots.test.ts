@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { decodeDots, dotCategories } from '../../src/map/dots.ts'
+import { decodeDots, dotCategories, dotScale } from '../../src/map/dots.ts'
 
 const bounds: [number, number, number, number] = [0, 0, 17002, 30753]
 
@@ -36,4 +36,14 @@ test('decodeDots honours a non-zero minimum', () => {
 test('dotCategories reads the category byte of each record', () => {
   const view = encode([{ x: 0, y: 0, cat: 2, month: 1 }, { x: 0, y: 0, cat: 4, month: 6 }])
   expect(Array.from(dotCategories(view))).toEqual([2, 4])
+})
+
+test('dotScale keeps a dot between minPx and maxPx across on screen, at any distance', () => {
+  const R = 0.018 // km
+  const px = (kmPerPx: number, s: number) => (2 * R * s) / kmPerPx
+  expect(px(0.02, dotScale(0.02, R, 8, 14))).toBeCloseTo(8) // far out: grown to the minimum
+  expect(px(0.0005, dotScale(0.0005, R, 8, 14))).toBeCloseTo(14) // near the 400 m floor: capped, not 72 px
+  expect(px(0.0036, dotScale(0.0036, R, 8, 14))).toBeCloseTo(10) // in range: true size
+  expect(dotScale(0.0036, R, 8, 14)).toBeCloseTo(1)
+  expect(px(0.02, dotScale(0.02, R, 5, 14))).toBeCloseTo(5)
 })

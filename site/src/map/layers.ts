@@ -4,6 +4,9 @@ import {
   InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Shape,
   ShapeGeometry,
 } from 'three'
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { City, MapGeo } from '../data/types.ts'
 import type { Tones } from './buildings.ts'
@@ -14,6 +17,7 @@ export const WATER_Y = 0.002
 const TILE_STEP = 0.0004 // km between ground planes: what the depth buffer tells apart from across the city
 const STREET_Y = 0.004
 export const DOT_Y = 0.005
+const HOOD_DOT_OPACITY = 0.85 // see-through enough that the tile's tint shows where thousands overlap
 
 type Ring = [number, number][]
 
@@ -142,16 +146,18 @@ export function buildStreets(geo: MapGeo): LineSegments {
 
 /**
  * One InstancedMesh of flat dots. `xyz` = scene positions; colors are set by the caller.
- * `round` = octagons (8 triangles) for the few tappable neighborhood dots; otherwise 2-triangle
+ * `round` = 16-gons (16 triangles) for the few tappable neighborhood dots; otherwise 2-triangle
  * squares, which at the ~1 px citywide size look the same and keep 50k dots at 100k triangles.
  */
 export function buildDots(name: string, xyz: Float32Array, radius: number, round: boolean): InstancedMesh {
   const n = xyz.length / 3
-  const shape = round ? new CircleGeometry(radius, 8) : new PlaneGeometry(radius * 2, radius * 2)
+  const shape = round ? new CircleGeometry(radius, 16) : new PlaneGeometry(radius * 2, radius * 2)
   // Dots lie a few meters above their tile: from citywide distance the depth buffer can't separate
   // them, so the offset pulls them toward the camera.
-  const material = new MeshBasicMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })
+  const see = round ? { transparent: true, opacity: HOOD_DOT_OPACITY, depthWrite: false } : {}
+  const material = new MeshBasicMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, ...see })
   const mesh = new InstancedMesh(shape.rotateX(-Math.PI / 2), material, n)
+  if (round) mesh.renderOrder = 5 // among the transparent: after the streets, before the outline
   const m = new Matrix4()
   for (let i = 0; i < n; i++) mesh.setMatrixAt(i, m.makeTranslation(xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2]))
   mesh.instanceMatrix.needsUpdate = true
@@ -161,8 +167,14 @@ export function buildDots(name: string, xyz: Float32Array, radius: number, round
   return mesh
 }
 
-/** Ink outline around a neighborhood on the ground, the one highlight color for "your neighborhood". */
-export function buildOutline(rings: Ring[], b: Bounds): LineSegments {
+const OUTLINE_PX = 2.5 // CSS px: the ink line...
+const CASING_PX = 6 // ...over a wider paper line, so it reads on the blue tile, the gray streets and the dark lake
+
+/**
+ * The "your neighborhood" outline: an ink line on a paper casing, both in CSS px (Line2: WebGL lines are 1 px).
+ * Drawn last and over everything (no depth test) so the dots never cover it. Returns [casing, ink].
+ */
+export function buildOutline(rings: Ring[], b: Bounds): LineSegments2[] {
   const pts: number[] = []
   for (const ring of rings) {
     for (let i = 0; i < ring.length; i++) {
@@ -171,8 +183,13 @@ export function buildOutline(rings: Ring[], b: Bounds): LineSegments {
       pts.push(ax, STREET_Y, az, bx, STREET_Y, bz)
     }
   }
-  const g = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(pts, 3))
-  const line = new LineSegments(g, new LineBasicMaterial({ color: cssColor('--map-highlight'), fog: false })) // full ink at any distance
-  line.name = 'selection'
-  return line
+  return ([['--map-highlight-casing', CASING_PX], ['--map-highlight', OUTLINE_PX]] as const).map(([token, px], k) => {
+    // transparent: drawn in the same (later) pass as the see-through dots, so renderOrder puts it over them
+    const material = new LineMaterial({ linewidth: px, depthTest: false, depthWrite: false, fog: false, transparent: true })
+    material.color = cssColor(token)
+    const line = new LineSegments2(new LineSegmentsGeometry().setPositions(pts), material)
+    line.renderOrder = 10 + k // after the tiles, streets and dots
+    line.name = k ? 'selection' : 'selection-casing'
+    return line
+  })
 }

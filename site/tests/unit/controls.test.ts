@@ -1,6 +1,6 @@
-import { Vector3 } from 'three'
+import { PerspectiveCamera, Vector3 } from 'three'
 import { expect, test, vi } from 'vitest'
-import { attachControls, clampView, type MapView } from '../../src/map/controls.ts'
+import { acrossPerDistance, attachControls, clampView, type MapView } from '../../src/map/controls.ts'
 
 // The DOM bits attachControls uses: listeners, a rect, pointer capture. Node's EventTarget does the rest.
 class FakeCanvas extends EventTarget {
@@ -19,8 +19,8 @@ function setup() {
   const canvas = new FakeCanvas()
   const view: MapView = { pan: vi.fn(), zoomBy: vi.fn(), reset: vi.fn() }
   const detach = attachControls(canvas as unknown as HTMLCanvasElement, view)
-  const down = (id: number, x: number, y: number, pointerType = 'touch') => fire(canvas, 'pointerdown', { pointerId: id, pointerType, clientX: x, clientY: y, button: 0 })
-  const move = (id: number, x: number, y: number, pointerType = 'touch') => fire(canvas, 'pointermove', { pointerId: id, pointerType, clientX: x, clientY: y })
+  const down = (id: number, x: number, y: number, pointerType = 'touch', isPrimary = false) => fire(canvas, 'pointerdown', { pointerId: id, pointerType, clientX: x, clientY: y, button: 0, buttons: 1, isPrimary })
+  const move = (id: number, x: number, y: number, pointerType = 'touch', buttons = 1) => fire(canvas, 'pointermove', { pointerId: id, pointerType, clientX: x, clientY: y, buttons })
   const up = (id: number, x: number, y: number, pointerType = 'touch') => fire(canvas, 'pointerup', { pointerId: id, pointerType, clientX: x, clientY: y })
   return { canvas, view, detach, down, move, up }
 }
@@ -123,4 +123,43 @@ test('detaching removes every listener', () => {
   expect(fire(canvas, 'touchmove', { touches: [{}, {}] }).defaultPrevented).toBe(false)
   expect(view.pan).not.toHaveBeenCalled()
   expect(view.zoomBy).not.toHaveBeenCalled()
+})
+
+test('on a wide stage the 400 m floor holds for the shorter (vertical) side too', () => {
+  const wide = new PerspectiveCamera(35, 2.2, 0.1, 400) // a phone held sideways
+  const across = acrossPerDistance(wide)
+  expect(across).toBeCloseTo(2 * Math.tan((35 * Math.PI) / 360)) // min(aspect, 1): the vertical extent
+  const v = clampView(new Vector3(), 0.01, BOUNDS, 400, across)
+  const vertical = 2 * v.distance * Math.tan((35 * Math.PI) / 360)
+  expect(vertical).toBeGreaterThanOrEqual(0.4 - 1e-9)
+  expect(acrossPerDistance(new PerspectiveCamera(35, 0.5, 0.1, 400))).toBeCloseTo(2 * Math.tan((35 * Math.PI) / 360) * 0.5)
+})
+
+test('a touch whose pointerup was missed does not make the next finger count as two', () => {
+  const { view, down, move } = setup()
+  down(7, 300, 300, 'touch', true) // its up never arrives
+  down(1, 100, 100, 'touch', true) // a new gesture: the first finger is primary
+  move(1, 150, 200)
+  expect(view.pan).not.toHaveBeenCalled()
+  expect(view.zoomBy).not.toHaveBeenCalled()
+})
+
+test('pointercancel and lostpointercapture end a pointer like pointerup', () => {
+  for (const end of ['pointercancel', 'lostpointercapture']) {
+    const { canvas, view, down, move } = setup()
+    down(1, 100, 100)
+    down(2, 200, 100)
+    fire(canvas, end, { pointerId: 2, pointerType: 'touch' })
+    move(1, 50, 150)
+    expect(view.pan).not.toHaveBeenCalled()
+    expect(view.zoomBy).not.toHaveBeenCalled()
+  }
+})
+
+test('a mouse moving with no button down (its pointerup was missed) stops panning', () => {
+  const { view, down, move } = setup()
+  down(1, 100, 100, 'mouse')
+  move(1, 200, 100, 'mouse', 0)
+  move(1, 300, 100, 'mouse', 1)
+  expect(view.pan).not.toHaveBeenCalled()
 })

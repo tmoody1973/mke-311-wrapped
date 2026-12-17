@@ -50,3 +50,13 @@ export function paintDots(mesh: InstancedMesh, cats: ArrayLike<number>, swatches
   }
   attr.needsUpdate = true
 }
+
+/**
+ * Instance scale for a dot of true radius `radiusKm` seen at `kmPerPx`, so it measures between `minPx` and
+ * `maxPx` across on screen: grown far out (else a speck), capped up close (else it buries the houses).
+ * Its size never locates anything: the 25–60 m jitter and the 400 m view floor do.
+ */
+export function dotScale(kmPerPx: number, radiusKm: number, minPx: number, maxPx: number): number {
+  const truePx = (2 * radiusKm) / kmPerPx
+  return Math.min(Math.max(truePx, minPx), maxPx) / truePx
+}
