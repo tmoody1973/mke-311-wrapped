@@ -6,7 +6,7 @@ from pipeline import sources
 from pipeline.sources import SOURCES, fetch, osm_pbf
 
 KEYS = {"requests_311", "mai", "mprop", "parcels", "neighborhoods",
-        "permits", "blocks", "water", "roads", "osm"}
+        "blocks", "water", "roads", "osm"}
 
 
 class FakeResp:

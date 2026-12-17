@@ -25,7 +25,6 @@ SOURCES: dict[str, Source] = {
         "?where=1%3D1&outFields=NEIGHBORHD&outSR=4326&f=geojson",
         "neighborhoods.geojson",
     ),
-    "permits": Source(CKAN + "828e9630-d7cb-42e4-960e-964eae916397", "permits.csv"),  # CR line endings
     "blocks": Source(f"{TIGER}/TABBLOCK20/tl_2020_55_tabblock20.zip", "blocks.zip"),
     "water": Source(f"{TIGER}/AREAWATER/tl_2020_55079_areawater.zip", "water.zip"),
     "roads": Source(f"{TIGER}/ROADS/tl_2020_55079_roads.zip", "roads.zip"),

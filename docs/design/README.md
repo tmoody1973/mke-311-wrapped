@@ -313,7 +313,7 @@ card, total requests, neighborhoods and cheeses).
 - **The one surprising number** is chosen by a fixed rule (`site/src/share/stats.ts`): the count
   behind the cheese's reason. Swiss shows potholes reported, Limburger garbage and recycling calls,
   Smoked Gouda streetlight calls, Colby yard waste calls, Brick building and property calls, Fresh
-  Curds new-construction permits, Sharp Cheddar requests per 1,000 residents; a quiet year shows total
+  Curds 311 construction requests, Sharp Cheddar requests per 1,000 residents; a quiet year shows total
   requests. The rank chip under it says which way the ranking runs: "#18 of 158 for requests per
   resident (#1 = most)" ("n.º 18 de 158 en solicitudes por residente (n.º 1 = más)"); in the data, rank 1
   (Metcalfe Park) has the highest rate. A neighborhood with too

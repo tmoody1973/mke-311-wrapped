@@ -49,12 +49,6 @@ def test_no_owner_columns():
     assert not any("OWNER" in c.upper() for c in cols)
 
 
-def test_permits_new_construction_only():
-    con, _ = _run()
-    # R1 only: R2 is alteration, R3 before 2026, R4 after max 311 date (2026-03-07)
-    assert con.execute("select slug, date from permits_new").fetchall() == [("a", pd.Timestamp("2026-02-01").date())]
-
-
 def test_external_transfer_excluded():
     con, _ = _run()
     assert con.execute("select excluded_reason, taxkey from requests where id = 8").fetchone() == ("internal_transfer", None)

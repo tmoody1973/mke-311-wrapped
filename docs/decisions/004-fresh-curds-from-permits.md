@@ -1,5 +1,7 @@
 # 004 — Fresh Curds comes from new-construction permits, and it's rare
 
+> **Replaced by [019](019-fresh-curds-from-311-construction.md)**: Curds now comes from 311 construction requests.
+
 **Decision** — Fresh Curds goes only to neighborhoods with at least 3 new-construction building permits in 2026, which makes it a rare "legendary" cheese.
 
 **Why this came up** — Curds was first meant to mean "the city fixes things fast here." The city's close dates turned out to record when the call center passed a ticket along, not when the work got done. Potholes are marked closed only 2% of the time. So that claim would have been false.

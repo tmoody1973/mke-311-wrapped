@@ -31,6 +31,9 @@ export async function fetchShareImage(slug: string | null, lang: Lang, format: S
   try {
     const res = await fetchFn(path)
     if (!res.ok) throw new Error(`${res.status}`)
+    // A host with an SPA fallback answers a missing image with 200 and the home page.
+    const type = res.headers.get('content-type') ?? ''
+    if (!type.startsWith('image/')) throw new Error(`not an image (${type || 'no content-type'})`)
     return new File([await res.blob()], `${slug ?? CITY_IMAGE}-${format}.png`, { type: 'image/png' })
   } catch (err) {
     console.warn(`Share image ${path} unavailable; sharing the link only`, err)

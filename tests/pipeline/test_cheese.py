@@ -1,13 +1,13 @@
 from pipeline.categories import Category
-from pipeline.cheese import CATEGORY_FLOOR, assign_cheeses
+from pipeline.cheese import CATEGORY_FLOOR, CURDS_MIN_OVERINDEX, CURDS_MIN_REQUESTS, assign_cheeses
 
 CITY = {"pothole": 1000, "sanitation": 1000, "lighting": 100, "yard": 1000, "property": 1000, "other": 900}
 
 
-def _h(slug, per1k=1.0, permits=0, nonres=False, **cc):
+def _h(slug, per1k=1.0, construction=0, nonres=False, **cc):
     counts = {"pothole": 0, "sanitation": 0, "lighting": 0, "yard": 0, "property": 0, "other": 0} | cc
     return {"slug": slug, "requests": sum(counts.values()), "per1k": None if nonres else per1k,
-            "nonResidential": nonres, "categoryCounts": counts, "newConstructionPermits": permits}
+            "nonResidential": nonres, "categoryCounts": counts, "constructionRequests": construction}
 
 
 def _cat(title, note=None):
@@ -19,10 +19,23 @@ def _run(hoods, titles=None, cats=None):
 
 
 def test_curds_beats_cheddar():
-    hoods = [_h("a", per1k=99.0, permits=3, pothole=50)] + [_h(f"r{i}", per1k=float(i), pothole=50) for i in range(9)]
+    # a: 10 of 50 requests are construction; the city share is 10/500, so a over-reports it 10x
+    assert (CURDS_MIN_REQUESTS, CURDS_MIN_OVERINDEX) == (10, 1.5)
+    hoods = [_h("a", per1k=99.0, construction=10, pothole=50)] + [_h(f"r{i}", per1k=float(i), pothole=50) for i in range(9)]
     out = _run(hoods)
-    assert (out["a"]["type"], out["a"]["reason"]) == ("fresh_curds", "permits")
+    assert (out["a"]["type"], out["a"]["reason"]) == ("fresh_curds", "construction")
     assert "sharp_cheddar" not in {c["type"] for c in out.values()}  # a held the only cheddar slot
+
+
+def test_curds_needs_over_index_not_just_volume():
+    # every hood files 20% construction: a has the most, but no more than its share
+    hoods = [_h("a", per1k=1.0, construction=40, pothole=200)] + [_h(f"r{i}", construction=10, pothole=50) for i in range(4)]
+    assert "fresh_curds" not in {c["type"] for c in _run(hoods).values()}
+
+
+def test_curds_needs_ten_requests():
+    hoods = [_h("a", per1k=1.0, construction=9, pothole=30)] + [_h(f"r{i}", pothole=500) for i in range(4)]
+    assert _run(hoods)["a"]["type"] != "fresh_curds"
 
 
 def test_cheddar_requires_residential():

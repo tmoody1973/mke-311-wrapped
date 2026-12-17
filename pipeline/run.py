@@ -32,7 +32,7 @@ def _kb(n: int) -> str:
 
 
 def main() -> None:
-    paths = {n: fetch(n) for n in ("requests_311", "mai", "mprop", "parcels", "neighborhoods", "permits", "blocks", "water", "roads")}
+    paths = {n: fetch(n) for n in ("requests_311", "mai", "mprop", "parcels", "neighborhoods", "blocks", "water", "roads")}
     categories = load_categories()
     hoods_gdf = load_neighborhoods(paths["neighborhoods"])
     populations = block_populations(paths["blocks"], hoods_gdf)

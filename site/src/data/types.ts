@@ -81,7 +81,7 @@ export interface Neighborhood {
   topRequests: { t: number; count: number }[] // t indexes City.requestTypes
   topDepartments: { name: string; nameEs: string; count: number }[]
   categoryCounts: Record<Category, number>
-  newConstructionPermits: number
+  constructionRequests: number // 311 construction requests (decision 019)
   cheese: {
     type: CheeseType
     reason: string

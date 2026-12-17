@@ -14,7 +14,7 @@ CI (`.github/workflows/ci.yml`) runs all of the above on every PR and push to `m
 `uv run python -m pipeline.run` downloads the sources into `data/raw/` (gitignored), then writes
 `site/public/data/` and `data/run-report.txt`.
 
-- **City of Milwaukee Open Data** (CC-BY): 311 requests, MAI addresses, MPROP, parcels, permits,
+- **City of Milwaukee Open Data** (CC-BY): 311 requests, MAI addresses, MPROP, parcels,
   neighborhood boundaries.
 - **U.S. Census Bureau** TIGER/Line (public domain): blocks and populations, water, roads.
 - **OpenStreetMap** building footprints, from the Geofabrik Wisconsin extract (~290 MB). Set `OSM_PBF`

@@ -70,6 +70,15 @@ test('no image on the server: opens the share sheet with the link only', async (
   warn.mockRestore()
 })
 
+test('server answers 200 with a web page (SPA fallback): never saves it as the PNG', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const f = fakes({ webShare: false })
+  f.fetchSpy.mockImplementation(async () => new Response('<!doctype html>', { status: 200, headers: { 'content-type': 'text/html' } }))
+  expect(await shareNeighborhood('bay-view', 'en', 'story', { ...f, origin: ORIGIN })).toBe('copied')
+  expect(f.anchor.click).not.toHaveBeenCalled()
+  warn.mockRestore()
+})
+
 test('no image and no share sheet: copies the link only', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
   const f = fakes({ image: false, webShare: false })
@@ -184,11 +193,12 @@ const hood = (slug: string): Neighborhood =>
   JSON.parse(readFileSync(new URL(`../../public/data/neighborhoods/${slug}.json`, import.meta.url), 'utf8'))
 
 test('stats: the number is the count behind the cheese reason, then the per-resident rank', () => {
-  const bayView = hood('bay-view') // Fresh Curds for its new-construction permits
-  const [number, rank] = shareStats(bayView, 158, t)
-  expect(number).toEqual({ value: String(bayView.newConstructionPermits), label: t('share.stat.permits') })
-  expect(number.label).toBe('new-construction permits') // a real string, not a missing key
-  expect(rank).toEqual({ value: `#${bayView.rankPer1k}`, label: t('summary.rankLabel', { of: '158' }) })
+  const harambee = hood('harambee') // Fresh Curds for its 311 construction requests
+  expect(harambee.cheese.type).toBe('fresh_curds')
+  const [number, rank] = shareStats(harambee, 158, t)
+  expect(number).toEqual({ value: String(harambee.constructionRequests), label: t('share.stat.construction') })
+  expect(number.label).toBe('construction requests') // a real string, not a missing key
+  expect(rank).toEqual({ value: `#${harambee.rankPer1k}`, label: t('summary.rankLabel', { of: '158' }) })
 })
 
 test('the rank says which way it runs, matching the data: #1 has the most requests per resident', () => {

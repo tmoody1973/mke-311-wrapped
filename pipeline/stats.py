@@ -1,4 +1,4 @@
-"""City and neighborhood stats from the enriched `requests` / `permits_new` tables.
+"""City and neighborhood stats from the enriched `requests` table.
 
 Only real requests (excluded_reason IS NULL) are counted, except `excluded` and `infoOnlyTop`.
 Never reads taxkey or owner fields.
@@ -13,6 +13,9 @@ import pandas as pd
 from pipeline.categories import CATEGORIES, load_categories
 from pipeline.enrich import PERIOD_START, EnrichReport
 
+# The 311 request types about building work: Fresh Curds' signal (decision 019).
+CONSTRUCTION_TITLES = ("Construction Concerns", "Work Being Done Without Permit, Private Property",
+                       "Special Pickup: Construction Material, Less Than 2 Cubic Yards")
 POP_FLOOR = 500  # below this a neighborhood is nonResidential (no per-1k rate)
 TOP_N = 5
 # The city's published request volume steps up ~20x from this date (a data-publishing change, not
@@ -120,9 +123,9 @@ def neighborhood_stats(con: duckdb.DuckDBPyConnection, populations: pd.DataFrame
     total = con.execute(f"select count(*) from requests where {_REAL}").fetchone()[0]
     located = f"{_REAL} and slug is not null"
 
-    def by_slug(sql: str) -> dict[str, list[tuple]]:
+    def by_slug(sql: str, params: list | None = None) -> dict[str, list[tuple]]:
         out: dict[str, list[tuple]] = {}
-        for slug, *rest in con.execute(sql).fetchall():
+        for slug, *rest in con.execute(sql, params).fetchall():
             out.setdefault(slug, []).append(tuple(rest))
         return out
 
@@ -131,7 +134,8 @@ def neighborhood_stats(con: duckdb.DuckDBPyConnection, populations: pd.DataFrame
     depts = by_slug(f"select slug, department, count(*) c from requests where {located} group by 1,2 order by c desc, 2")
     cats = by_slug(f"select slug, category, count(*) from requests where {located} group by 1,2")
     months = by_slug(f"select slug, strftime(date, '%Y-%m') m, count(*) c from requests where {located} group by 1,2 order by c desc, 2")
-    permits = {s: c[0][0] for s, c in by_slug("select slug, count(*) from permits_new group by 1").items()}
+    cons = {s: c[0][0] for s, c in by_slug(f"select slug, count(*) from requests where {located} and title in ? group by 1",
+                                            [list(CONSTRUCTION_TITLES)]).items()}
 
     rows = [{"slug": s, "name": n, "population": int(pop.get(s, 0)), "requests": reqs.get(s, 0)}
             for s, n in zip(hoods["slug"], hoods["name"])]
@@ -154,6 +158,6 @@ def neighborhood_stats(con: duckdb.DuckDBPyConnection, populations: pd.DataFrame
             "topRequests": [{"title": t, "count": c} for t, c in types.get(s, [])[:TOP_N]],
             "topDepartments": [{"name": d, "nameEs": dept_es.get(d, d), "count": c} for d, c in depts.get(s, [])[:TOP_N]],
             "categoryCounts": {k: cc.get(k, 0) for k in CATEGORIES},
-            "newConstructionPermits": permits.get(s, 0),
+            "constructionRequests": cons.get(s, 0),
         })
     return rows

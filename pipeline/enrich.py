@@ -1,4 +1,4 @@
-"""Join 311 requests to parcels and neighborhoods; build the `requests` and `permits_new` tables.
+"""Join 311 requests to parcels and neighborhoods; build the `requests` table.
 
 Address -> MAI (master address index) -> tax key -> parcel centroid -> neighborhood.
 The neighborhood comes from the TRUE centroid; stored x, y are privacy-jittered.
@@ -100,20 +100,6 @@ def build_enriched(con: duckdb.DuckDBPyConnection, raw_dir: Path, hoods, centroi
                                     "info_only", "excluded_reason", "taxkey", "slug", "x", "y", "block"])
     df["date"] = pd.to_datetime(df["date"]).dt.date
     con.execute("create or replace table requests as select * from df")
-
-    end = max(df["date"]).isoformat()
-    permits = []
-    for r in _read(raw_dir / "permits.csv"):
-        d = r["Date Opened"][:10]
-        key = normalize_address(r["Address"])
-        if "New Construction" not in r["Permit Type"] or not PERIOD_START <= d <= end or key is None:
-            continue
-        permits.append((key, d))
-    ptax = [(_taxkey(k, idx), d) for k, d in permits]
-    ploc = _locate({t for t, _ in ptax if t}, hoods, centroids)
-    pdf = pd.DataFrame([(ploc[t][2], pd.Timestamp(d).date()) for t, d in ptax if t in ploc and ploc[t][2]],
-                       columns=["slug", "date"])
-    con.execute("create or replace table permits_new as select * from pdf")
 
     done = counts["matched"] + counts["unlocated"]
     return EnrichReport(len(reqs), counts["info_only"], counts["internal_transfer"],
