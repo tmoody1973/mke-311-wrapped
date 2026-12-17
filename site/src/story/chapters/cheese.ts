@@ -27,6 +27,7 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
   let counter: HTMLElement | null = null
   let started = false
   let cleanup: (() => void) | null = null
+  let fallBack = (): void => {}
 
   async function start(): Promise<void> {
     const [{ buildCheese, cheeseParts, disposeCheese }, { revealTimeline }, { createCheeseStage }] = await Promise.all([
@@ -79,24 +80,28 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
       const s = stage('card__stage--cheese')
       const tally = el('div', 'cheese__tally')
       tally.append(counter, el('p', 'chip note', t('cheese.holesNote')))
+      const out = counter
+      // No 3D cheese (no WebGL, or three.js failed on it): the share image has the cheese, and the count is
+      // the pipeline's (the 3D model can only place fewer, rarely).
+      fallBack = () => {
+        canvas = null
+        out.textContent = t('cheese.holes', { count: formatNumber(Math.round(hood.cheese.shape.holes)) })
+        s.replaceChildren(still(shareImagePath(hood.slug, lang, 'square'), t('fallback.hood', { name: hood.name, cheese: name })), tally)
+      }
       if (hasWebGL()) {
         canvas = el('canvas', 'cheese-canvas')
         canvas.setAttribute('role', 'img')
         canvas.setAttribute('aria-label', t('cheese.label', { cheese: name, name: hood.name }))
         s.append(canvas, tally)
-      } else {
-        // The share image has the cheese; the count is the pipeline's (the 3D model can only place fewer, rarely).
-        counter.textContent = t('cheese.holes', { count: formatNumber(Math.round(hood.cheese.shape.holes)) })
-        s.replaceChildren(still(shareImagePath(hood.slug, lang, 'square'), t('fallback.hood', { name: hood.name, cheese: name })), tally)
-      }
+      } else fallBack()
       card.append(copy, s)
     },
     enter() {
       if (started || !canvas) return
       started = true
       start().catch((err) => {
-        console.error('Cheese failed to start; the card keeps its picture instead', err)
-        canvas?.remove()
+        console.error('Cheese failed to start; the card shows its picture instead', err)
+        if (canvas) fallBack() // (null: disposed meanwhile)
       })
     },
     dispose() {

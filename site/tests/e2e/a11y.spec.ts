@@ -15,7 +15,9 @@ const card = (page: Page, id: string) => page.locator(`#chapter-${id}`)
 const fmt = (n: number, locale: string) => new Intl.NumberFormat(locale).format(n)
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }) // scan the settled page, not mid-animation
-test.describe.configure({ timeout: 90_000 }) // axe walks the whole card; the first run also waits on Vite's cold start
+// axe walks the whole card; the first run also waits on Vite's cold start. No retries: an accessibility
+// failure that passes on a second try is still a failure.
+test.describe.configure({ timeout: 90_000, retries: 0 })
 
 async function scan(page: Page, selector: string) {
   const { violations } = await new AxeBuilder({ page }).include(selector).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
@@ -71,4 +73,66 @@ test('the map dot popup opens with Enter, closes with Escape, and gives focus ba
   await popup.getByRole('button').press('Enter')
   await expect(popup).toBeHidden()
   await expect(canvas).toBeFocused()
+})
+
+/** Opens the popup from the keyboard; resolves with the popup and its close button. */
+async function popupByKeyboard(page: Page) {
+  await page.goto(`/n/${SLUG}/`)
+  await card(page, 'your-hood').evaluate((el) => el.scrollIntoView())
+  const canvas = card(page, 'your-hood').locator('canvas.map-canvas')
+  await expect(canvas).toHaveAttribute('tabindex', '0')
+  await canvas.focus()
+  await page.keyboard.press('Enter')
+  const popup = card(page, 'your-hood').locator('.map-popup')
+  await expect(popup).toBeVisible({ timeout: 15_000 })
+  const close = popup.getByRole('button')
+  await expect(close).toBeFocused()
+  return { popup, close }
+}
+
+test('the popup\'s text is announced with the focused close button', async ({ page }) => {
+  const { popup, close } = await popupByKeyboard(page)
+  const lines = await popup.locator('strong, span').allTextContents()
+  expect(lines.length).toBe(3) // request type, month, block
+  await expect(popup).toHaveAccessibleName(lines[0])
+  await expect(close).toHaveAccessibleDescription(lines.join(' '))
+})
+
+test('the close button\'s focus ring shows against the popup (≥ 3 : 1, as rendered)', async ({ page, context }) => {
+  const { popup, close } = await popupByKeyboard(page)
+  const [ring, sheet] = await close.evaluate((b) => {
+    const rgb = (c: string) => c.match(/\d+(\.\d+)?/g)!.slice(0, 3).map(Number)
+    return [rgb(getComputedStyle(b).outlineColor), rgb(getComputedStyle(b.closest('.map-popup')!).backgroundColor)]
+  })
+  const box = (await close.boundingBox())!
+  const pad = 6 // the 3 px ring and a little popup around it
+  const png = await page.screenshot({ clip: { x: box.x - pad, y: box.y - pad, width: box.width + 2 * pad, height: box.height + 2 * pad } })
+  await expect(popup).toBeVisible()
+  // Decoded in a blank page, so the map's WebGL frames can't hold up the counting.
+  const blank = await context.newPage()
+  const m = await blank.evaluate(async ([src, ring, sheet]) => {
+    const img = new Image()
+    img.src = `data:image/png;base64,${src}`
+    await img.decode()
+    const ctx = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }).getContext('2d')!
+    ctx.drawImage(img, 0, 0)
+    const px = ctx.getImageData(0, 0, img.width, img.height).data
+    const lin = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+    const lum = (r: number, g: number, b: number) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+    const near = (i: number, c: number[]) => Math.hypot(px[i] - c[0], px[i + 1] - c[1], px[i + 2] - c[2]) < 40
+    const ringLum: number[] = []
+    let sheetPx = 0
+    for (let i = 0; i < px.length; i += 4) {
+      if (near(i, ring) && !near(i, sheet)) ringLum.push(lum(px[i], px[i + 1], px[i + 2]))
+      else if (near(i, sheet)) sheetPx++
+    }
+    ringLum.sort((a, b) => a - b)
+    const r = ringLum[Math.floor(ringLum.length / 2)] ?? lum(sheet[0], sheet[1], sheet[2])
+    const s = lum(sheet[0], sheet[1], sheet[2])
+    return { ringPx: ringLum.length, sheetPx, ratio: (Math.max(r, s) + 0.05) / (Math.min(r, s) + 0.05) }
+  }, [png.toString('base64'), ring, sheet] as const)
+  await blank.close()
+  expect(m.sheetPx, 'no popup background in the shot').toBeGreaterThan(50)
+  expect(m.ringPx, 'no focus-ring pixels drawn').toBeGreaterThan(100)
+  expect(m.ratio).toBeGreaterThanOrEqual(3)
 })

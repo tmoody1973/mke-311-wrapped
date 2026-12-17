@@ -11,8 +11,9 @@ const CLOSE_SVG =
   '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 
 export type MapMode =
-  | { kind: 'pick'; onPick: (slug: string) => void }
-  | { kind: 'hood'; hood: Neighborhood; describeDot: (index: number) => string[]; closeLabel: string; mapLabel: string }
+  /** onFail: three.js could not start here (WebGL there but unusable): the chapter shows its picture instead. */
+  | { kind: 'pick'; onPick: (slug: string) => void; onFail: () => void }
+  | { kind: 'hood'; hood: Neighborhood; describeDot: (index: number) => string[]; closeLabel: string; mapLabel: string; onFail: () => void }
 
 let geo: Promise<MapGeo> | null = null
 /** map.json, fetched once (the map and "Use my location" both need it). */
@@ -30,7 +31,9 @@ export class MapStage {
 
   constructor(city: City) {
     this.city = city
-    this.popup.setAttribute('role', 'status')
+    // Named by its first line; the close button, which takes focus, is described by every line.
+    this.popup.setAttribute('role', 'group')
+    this.popup.setAttribute('aria-labelledby', 'map-popup-0')
     this.popup.hidden = true
     this.canvas.addEventListener('keydown', this.onCanvasKey)
     this.popup.addEventListener('keydown', (e) => e.key === 'Escape' && this.closePopup())
@@ -66,9 +69,11 @@ export class MapStage {
       this.keyboard(mode)
       await map.flyTo(mode.kind === 'hood' ? mode.hood.slug : null)
     } catch (err) {
-      console.error('Map failed to start; the card keeps its picture instead', err)
+      console.error('Map failed to start; the card shows its picture instead', err)
       this.canvas.remove()
       this.credit.remove()
+      this.popup.remove()
+      mode.onFail()
     }
   }
 
@@ -121,7 +126,10 @@ export class MapStage {
     close.setAttribute('aria-label', mode.closeLabel)
     close.addEventListener('click', () => this.closePopup())
     const [title, ...rest] = mode.describeDot(index)
-    this.popup.replaceChildren(el('strong', '', title), ...rest.map((line) => el('span', '', line)), close)
+    const lines = [el('strong', '', title), ...rest.map((line) => el('span', '', line))]
+    lines.forEach((line, i) => (line.id = `map-popup-${i}`))
+    close.setAttribute('aria-describedby', lines.map((l) => l.id).join(' '))
+    this.popup.replaceChildren(...lines, close)
     const box = host.getBoundingClientRect()
     // Keep the popup inside the stage: centered over the dot, flipped below it near the top edge.
     this.popup.style.setProperty('--x', `${Math.min(Math.max(at[0] - box.left, 120), box.width - 120)}px`)

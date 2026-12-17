@@ -10,8 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "pages": "node scripts/build-pages.ts",
-    "share": "node scripts/render-share.ts",
-    "release": "vite build && node scripts/build-pages.ts --prod && node scripts/render-share.ts"
+    "share": "node scripts/render-share.ts --prod",
+    "release": "vite build && node scripts/build-pages.ts --prod && node scripts/render-share.ts --prod"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

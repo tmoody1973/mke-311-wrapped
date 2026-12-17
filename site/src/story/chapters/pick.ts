@@ -48,6 +48,7 @@ export function pickChapter(): Chapter {
   let host: HTMLElement | null = null
   let ctx: StoryContext | null = null
   let sizing: ResizeObserver | null = null
+  let fallBack = (): void => {}
   return {
     id: 'pick',
     render(card, c) {
@@ -101,6 +102,15 @@ export function pickChapter(): Chapter {
         note,
       )
       host = stage('card__stage--map')
+      const stageHost = host
+      // No map (no WebGL, or three.js failed on it): the citywide share image, and no "tap" hint.
+      fallBack = () => {
+        sizing?.disconnect()
+        sizing = null
+        hint.hidden = true
+        stageHost.replaceChildren(still(shareImagePath(null, lang, 'square'), t('fallback.city', {
+          count: formatNumber(city.total), hoods: formatNumber(city.neighborhoods.length) })))
+      }
       if (hasWebGL()) {
         // On a phone the citywide map shows only downtown, so "tap your neighborhood" would promise too much.
         // Watched only while the chapter is on screen (enter / leave).
@@ -108,17 +118,13 @@ export function pickChapter(): Chapter {
           const w = e.contentRect.width
           if (w > 0) hint.hidden = w < PHONE_MAX_WIDTH // 0 = stage hidden (list open): keep the last answer
         })
-      } else {
-        hint.hidden = true // no map to tap: the citywide share image stands in
-        host.replaceChildren(still(shareImagePath(null, lang, 'square'), t('fallback.city', {
-          count: formatNumber(city.total), hoods: formatNumber(city.neighborhoods.length) })))
-      }
+      } else fallBack()
       card.append(copy, host)
     },
     enter() {
       if (!host || !ctx || !sizing) return
       sizing.observe(host)
-      void ctx.map.show(host, { kind: 'pick', onPick: ctx.choose })
+      void ctx.map.show(host, { kind: 'pick', onPick: ctx.choose, onFail: fallBack })
     },
     leave() {
       sizing?.disconnect()

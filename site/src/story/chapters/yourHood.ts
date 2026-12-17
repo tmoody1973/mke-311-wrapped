@@ -22,6 +22,7 @@ export function describeDot(hood: Neighborhood, city: City, lang: Lang, t: typeo
 export function yourHoodChapter(hood: Neighborhood): Chapter {
   let host: HTMLElement | null = null
   let ctx: StoryContext | null = null
+  let fallBack: (() => void) | null = null // set while the map is still to be tried
   return {
     id: 'your-hood',
     render(card, c) {
@@ -41,17 +42,25 @@ export function yourHoodChapter(hood: Neighborhood): Chapter {
         el('p', '', t('hood.share', { share: formatPercent(hood.shareOfCity) })),
       )
       host = stage('card__stage--map')
-      if (!hasWebGL()) { // no map, so no dots to tap: this neighborhood's share image instead
-        host.replaceChildren(still(shareImagePath(hood.slug, lang, 'square'),
+      const stageHost = host
+      const tapHint = hood.dots.length ? el('p', 'note', t('hood.tapHint')) : null
+      // No map (no WebGL, or three.js failed on it), so no dots to tap: this neighborhood's share image.
+      const showStill = () => {
+        fallBack = null
+        tapHint?.remove()
+        stageHost.replaceChildren(still(shareImagePath(hood.slug, lang, 'square'),
           t('fallback.hood', { name: hood.name, cheese: t(`cheese.${hood.cheese.type}`) })))
-      } else if (hood.dots.length) copy.append(el('p', 'note', t('hood.tapHint')))
+      }
+      if (tapHint) copy.append(tapHint)
+      if (hasWebGL()) fallBack = showStill
+      else showStill()
       card.append(copy, host)
     },
     enter() {
-      if (!host || !ctx || !hasWebGL()) return
+      if (!host || !ctx || !fallBack) return
       const { city, lang, t } = ctx
       void ctx.map.show(host, {
-        kind: 'hood', hood, closeLabel: t('dot.close'), mapLabel: t('map.dotsKey', { name: hood.name }),
+        kind: 'hood', hood, closeLabel: t('dot.close'), mapLabel: t('map.dotsKey', { name: hood.name }), onFail: fallBack,
         describeDot: (i) => describeDot(hood, city, lang, t, i),
       })
     },

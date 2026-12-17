@@ -19,7 +19,8 @@ export default defineConfig({
   // (a retried pass is reported as "flaky", so it stays visible).
   expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  reporter: process.env.CI ? [['list'], ['github'], ['html', { open: 'never' }]] : 'list',
+  use: { trace: 'on-first-retry' }, // a retried test on CI leaves a trace in the HTML report
   projects: [
     { name: 'chromium', testIgnore: PROD_SPECS, use: { ...chrome, baseURL: `http://localhost:${PORT}` } },
     { name: 'prod', testMatch: PROD_SPECS, use: { ...chrome, baseURL: `http://localhost:${PROD_PORT}` } },

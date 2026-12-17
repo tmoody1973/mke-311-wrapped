@@ -10,6 +10,7 @@ const WINDOW_MS = 5000
 const kb = (n: number) => `${(n / 1024).toFixed(0)} KB`
 
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true })
+test.describe.configure({ retries: 0 }) // a budget that passes only on retry has not passed
 
 for (const path of ['/n/bay-view/', '/']) {
   test(`first load of ${path} transfers at most 1.5 MB (gzipped)`, async ({ page }) => {

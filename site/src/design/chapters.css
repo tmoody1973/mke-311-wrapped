@@ -221,6 +221,7 @@
 }
 
 .map-popup {
+  --focus: var(--cheese-yellow); /* the close button's ring: the default ink ring would vanish on the ink popup */
   position: absolute;
   inset-inline-start: var(--x);
   inset-block-start: var(--y);
