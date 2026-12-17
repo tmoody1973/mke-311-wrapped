@@ -1,8 +1,11 @@
-// Renders the share images: dist/share/<lang>/<slug>-<format>.png, for every neighborhood, both
-// languages and the three sizes (190 × 2 × 3 = 1,140). Run after `npm run build`:
+// Renders the share images: dist/share/<lang>/<slug>-<format>.png, for every neighborhood and the
+// citywide card (slug "city"), both languages and the three sizes ((190 + 1) × 2 × 3 = 1,146). Run after
+// `npm run build`:
 //
-//   node scripts/render-share.ts [--slug a,b] [--lang en,es] [--format og,story,square] [--out dir] [--jobs 4]
+//   SITE_URL=https://<host> node scripts/render-share.ts [--prod] [--slug a,b] [--lang en,es] [--format og,story,square] [--out dir] [--jobs 4]
 //
+// The address printed on each image is SITE_URL's host, resolved exactly as build-pages.ts resolves
+// the og:image URLs (required with --prod; else the preview origin), so the images and the pages agree.
 // It serves dist with `vite preview` on its own port and screenshots render.html in headless Chromium.
 // Set RENDER_BASE_URL to use a server that is already running instead (the dev server works too).
 import { spawn, type ChildProcess } from 'node:child_process'
@@ -10,6 +13,8 @@ import { mkdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium, type Browser } from '@playwright/test'
+import { CITY_IMAGE } from '../src/share/share.ts'
+import { resolveSiteUrl } from './build-pages.ts'
 
 type Format = 'og' | 'story' | 'square'
 export const SIZES: Record<Format, { width: number; height: number }> = {
@@ -26,21 +31,26 @@ const list = (v: string | undefined) => (v ? v.split(',').map((s) => s.trim()).f
 
 function options() {
   const { values } = parseArgs({
-    options: { slug: { type: 'string' }, lang: { type: 'string' }, format: { type: 'string' }, out: { type: 'string' }, jobs: { type: 'string' } },
+    options: {
+      slug: { type: 'string' }, lang: { type: 'string' }, format: { type: 'string' }, out: { type: 'string' }, jobs: { type: 'string' },
+      prod: { type: 'boolean' },
+    },
   })
-  const allSlugs = () => (JSON.parse(readFileSync(join(SITE, 'dist/data/city.json'), 'utf8')) as { neighborhoods: { slug: string }[] })
-    .neighborhoods.map((n) => n.slug)
+  const allSlugs = () => [CITY_IMAGE, ...(JSON.parse(readFileSync(join(SITE, 'dist/data/city.json'), 'utf8')) as { neighborhoods: { slug: string }[] })
+    .neighborhoods.map((n) => n.slug)]
   const slugs = list(values.slug) ?? allSlugs()
   const langs = list(values.lang) ?? ['en', 'es']
   const formats = (list(values.format) ?? Object.keys(SIZES)) as Format[]
   for (const f of formats) if (!(f in SIZES)) throw new Error(`Unknown format "${f}" (og, story, square)`)
   for (const l of langs) if (l !== 'en' && l !== 'es') throw new Error(`Unknown lang "${l}" (en, es)`)
-  return { slugs, langs, formats, out: resolve(values.out ?? join(SITE, 'dist/share')), jobs: Math.max(1, Number(values.jobs ?? 4)) }
+  const site = new URL(resolveSiteUrl(process.env, values.prod === true || process.env.VERCEL_ENV === 'production')).host
+  return { slugs, langs, formats, site, out: resolve(values.out ?? join(SITE, 'dist/share')), jobs: Math.max(1, Number(values.jobs ?? 4)) }
 }
 
 async function startPreview(): Promise<{ url: string; server: ChildProcess | null }> {
   if (process.env.RENDER_BASE_URL) return { url: process.env.RENDER_BASE_URL.replace(/\/$/, ''), server: null }
-  const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: SITE, stdio: ['ignore', 'ignore', 'inherit'] })
+  // The vite binary itself, not `npx vite`: killing npx can leave vite running on the port.
+  const server = spawn(join(SITE, 'node_modules/.bin/vite'), ['preview', '--port', String(PORT), '--strictPort'], { cwd: SITE, stdio: ['ignore', 'ignore', 'inherit'] })
   const url = `http://localhost:${PORT}`
   let exited: number | null | undefined
   server.once('exit', (code) => (exited = code))
@@ -63,7 +73,7 @@ async function renderAll(browser: Browser, base: string, o: ReturnType<typeof op
       page.on('pageerror', (e) => console.error(`  page error: ${e.message}`))
       for (let job = queue.shift(); job; job = queue.shift()) {
         const file = join(o.out, job.lang, `${job.slug}-${format}.png`)
-        await page.goto(`${base}/render.html?slug=${job.slug}&lang=${job.lang}&format=${format}`)
+        await page.goto(`${base}/render.html?slug=${job.slug}&lang=${job.lang}&format=${format}&site=${encodeURIComponent(o.site)}`)
         await page.waitForFunction(() => window.__renderReady === true || window.__renderError !== undefined, null, { timeout: 30_000 })
         const error = await page.evaluate(() => window.__renderError)
         if (error) throw new Error(`${job.lang}/${job.slug}-${format}: ${error}`)

@@ -297,20 +297,26 @@ values), `cheese-1440x900-two-swiss.png` (8 holes, young, pale rind beside 60 ho
 ## Share images
 
 The image people post is the growth engine, so it follows the mockup's share card
-(`directions/wax-share.png`) at three sizes, per neighborhood and per language (190 × 3 × 2 = 1,140):
-link preview 1200 × 630 (iMessage, X, Facebook unfurls), Stories 1080 × 1920, square 1080 × 1080.
+(`directions/wax-share.png`) at three sizes, per neighborhood and per language, plus one citywide card
+((190 + 1) × 3 × 2 = 1,146): link preview 1200 × 630 (iMessage, X, Facebook unfurls), Stories
+1080 × 1920, square 1080 × 1080.
 Examples, committed: `share-en-swiss-story.png` / `-og` / `-square` (Layton Park),
-`share-es-curds-*.png` (Morgandale, in Spanish), `share-nonresidential-*.png` (Menomonee River Valley).
+`share-es-curds-*.png` (Morgandale, in Spanish), `share-nonresidential-*.png` (Menomonee River Valley),
+`share-citywide-og.png` (the home page's preview: "MILWAUKEE, WRAPPED", the Swiss of the site's citywide
+card, total requests, neighborhoods and cheeses).
 
 - **What is on it.** The neighborhood's name on paper tape, the verdict ("YOU'RE SWISS." / "TE TOCÓ
   SUIZO."), this neighborhood's own 3D cheese in the print look, one surprising number, the rank,
-  the "What's your hood?" sticker ("¿Y tu barrio?") and the site address on an ink bar. Red sheet,
-  halftone and grain, as in the mockup.
+  the "What's your hood?" sticker ("¿Y tu barrio?") and the site address on an ink bar. Red sheet and
+  halftone as in the mockup, but no grain (below). The address is the host of `SITE_URL`, the same
+  value the pages' og:image URLs come from, so an image never names a different site than its page.
 - **The one surprising number** is chosen by a fixed rule (`site/src/share/stats.ts`): the count
   behind the cheese's reason. Swiss shows potholes reported, Limburger garbage and recycling calls,
   Smoked Gouda streetlight calls, Colby yard waste calls, Brick building and property calls, Fresh
   Curds new-construction permits, Sharp Cheddar requests per 1,000 residents; a quiet year shows total
-  requests. The rank chip under it is "#18 of 158 neighborhoods per resident". A neighborhood with too
+  requests. The rank chip under it says which way the ranking runs: "#18 of 158 for requests per
+  resident (#1 = most)" ("n.º 18 de 158 en solicitudes por residente (n.º 1 = más)"); in the data, rank 1
+  (Metcalfe Park) has the highest rate. A neighborhood with too
   few residents to rank (non-residential) never shows a "#": its second chip is total requests instead,
   or nothing if the first number already is.
 - **Sizes.** Stories keeps the mockup's column and starts the name below the top 13% and the address
@@ -322,8 +328,8 @@ Examples, committed: `share-en-swiss-story.png` / `-og` / `-square` (Layton Park
 - **How it is made.** `site/render.html` draws one image; `site/scripts/render-share.ts` opens it at
   each size in headless Chromium and saves a PNG to `dist/share/<lang>/<slug>-<format>.png`. Nothing
   moves and the cheese is seeded, so the same data always gives the same picture.
-- **The grain costs file size.** Riso grain is noise, and noise doesn't compress: with it, a Stories
-  image is about 1.5 MB and the whole set about three times bigger than without it.
+- **No grain on the share images.** Riso grain is noise, and noise doesn't compress: with it a Stories
+  image was about 1.5 MB and the set 834 MB, three times its size without. The site keeps its grain.
 
 ## How this was designed, and what was skipped
 

@@ -1,7 +1,7 @@
 /*
  * The share image, recreated from docs/design/directions/wax-share.png (390 px wide) at three sizes.
  * Every length is in "design units" (--u px each): story is the mockup scaled to 1080 wide; square
- * and link preview get their own grid. Colors, grain and halftone are the tokens' (tokens.css).
+ * and link preview get their own grid. Colors and halftone are the tokens' (tokens.css).
  */
 html,
 body {
@@ -26,17 +26,8 @@ body {
   font-weight: 700;
 }
 
-/* Riso grain over the sheet, under the words (as .card::after in base.css). */
-.sc::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  background-image: var(--grain);
-  background-size: calc(80 * var(--u));
-}
+/* No riso grain on the share images (the site keeps it): grain is noise, which PNG can't compress,
+   and it tripled the size of the 1,140 images. The halftone dots carry the print feel here. */
 
 .sc > * {
   position: relative;
@@ -201,8 +192,12 @@ body {
 }
 
 .sc--square .sc__cheese {
-  inset-inline-start: 44%;
-  inline-size: calc(56% - var(--sticker) * 0.5);
+  inset-inline-start: 50%;
+  inline-size: calc(50% - var(--sticker) * 0.5);
+}
+
+.sc--square .sc__num {
+  font-size: calc(34 * var(--u));
 }
 
 .sc--square .sc__stats {
@@ -210,7 +205,7 @@ body {
   z-index: 2;
   align-self: end;
   justify-self: start;
-  max-inline-size: 50%;
+  max-inline-size: 60%; /* room for the rank's label, "(n.º 1 = más)" included, beside the number */
   padding-block-end: calc(22 * var(--u));
 }
 

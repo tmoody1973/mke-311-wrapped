@@ -83,7 +83,7 @@
   "summary.requests": "{count} solicitudes",
   "summary.requestsLabel": "solicitudes",
   "summary.rankNumber": "n.º {rank}",
-  "summary.rankLabel": "de {of} barrios, por residente",
+  "summary.rankLabel": "de {of} en solicitudes por residente (n.º 1 = más)",
   "summary.hoodsLabel": "barrios, {cheeses} quesos",
   "summary.top": "Lo que más se pidió: {request}",
   "summary.cheese": "Queso: {cheese}",
@@ -104,6 +104,7 @@
   "share.stat.per1k": "solicitudes por cada 1,000 residentes",
   "share.done.shared": "¡Listo! Ahora pregúntales por el suyo.",
   "share.done.downloaded": "Imagen guardada. Enlace copiado.",
+  "share.done.saved": "Imagen guardada. Copia el enlace de la barra de direcciones.",
   "share.done.copied": "Enlace copiado.",
   "share.failed": "No se pudo compartir. Inténtalo otra vez o copia la dirección del navegador.",
   "share.ogDescription": "A {name} le tocó {cheese}: el 2026 de Milwaukee en solicitudes al 311, un queso por barrio. ¿Y tu barrio?"

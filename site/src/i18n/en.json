@@ -83,7 +83,7 @@
   "summary.requests": "{count} requests",
   "summary.requestsLabel": "requests",
   "summary.rankNumber": "#{rank}",
-  "summary.rankLabel": "of {of} neighborhoods per resident",
+  "summary.rankLabel": "of {of} for requests per resident (#1 = most)",
   "summary.hoodsLabel": "neighborhoods, {cheeses} cheeses",
   "summary.top": "Top request: {request}",
   "summary.cheese": "Cheese: {cheese}",
@@ -104,6 +104,7 @@
   "share.stat.per1k": "requests per 1,000 residents",
   "share.done.shared": "Shared. Now ask them theirs.",
   "share.done.downloaded": "Image saved. Link copied.",
+  "share.done.saved": "Image saved. Copy the link from your browser's address bar.",
   "share.done.copied": "Link copied.",
   "share.failed": "Sharing didn't work. Try again, or copy the address from your browser.",
   "share.ogDescription": "{name} got {cheese}: Milwaukee's 2026 in 311 requests, one cheese per neighborhood. What's your hood?"

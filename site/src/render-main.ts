@@ -1,15 +1,18 @@
-// render.html?slug=<slug>&lang=en|es&format=og|story|square draws one share image at the viewport's size
-// (scripts/render-share.ts opens it at 1200×630, 1080×1920 or 1080×1080 and takes a screenshot). Nothing
+// render.html?slug=<slug>&lang=en|es&format=og|story|square[&site=<host>] draws one share image at the
+// viewport's size (scripts/render-share.ts opens it at 1200×630, 1080×1920 or 1080×1080 and takes a
+// screenshot). No slug, or slug=city: the citywide card. site: the address printed on the image, which
+// render-share.ts takes from SITE_URL (as build-pages.ts does); without it, this page's own host. Nothing
 // moves: it waits for the fonts and the first cheese frame, then sets window.__renderReady = true. On a
 // bad request or a failed load it sets window.__renderError instead.
 import './design/tokens.css'
 import './share/card.css'
 import { loadCity, loadNeighborhood } from './data/load.ts'
 import type { City, Neighborhood } from './data/types.ts'
-import { setLang, t } from './i18n/i18n.ts'
+import { formatNumber, setLang, t } from './i18n/i18n.ts'
 import type { Lang } from './router.ts'
 import type { ShareFormat } from './share/analytics.ts'
-import { shareStats } from './share/stats.ts'
+import { CITY_IMAGE } from './share/share.ts'
+import { shareStats, type ShareStat } from './share/stats.ts'
 
 declare global {
   interface Window { __renderReady?: boolean; __renderError?: string }
@@ -27,30 +30,54 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, te
   return node
 }
 
-function readParams(q: URLSearchParams): { slug: string; lang: Lang; format: ShareFormat } {
-  const slug = q.get('slug') ?? '', lang = q.get('lang'), format = q.get('format') as ShareFormat
-  if (!/^[a-z0-9-]+$/.test(slug)) throw new Error(`render: bad slug "${slug}"`)
-  if (lang !== 'en' && lang !== 'es') throw new Error(`render: lang must be en or es, got "${lang}"`)
-  if (!FORMATS.includes(format)) throw new Error(`render: format must be ${FORMATS.join(', ')}, got "${format}"`)
-  return { slug, lang, format }
+// The citywide card's cheese: Swiss, as on the site's citywide summary card, at middling values.
+const CITY_CHEESE: Neighborhood['cheese'] = {
+  type: 'swiss', reason: 'overindex', tastingNotes: [], rarity: 0, shape: { holes: 30, rindDarkness: 0.5, age: 0.5 },
 }
 
-function card(hood: Neighborhood, city: City, format: ShareFormat): { root: HTMLElement; canvas: HTMLCanvasElement } {
+function readParams(q: URLSearchParams): { slug: string | null; lang: Lang; format: ShareFormat; site: string } {
+  const raw = q.get('slug'), lang = q.get('lang'), format = q.get('format') as ShareFormat
+  const slug = raw === null || raw === '' || raw === CITY_IMAGE ? null : raw
+  if (slug !== null && !/^[a-z0-9-]+$/.test(slug)) throw new Error(`render: bad slug "${slug}"`)
+  if (lang !== 'en' && lang !== 'es') throw new Error(`render: lang must be en or es, got "${lang}"`)
+  if (!FORMATS.includes(format)) throw new Error(`render: format must be ${FORMATS.join(', ')}, got "${format}"`)
+  const site = q.get('site') ?? location.host
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(site)) throw new Error(`render: site must be a host, got "${site}"`)
+  return { slug, lang, format, site }
+}
+
+interface CardText { tape: string; verdict: string; stats: ShareStat[] }
+
+function cardText(hood: Neighborhood | null, city: City): CardText {
+  if (!hood) {
+    const cheeses = formatNumber(Object.keys(city.cheeseCounts).length)
+    return {
+      tape: t('title.tape'),
+      verdict: t('summary.cityHeading'),
+      stats: [
+        { value: formatNumber(city.total), label: t('summary.requestsLabel') },
+        { value: formatNumber(city.neighborhoods.length), label: t('summary.hoodsLabel', { cheeses }) },
+      ],
+    }
+  }
+  const ranked = city.neighborhoods.filter((n) => !n.nonResidential).length
+  return { tape: hood.name, verdict: t('summary.verdict', { cheese: t(`cheese.${hood.cheese.type}`) }), stats: shareStats(hood, ranked, t) }
+}
+
+function card(text: CardText, format: ShareFormat, site: string): { root: HTMLElement; canvas: HTMLCanvasElement } {
   const root = el('main', `sc sc--${format}`)
-  const cheese = t(`cheese.${hood.cheese.type}`)
   const head = el('header', 'sc__head')
-  head.append(el('p', 'sc__tape', hood.name), el('h1', 'sc__verdict', t('summary.verdict', { cheese })))
+  head.append(el('p', 'sc__tape', text.tape), el('h1', 'sc__verdict', text.verdict))
   const art = el('div', 'sc__art')
   const canvas = el('canvas', 'sc__cheese')
   art.append(canvas, el('p', 'sc__sticker', t('share.challenge')))
   const stats = el('div', 'sc__stats')
-  const ranked = city.neighborhoods.filter((n) => !n.nonResidential).length
-  for (const s of shareStats(hood, ranked, t)) {
+  for (const s of text.stats) {
     const chip = el('p', 'sc__stat')
     chip.append(el('span', 'sc__num', s.value), el('span', 'sc__label', s.label))
     stats.append(chip)
   }
-  root.append(head, art, stats, el('p', 'sc__url', t('site.url')))
+  root.append(head, art, stats, el('p', 'sc__url', site))
   return { root, canvas }
 }
 
@@ -69,10 +96,10 @@ const frames = (n: number) => new Promise<void>((done) => {
 })
 
 async function render(): Promise<void> {
-  const { slug, lang, format } = readParams(new URLSearchParams(location.search))
+  const { slug, lang, format, site } = readParams(new URLSearchParams(location.search))
   setLang(lang)
-  const [city, hood] = await Promise.all([loadCity(), loadNeighborhood(slug)])
-  const { root, canvas } = card(hood, city, format)
+  const [city, hood] = await Promise.all([loadCity(), slug ? loadNeighborhood(slug) : null])
+  const { root, canvas } = card(cardText(hood, city), format, site)
   document.querySelector('#card')!.replaceChildren(root)
   await Promise.all([document.fonts.load('40px "Bagel Fat One"'), document.fonts.load('700 16px "Space Mono"')])
   await document.fonts.ready
@@ -85,7 +112,7 @@ async function render(): Promise<void> {
 
   const [{ buildCheese }, { createCheeseStage }] = await Promise.all([import('./cheese/CheeseModel.ts'), import('./cheese/stage.ts')])
   const view = createCheeseStage(canvas, null, { print: true })
-  const cheese = buildCheese(hood.cheese, hood.slug, { style: 'print' })
+  const cheese = buildCheese(hood?.cheese ?? CITY_CHEESE, hood?.slug ?? CITY_IMAGE, { style: 'print' })
   view.scene.add(cheese)
   view.frame([cheese], CHEESE_MARGIN)
   await frames(3) // the resize observer sizes the canvas, then a frame is drawn
