@@ -12,7 +12,7 @@ const CLOSE_SVG =
 
 export type MapMode =
   | { kind: 'pick'; onPick: (slug: string) => void }
-  | { kind: 'hood'; hood: Neighborhood; describeDot: (index: number) => string[]; closeLabel: string }
+  | { kind: 'hood'; hood: Neighborhood; describeDot: (index: number) => string[]; closeLabel: string; mapLabel: string }
 
 let geo: Promise<MapGeo> | null = null
 /** map.json, fetched once (the map and "Use my location" both need it). */
@@ -25,12 +25,15 @@ export class MapStage {
   private scene: Promise<MapScene> | null = null
   private mode: MapMode | null = null
   private visible = false
+  private keyDot = -1 // the dot Enter showed last (keyboard readers step through them)
   private readonly city: City
 
   constructor(city: City) {
     this.city = city
     this.popup.setAttribute('role', 'status')
     this.popup.hidden = true
+    this.canvas.addEventListener('keydown', this.onCanvasKey)
+    this.popup.addEventListener('keydown', (e) => e.key === 'Escape' && this.closePopup())
     watchVisible(this.canvas, (visible) => {
       this.visible = visible
       void this.scene?.then((m) => (visible ? m.resume() : m.pause()))
@@ -60,12 +63,51 @@ export class MapStage {
       const map = await this.preload()
       if (this.mode !== mode) return // another chapter took the map meanwhile
       map.showNeighborhoodDots(mode.kind === 'hood' ? mode.hood : null)
+      this.keyboard(mode)
       await map.flyTo(mode.kind === 'hood' ? mode.hood.slug : null)
     } catch (err) {
       console.error('Map failed to start; the card keeps its picture instead', err)
       this.canvas.remove()
       this.credit.remove()
     }
+  }
+
+  /** With dots, the map is a button: Enter (or Space) shows the next request, Escape closes it. */
+  private keyboard(mode: MapMode): void {
+    const dots = mode.kind === 'hood' && mode.hood.dots.length > 0
+    this.keyDot = -1
+    this.canvas.tabIndex = dots ? 0 : -1
+    this.canvas.setAttribute('role', dots ? 'button' : 'img')
+    this.canvas.setAttribute('aria-label', dots && mode.kind === 'hood' ? mode.mapLabel : t('map.label'))
+  }
+
+  private readonly onCanvasKey = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape') return this.closePopup()
+    if ((e.key !== 'Enter' && e.key !== ' ') || this.mode?.kind !== 'hood' || !this.scene) return
+    e.preventDefault()
+    e.stopPropagation() // Space is the story's "next chapter" key everywhere else
+    const n = this.mode.hood.dots.length
+    void this.scene.then((map) => {
+      const box = this.canvas.getBoundingClientRect()
+      // The next dot that is on screen (any, if none is).
+      for (let k = 1; k <= n; k++) {
+        const i = (this.keyDot + k) % n
+        const p = map.dotScreenPoint(i)
+        if (k === n || (p && p[0] >= box.left && p[0] <= box.right && p[1] >= box.top && p[1] <= box.bottom)) {
+          this.keyDot = i
+          break
+        }
+      }
+      this.showPopup(map, this.keyDot)
+      this.popup.querySelector('button')?.focus()
+    })
+  }
+
+  /** Hides the popup; if focus was in it, gives it back to the map. */
+  private closePopup(): void {
+    const hadFocus = this.popup.contains(document.activeElement)
+    this.popup.hidden = true
+    if (hadFocus) this.canvas.focus()
   }
 
   private showPopup(map: MapScene, index: number): void {
@@ -77,7 +119,7 @@ export class MapStage {
     close.innerHTML = CLOSE_SVG // an icon, not a glyph: the only words are the i18n aria-label
     close.type = 'button'
     close.setAttribute('aria-label', mode.closeLabel)
-    close.addEventListener('click', () => (this.popup.hidden = true))
+    close.addEventListener('click', () => this.closePopup())
     const [title, ...rest] = mode.describeDot(index)
     this.popup.replaceChildren(el('strong', '', title), ...rest.map((line) => el('span', '', line)), close)
     const box = host.getBoundingClientRect()

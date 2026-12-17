@@ -25,7 +25,8 @@ export const SIZES: Record<Format, { width: number; height: number }> = {
 const SITE = resolve(import.meta.dirname, '..')
 const PORT = 4174 // not 4173: that is the dev server's (playwright.config.ts)
 // Headless Chromium draws WebGL in software unless told otherwise; on a Mac, use the GPU (as playwright.config.ts).
-const GPU_ARGS = process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu'] : []
+const GPU_ARGS = process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu']
+  : process.env.CI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [] // CI: no GPU, ask for SwiftShader
 
 const list = (v: string | undefined) => (v ? v.split(',').map((s) => s.trim()).filter(Boolean) : null)
 

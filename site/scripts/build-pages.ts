@@ -2,7 +2,7 @@
 // with that neighborhood's own title, description and share image:
 //   dist/n/<slug>/index.html, dist/es/n/<slug>/index.html
 // and gives the citywide pages, dist/index.html and dist/es/index.html, the citywide image (city-og.png).
-// Run after `npm run build`:  SITE_URL=https://<host> node scripts/build-pages.ts [--prod]
+// Run after `npm run build`:  SITE_URL=https://<host> node scripts/build-pages.ts [--prod] [--out dir]
 //
 // og:image must be an absolute URL, so SITE_URL is required for a production build (--prod, or Vercel's
 // VERCEL_ENV=production). Elsewhere it falls back to a Vercel preview's own URL, then to vite preview's.
@@ -92,8 +92,10 @@ export function buildPages(dist: string, siteUrl: string): number {
 if (import.meta.main) {
   try {
     const siteUrl = resolveSiteUrl(process.env, process.argv.includes('--prod') || process.env.VERCEL_ENV === 'production')
-    const n = buildPages(join(SITE, 'dist'), siteUrl)
-    console.log(`Wrote ${n} pages to dist/ (og:image from ${siteUrl})`)
+    const at = process.argv.indexOf('--out') // another build folder (the e2e build in dist-e2e/)
+    const dist = at > 0 ? resolve(process.argv[at + 1]) : join(SITE, 'dist')
+    const n = buildPages(dist, siteUrl)
+    console.log(`Wrote ${n} pages to ${dist} (og:image from ${siteUrl})`)
   } catch (err) {
     console.error(`build-pages: ${(err as Error).message}`)
     process.exit(1)

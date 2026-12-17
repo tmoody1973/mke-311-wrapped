@@ -1,8 +1,10 @@
+import { hasWebGL } from '../../fallback/capabilities.ts'
 import { PHONE_MAX_WIDTH } from '../../map/geometry.ts'
 import { formatNumber } from '../../i18n/i18n.ts'
 import { locate } from '../../locate/locate.ts'
 import { routeFor } from '../../router.ts'
-import { el, stage } from '../dom.ts'
+import { shareImagePath } from '../../share/share.ts'
+import { el, stage, still } from '../dom.ts'
 import { loadGeo } from '../mapStage.ts'
 import type { Chapter, StoryContext } from '../Story.ts'
 
@@ -45,11 +47,12 @@ function hoodList(ctx: StoryContext): HTMLElement {
 export function pickChapter(): Chapter {
   let host: HTMLElement | null = null
   let ctx: StoryContext | null = null
+  let sizing: ResizeObserver | null = null
   return {
     id: 'pick',
     render(card, c) {
       ctx = c
-      const { city, hood, t } = c
+      const { city, hood, lang, t } = c
       card.dataset.surface = 'paper'
       const list = hoodList(c)
       const status = el('p', 'pick__status')
@@ -98,15 +101,31 @@ export function pickChapter(): Chapter {
         note,
       )
       host = stage('card__stage--map')
-      // On a phone the citywide map shows only downtown, so "tap your neighborhood" would promise too much.
-      new ResizeObserver(([e]) => {
-        const w = e.contentRect.width
-        if (w > 0) hint.hidden = w < PHONE_MAX_WIDTH // 0 = stage hidden (list open): keep the last answer
-      }).observe(host)
+      if (hasWebGL()) {
+        // On a phone the citywide map shows only downtown, so "tap your neighborhood" would promise too much.
+        // Watched only while the chapter is on screen (enter / leave).
+        sizing = new ResizeObserver(([e]) => {
+          const w = e.contentRect.width
+          if (w > 0) hint.hidden = w < PHONE_MAX_WIDTH // 0 = stage hidden (list open): keep the last answer
+        })
+      } else {
+        hint.hidden = true // no map to tap: the citywide share image stands in
+        host.replaceChildren(still(shareImagePath(null, lang, 'square'), t('fallback.city', {
+          count: formatNumber(city.total), hoods: formatNumber(city.neighborhoods.length) })))
+      }
       card.append(copy, host)
     },
     enter() {
-      if (host && ctx) void ctx.map.show(host, { kind: 'pick', onPick: ctx.choose })
+      if (!host || !ctx || !sizing) return
+      sizing.observe(host)
+      void ctx.map.show(host, { kind: 'pick', onPick: ctx.choose })
+    },
+    leave() {
+      sizing?.disconnect()
+    },
+    dispose() {
+      sizing?.disconnect()
+      sizing = null
     },
   }
 }

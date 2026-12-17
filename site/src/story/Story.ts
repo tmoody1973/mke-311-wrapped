@@ -1,6 +1,7 @@
 import type { City, Neighborhood } from '../data/types.ts'
 import type { Lang } from '../router.ts'
 import type { t as translate } from '../i18n/i18n.ts'
+import { reducedMotion } from './dom.ts'
 import { playKinetic, stopKinetic } from './kinetic.ts'
 import type { MapStage } from './mapStage.ts'
 
@@ -29,8 +30,6 @@ const NEXT_KEYS = new Set(['ArrowDown', 'PageDown', ' '])
 const PREV_KEYS = new Set(['ArrowUp', 'PageUp'])
 const ARROW_SVG =
   '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 12l7 7 7-7"/></svg>'
-
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))

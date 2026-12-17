@@ -1,7 +1,9 @@
 import type { Neighborhood } from '../../data/types.ts'
+import { hasWebGL } from '../../fallback/capabilities.ts'
 import { formatNumber, t as tr } from '../../i18n/i18n.ts'
+import { shareImagePath } from '../../share/share.ts'
 import { CATEGORY_OF } from '../../share/stats.ts'
-import { el, reducedMotion, stage, watchVisible } from '../dom.ts'
+import { el, reducedMotion, stage, still, watchVisible } from '../dom.ts'
 import type { Chapter, StoryContext } from '../Story.ts'
 // Framing margins around the finished cheese (and its crumbs). A cut cheese starts as the whole wheel,
 // several times the wedge's size, so the camera starts wide and pushes in on the wedge once it is cut
@@ -75,16 +77,22 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
         label,
       )
       const s = stage('card__stage--cheese')
-      canvas = el('canvas', 'cheese-canvas')
-      canvas.setAttribute('role', 'img')
-      canvas.setAttribute('aria-label', t('cheese.label', { cheese: name, name: hood.name }))
       const tally = el('div', 'cheese__tally')
       tally.append(counter, el('p', 'chip note', t('cheese.holesNote')))
-      s.append(canvas, tally)
+      if (hasWebGL()) {
+        canvas = el('canvas', 'cheese-canvas')
+        canvas.setAttribute('role', 'img')
+        canvas.setAttribute('aria-label', t('cheese.label', { cheese: name, name: hood.name }))
+        s.append(canvas, tally)
+      } else {
+        // The share image has the cheese; the count is the pipeline's (the 3D model can only place fewer, rarely).
+        counter.textContent = t('cheese.holes', { count: formatNumber(Math.round(hood.cheese.shape.holes)) })
+        s.replaceChildren(still(shareImagePath(hood.slug, lang, 'square'), t('fallback.hood', { name: hood.name, cheese: name })), tally)
+      }
       card.append(copy, s)
     },
     enter() {
-      if (started) return
+      if (started || !canvas) return
       started = true
       start().catch((err) => {
         console.error('Cheese failed to start; the card keeps its picture instead', err)
