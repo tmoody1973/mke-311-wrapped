@@ -15,15 +15,27 @@
   font-weight: 700;
 }
 
-/* Daily chart: one series, so no legend; bars in the surface accent, labels in the text ink. */
+@media (min-width: 900px) {
+  .facts {
+    grid-template-columns: repeat(2, auto);
+    justify-content: start;
+    column-gap: var(--space-6);
+  }
+}
+
+/* Daily chart: one series, so no legend; bars in the surface accent, labels in the text ink.
+   The SVG is drawn at the column's pixel width (1 unit = 1px), so it fills the width at any screen size. */
+.daily-chart-host {
+  inline-size: 100%;
+}
+
 .daily-chart {
   display: block;
   inline-size: 100%;
   block-size: auto;
-  max-block-size: 22vh;
 }
 
-.daily-chart__bars rect:not(.daily-chart__hit) {
+.daily-chart__bars path {
   fill: var(--accent);
 }
 
@@ -31,24 +43,26 @@
   fill: transparent;
 }
 
-.daily-chart__bars g:hover rect:not(.daily-chart__hit) {
+.daily-chart__bars g:hover path {
   fill: var(--fg);
+}
+
+.daily-chart__grid line {
+  stroke: var(--fg);
+  stroke-opacity: 0.25;
+  stroke-width: 1;
 }
 
 .daily-chart__axis line {
   stroke: var(--fg);
-  stroke-width: 1.5;
+  stroke-width: 1;
 }
 
-.daily-chart__axis text {
+.daily-chart text {
   fill: var(--fg);
   font-family: var(--font-label);
   font-size: var(--size-chart-label);
   font-weight: 700;
-}
-
-.daily-chart__axis .daily-chart__peak {
-  fill: var(--fg);
 }
 
 /* Burning Questions (ink sheet): the count is the loud part, the question reads under it. */
@@ -75,6 +89,24 @@
 
 .questions__q {
   font-weight: 700;
+}
+
+/* Wide screens: headline and lede on the left, the list on the right. */
+.questions__intro {
+  display: grid;
+  gap: var(--space-4);
+  container-type: inline-size; /* the display sizes itself to this column */
+  inline-size: 100%; /* inline-size containment alone would shrink it to nothing in the flex column */
+  min-inline-size: 0;
+}
+
+@media (min-width: 900px) {
+  .card__copy--split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-7);
+  }
 }
 
 /* Controls: cut-paper labels with a lifted ink shadow; pressing pushes them flat. */
@@ -566,4 +598,9 @@
   .summary__foot {
     grid-area: foot;
   }
+}
+
+/* The data-change note under the chart runs as wide as the chart's column allows, so it takes fewer lines. */
+.daily-chart-host + .note {
+  max-inline-size: 64ch;
 }

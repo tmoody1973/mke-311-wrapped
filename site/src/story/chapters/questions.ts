@@ -22,12 +22,13 @@ export const questionsChapter = (): Chapter => ({
         el('span', 'questions__q', asked === key ? q.title.replace(PREFIX, '') : asked))
       list.append(li)
     }
-    const copy = el('div', 'card__copy')
-    copy.append(
+    const intro = el('div', 'questions__intro')
+    intro.append(
       el('h2', 'display kinetic', t('questions.heading')),
       el('p', 'lede', t('questions.lede', { count: formatNumber(city.excluded.infoOnly) })),
-      list,
     )
+    const copy = el('div', 'card__copy card__copy--split')
+    copy.append(intro, list)
     card.append(copy)
   },
 })

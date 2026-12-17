@@ -185,9 +185,9 @@ p {
   .card {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    align-items: center;
+    align-items: safe center; /* tall content starts at the top edge instead of being clipped there */
     gap: var(--space-7);
-    padding-block: var(--space-8);
+    padding-block: clamp(var(--space-5), 7svh, var(--space-8)); /* less air on short screens */
   }
 
   .card__stage {
@@ -199,6 +199,12 @@ p {
   .card:not(:has(.card__stage)) {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* Single-column cards stay a readable measure on wide screens. */
+  .card:not(:has(.card__stage)) .card__copy {
+    inline-size: 100%;
+    max-inline-size: 64rem;
+  }
 }
 
 /*
@@ -208,7 +214,8 @@ p {
  */
 .display {
   font-family: var(--font-display);
-  font-size: min(var(--step-display), calc(100cqi / (var(--chars, 9) * var(--display-em-per-char))));
+  /* 11svh: three display lines plus the copy around them fit the shortest laptop screens (tuned with fit.spec.ts). */
+  font-size: min(var(--step-display), 11svh, calc(100cqi / (var(--chars, 9) * var(--display-em-per-char))));
   font-weight: 400;
   line-height: var(--leading-display);
   text-transform: uppercase;
@@ -221,7 +228,7 @@ p {
 
 .number {
   font-family: var(--font-display);
-  font-size: min(var(--step-number), calc(100cqi / (var(--chars, 4) * var(--display-em-per-char))));
+  font-size: min(var(--step-number), 20svh, calc(100cqi / (var(--chars, 4) * var(--display-em-per-char))));
   font-weight: 400;
   line-height: 0.82;
   margin-block-end: 0.1em; /* room for the offset ink under the digits */

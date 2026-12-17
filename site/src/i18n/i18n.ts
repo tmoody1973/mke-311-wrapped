@@ -26,7 +26,8 @@ export function t(key: string, vars?: Record<string, string | number>): string {
   return vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s
 }
 
-export const formatNumber = (n: number): string => new Intl.NumberFormat(locales[current]).format(n)
+export const formatNumber = (n: number, fractionDigits?: number): string =>
+  new Intl.NumberFormat(locales[current], fractionDigits === undefined ? {} : { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(n)
 
 /** "Jan 1 – Dec 15, 2026" from two ISO dates (YYYY-MM-DD, read as calendar days). */
 export function formatDateRange(start: string, end: string): string {
