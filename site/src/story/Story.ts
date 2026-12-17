@@ -81,7 +81,8 @@ export class Story {
       (entries) => {
         for (const e of entries) if (e.isIntersecting) this.activate(this.cards.indexOf(e.target as HTMLElement))
       },
-      { root: scroller, threshold: 0.6 },
+      // The card across the middle fifth of the screen is the active one; a ratio threshold would never fire for a card taller than the screen.
+      { root: scroller, rootMargin: '-40% 0px -40% 0px', threshold: 0 },
     )
     for (const card of this.cards) this.observer.observe(card)
     // Any scroll that settles (ours, or a wheel/swipe that interrupted ours) ends the key chain.

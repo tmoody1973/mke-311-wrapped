@@ -133,7 +133,7 @@ p {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: var(--space-5);
-  block-size: 100%;
+  min-block-size: 100%; /* a card taller than the screen grows and scrolls inside its snap area; nothing is clipped */
   padding: calc(var(--gutter) + var(--space-5)) var(--gutter) var(--gutter);
   overflow: hidden;
   scroll-snap-align: start;
@@ -176,7 +176,7 @@ p {
 /* The stage bleeds to the card's edges so the lake meets the screen edge. */
 .card__stage {
   position: relative;
-  min-block-size: 0;
+  min-block-size: 15rem; /* a usable map or cheese even when the copy is tall (short screens) */
   margin-inline: calc(-1 * var(--gutter));
   margin-block-end: calc(-1 * var(--gutter));
 }

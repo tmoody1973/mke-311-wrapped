@@ -489,11 +489,13 @@
 
 .summary__art {
   position: relative;
-  min-block-size: 0;
+  min-block-size: 8.5rem; /* room for the wedge and the rank sticker, so the footer never covers them */
 }
 
 .wedge {
   display: block;
+  position: absolute; /* out of flow, so the art row is sized by the layout, not by the picture */
+  inset: 0;
   inline-size: min(100%, 22rem);
   block-size: 100%;
   margin-inline: auto;
