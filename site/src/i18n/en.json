@@ -43,7 +43,7 @@
   "locate.timeout": "We couldn't find you just now. Pick your neighborhood from the list.",
   "locate.outside": "That spot isn't inside a Milwaukee neighborhood. Pick one from the list.",
   "hood.lede": "requests to 311 from {name}",
-  "hood.rank": "{per1k} requests per 1,000 residents: No. {rank} of {of} neighborhoods.",
+  "hood.rank": "{per1k} requests per 1,000 residents. That's No. {rank} of {of} neighborhoods (No. 1 = most).",
   "hood.nonResidential": "Too few residents here to compare fairly per person, so {name} sits out the per-1,000 ranking.",
   "hood.share": "That's {share} of every request in the city.",
   "hood.tapHint": "Each dot is a request. Tap one to see what it was.",
@@ -52,8 +52,7 @@
   "map.dotsKey": "Map of {name}'s 311 requests, one dot each. Press Enter to read one.",
   "fallback.hood": "{name}'s share card: {cheese}, as a cut-paper cheese, with its numbers.",
   "fallback.city": "Milwaukee's share card: {count} requests in {hoods} neighborhoods, with a cut-paper Swiss.",
-  "top.heading": "What {name} asked for",
-  "top.departments": "Who picked up",
+  "top.heading": "What {name} asked for most",
   "top.none": "No requests on file for {name} this year.",
   "cheese.kicker": "{name}, you're",
   "cheese.holes": "{count} holes",
@@ -111,5 +110,10 @@
   "share.done.saved": "Image saved. Copy the link from your browser's address bar.",
   "share.done.copied": "Link copied.",
   "share.failed": "Sharing didn't work. Try again, or copy the address from your browser.",
-  "share.ogDescription": "{name} got {cheese}: Milwaukee's 2026 in 311 requests, one cheese per neighborhood. What's your hood?"
+  "share.ogDescription": "{name} got {cheese}: Milwaukee's 2026 in 311 requests, one cheese per neighborhood. What's your hood?",
+  "cityTop.heading": "What Milwaukee asked for most",
+  "cityTop.takeaway": "{type} led the city: {count} requests.",
+  "top.takeaway": "{type} was No. 1 here: {share} of {name}'s requests.",
+  "top.small": "{name} made {count} requests this year:",
+  "hood.short": "Few people live here, so this is a short one."
 }

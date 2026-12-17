@@ -297,37 +297,63 @@
   block-size: 18px;
 }
 
-/* Ranked lists: label, count, and a bar whose length is the count's share of the top row. */
-.ranked {
-  display: grid;
-  gap: var(--space-3);
+/* Ranked table: rank, request, then the count with a bar beside it (bar length = count / the biggest count). */
+.rtable {
   inline-size: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ranked li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-1) var(--space-3);
-  align-items: baseline;
+  max-inline-size: 40rem;
+  border-collapse: collapse;
   font-weight: 700;
   line-height: 1.2;
 }
 
-.ranked li::after {
-  content: '';
-  grid-column: 1 / -1;
-  block-size: 10px;
-  inline-size: calc(var(--share) * 100%);
-  background: var(--accent);
-  box-shadow: 3px 3px 0 var(--edge);
+.rtable__caption {
+  position: absolute; /* the headline above already says it; still named for screen readers */
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
-.ranked__count {
+.rtable th,
+.rtable td {
+  padding: var(--space-2) var(--space-2);
+  border-block-end: 2px solid var(--edge);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.rtable__rank {
+  inline-size: 2.5ch;
   font-family: var(--font-label);
   font-variant-numeric: tabular-nums;
+}
+
+.rtable__count {
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rtable__n {
+  display: inline-block;
+  min-inline-size: 5ch;
+  text-align: end;
+}
+
+.rtable__bar {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-start: var(--space-2);
+  inline-size: calc(var(--share) * 4rem);
+  block-size: 16px;
+  background: var(--accent);
+  border-radius: 0 4px 4px 0; /* square at the baseline, rounded at the data end */
+}
+
+@media (min-width: 40rem) {
+  .rtable__bar {
+    inline-size: calc(var(--share) * 8rem);
+  }
 }
 
 /* Title: the opening poster (docs/design/directions/wax-open.png) */

@@ -3,28 +3,14 @@ import './design/base.css'
 import './design/chapters.css'
 import { loadCity, loadMap, loadNeighborhood } from './data/load.ts'
 import { hasWebGL, isRendererFailure } from './fallback/capabilities.ts'
-import type { Neighborhood } from './data/types.ts'
 import { setLang, t } from './i18n/i18n.ts'
 import { detectLang, parseRoute, routeFor } from './router.ts'
 import { startAnalytics } from './share/analytics.ts'
-import { cheeseChapter } from './story/chapters/cheese.ts'
-import { citywideChapter } from './story/chapters/citywide.ts'
-import { pickChapter } from './story/chapters/pick.ts'
-import { questionsChapter } from './story/chapters/questions.ts'
-import { summaryChapter } from './story/chapters/summary.ts'
-import { titleChapter } from './story/chapters/title.ts'
-import { topRequestsChapter } from './story/chapters/topRequests.ts'
-import { yourHoodChapter } from './story/chapters/yourHood.ts'
+import { chaptersFor } from './story/chapters/index.ts'
 import { MapStage } from './story/mapStage.ts'
-import { type Chapter, Story } from './story/Story.ts'
+import { Story } from './story/Story.ts'
 
 const PRELOAD_MAP_MS = 1500 // after the title is up, fetch three.js and the map so the map chapters open ready
-
-const chaptersFor = (hood: Neighborhood | undefined): Chapter[] => [
-  titleChapter(), citywideChapter(), questionsChapter(), pickChapter(),
-  ...(hood ? [yourHoodChapter(hood), topRequestsChapter(hood), cheeseChapter(hood)] : []),
-  summaryChapter(hood),
-]
 
 async function main(app: HTMLElement): Promise<void> {
   if (import.meta.env.PROD) startAnalytics() // page views + the "share" event; cookie-free, nothing per visitor

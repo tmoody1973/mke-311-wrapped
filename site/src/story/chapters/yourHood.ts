@@ -30,7 +30,9 @@ export function yourHoodChapter(hood: Neighborhood): Chapter {
       const { city, lang, t } = c
       card.dataset.surface = 'paper'
       const ranked = city.neighborhoods.filter((n) => !n.nonResidential).length
-      const rank = hood.nonResidential || hood.rankPer1k === null || hood.per1k === null
+      const rank = hood.nonResidential
+        ? t('hood.short')
+        : hood.rankPer1k === null || hood.per1k === null
         ? t('hood.nonResidential', { name: hood.name })
         : t('hood.rank', { per1k: formatNumber(Math.round(hood.per1k)), rank: formatNumber(hood.rankPer1k), of: formatNumber(ranked) })
       const copy = el('div', 'card__copy')

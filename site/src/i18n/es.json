@@ -43,7 +43,7 @@
   "locate.timeout": "No pudimos encontrarte ahorita. Escoge tu barrio de la lista.",
   "locate.outside": "Ese lugar no queda dentro de un barrio de Milwaukee. Escoge uno de la lista.",
   "hood.lede": "solicitudes al 311 desde {name}",
-  "hood.rank": "{per1k} solicitudes por cada 1,000 residentes: el número {rank} de {of} barrios.",
+  "hood.rank": "{per1k} solicitudes por cada 1,000 residentes. Es el número {rank} de {of} barrios (el 1 es el que más pide).",
   "hood.nonResidential": "Aquí vive muy poca gente para comparar de forma justa por persona, así que {name} no entra en la clasificación por cada 1,000.",
   "hood.share": "Es el {share} de todas las solicitudes de la ciudad.",
   "hood.tapHint": "Cada punto es una solicitud. Toca uno para ver qué fue.",
@@ -52,8 +52,7 @@
   "map.dotsKey": "Mapa de las solicitudes al 311 de {name}, un punto por cada una. Pulsa Intro para leer una.",
   "fallback.hood": "Tarjeta para compartir de {name}: {cheese}, como queso de papel recortado, con sus números.",
   "fallback.city": "Tarjeta para compartir de Milwaukee: {count} solicitudes en {hoods} barrios, con un suizo de papel recortado.",
-  "top.heading": "Lo que pidió {name}",
-  "top.departments": "Quién respondió",
+  "top.heading": "Lo que más pidió {name}",
   "top.none": "{name} no tiene solicitudes registradas este año.",
   "cheese.kicker": "{name}, te tocó",
   "cheese.holes": "{count} hoyos",
@@ -111,5 +110,10 @@
   "share.done.saved": "Imagen guardada. Copia el enlace de la barra de direcciones.",
   "share.done.copied": "Enlace copiado.",
   "share.failed": "No se pudo compartir. Inténtalo otra vez o copia la dirección del navegador.",
-  "share.ogDescription": "A {name} le tocó {cheese}: el 2026 de Milwaukee en solicitudes al 311, un queso por barrio. ¿Y tu barrio?"
+  "share.ogDescription": "A {name} le tocó {cheese}: el 2026 de Milwaukee en solicitudes al 311, un queso por barrio. ¿Y tu barrio?",
+  "cityTop.heading": "Lo que más pidió Milwaukee",
+  "cityTop.takeaway": "{type} encabezó la ciudad: {count} solicitudes.",
+  "top.takeaway": "{type} fue el número 1 aquí: el {share} de las solicitudes de {name}.",
+  "top.small": "{name} hizo {count} solicitudes este año:",
+  "hood.short": "Aquí vive poca gente, así que esta historia es corta."
 }

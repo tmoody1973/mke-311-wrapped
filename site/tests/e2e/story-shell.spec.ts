@@ -6,7 +6,7 @@ const VIEWPORTS = [
 ]
 
 // The story at / without a neighborhood: title, citywide, questions, pick, summary.
-const CHAPTERS = 5
+const CHAPTERS = 6
 const cards = (page: Page) => page.locator('.story > .card')
 
 /** Index of the card whose top is at the scroller's top (the snapped one). */
