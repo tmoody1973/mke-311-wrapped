@@ -1,20 +1,21 @@
 // The city as a paper model: tinted ground, building masses, request dots. All unlit (MeshBasicMaterial;
 // building faces carry baked print tones, see buildings.ts). Units and axes: geometry.ts (1 unit = 1 km, north = -z).
-import { Box3, Color, Fog, InstancedMesh, Line, LineBasicMaterial, LineSegments, Mesh, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
+import { Box3, Color, Fog, InstancedMesh, Line, LineBasicMaterial, LineSegments, Matrix4, Mesh, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
 import { loadBuildings, loadDots } from '../data/load.ts'
 import { CATEGORY_ORDER, type City, type MapGeo, type Neighborhood } from '../data/types.ts'
 import { rendererFailed } from '../fallback/capabilities.ts'
 import { t } from '../i18n/i18n.ts'
 import { CATEGORY_SWATCH, decodeDots, dotCategories, paintDots } from './dots.ts'
-import { downtownRect, hoodsRect, PHONE_MAX_WIDTH, toScene } from './geometry.ts'
+import { downtownRect, hoodsRect, PHONE_MAX_WIDTH, toScene, type Rect } from './geometry.ts'
 import { cityFraming, easeOutExpo, fitPosition } from './camera.ts'
+import { acrossPerDistance, attachControls, clampView } from './controls.ts'
 import { BuildingLayer } from './buildingLayer.ts'
 import { buildDots, buildGround, buildingTones, buildOutline, buildStreets, buildTiles, cssColor, DOT_Y, paintTiles, type Tiles } from './layers.ts'
 import { instanceOnScreen, nearestInstance, tileAt } from './pick.ts'
 
 const FLIGHT_MS = 1600
 const DIM_OTHERS = 0.3 // how much of their tint the tiles that aren't the selected neighborhood keep
-const DIM_SKYLINE = 0.3 // opacity of the skyline around a selected neighborhood
+const DIM_SKYLINE = 0.15 // opacity of the skyline around a selected neighborhood: quiet, so the one in focus reads
 const LIFT_CITY = 8 // height exaggeration: towers need it to read from across the city...
 const LIFT_HOOD = 2.5 // ...houses up close much less
 const DIM_DOTS = 0.2 // brightness of dots outside the highlighted category
@@ -23,6 +24,9 @@ const HOOD_DOT_RADIUS = 0.018 // km: small enough to sit between houses; taps us
 const DOWNTOWN_TOP = 0.1 // km: framing height for downtown's towers (before the LIFT_CITY exaggeration)
 const CITY_TOP = 0.02 // km: height of the box the citywide view fits (the ground; towers poke past it harmlessly)
 const HOOD_TOP = 0.03 // km: framing height for a flown-to neighborhood (its buildings, exaggerated)
+const HOOD_DOT_PX = 8 // CSS px: the least a neighborhood dot measures across on screen (up close: its true size)
+const MIN_VIEW_M = 400 // privacy: the closest view is this wide (dots are jittered only 25–60 m)
+const MAX_OUT = 1.3 // the farthest view: this many times the distance that fits the whole city
 interface Flight {
   start: number
   fromPos: Vector3; toPos: Vector3; fromTarget: Vector3; toTarget: Vector3
@@ -54,7 +58,14 @@ export class MapScene {
   private hoodTapListeners: ((slug: string) => void)[] = []
   private running = false
   private pointerStart: [number, number] | null = null
+  private readonly pointersDown = new Set<number>()
+  private multiTouch = false // a second finger joined this gesture: no tap at its end
   private disposed = false
+  private userView = false // the reader has moved the map since the last flyTo: a resize keeps their view
+  private moveListeners: (() => void)[] = []
+  private hoodXyz: Float32Array | null = null
+  private dotScale = 0 // the neighborhood dots' current scale (see sizeHoodDots)
+  private readonly detachControls: () => void
 
   private readonly canvas: HTMLCanvasElement
   private readonly geo: MapGeo
@@ -66,6 +77,7 @@ export class MapScene {
     this.city = city
     let renderer: WebGLRenderer | undefined
     let resize: ResizeObserver | undefined
+    let detach: (() => void) | undefined
     try {
       this.renderer = renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -85,11 +97,19 @@ export class MapScene {
       this.onResize()
       canvas.addEventListener('pointerdown', this.onPointerDown)
       canvas.addEventListener('pointerup', this.onPointerUp)
+      canvas.addEventListener('pointercancel', this.onPointerUp)
+      this.detachControls = detach = attachControls(canvas, {
+        pan: (dx, dy) => this.pan(dx, dy),
+        zoomBy: (f, at) => this.zoomBy(f, at),
+        reset: () => void this.resetView(),
+      })
       this.resume()
     } catch (err) { // free the half-built map (the chapter shows its picture instead)
       resize?.disconnect()
+      detach?.()
       canvas.removeEventListener('pointerdown', this.onPointerDown)
       canvas.removeEventListener('pointerup', this.onPointerUp)
+      canvas.removeEventListener('pointercancel', this.onPointerUp)
       rendererFailed(err, renderer)
       throw err
     }
@@ -104,6 +124,7 @@ export class MapScene {
     const i = slug === null ? -1 : this.tiles.slugs.indexOf(slug)
     if (slug !== null && i < 0) return Promise.reject(new Error(`Map: unknown neighborhood ${slug}`))
     this.slug = slug
+    this.userView = false
     const toDims = this.tiles.slugs.map((_, j) => (i < 0 || j === i ? 1 : DIM_OTHERS))
     this.setOutline(i)
     this.buildings.show(slug, i).catch((err) => console.error(`Map: buildings of ${slug} failed to load`, err))
@@ -125,6 +146,39 @@ export class MapScene {
     })
   }
 
+  /** Back to the chapter's own framing (the last flyTo). */
+  resetView(): Promise<void> {
+    return this.flyTo(this.slug)
+  }
+
+  /** Moves the map with the pointer: `dxPx`, `dyPx` CSS px of drag, applied at the view's middle. */
+  pan(dxPx: number, dyPx: number): void {
+    this.takeOver()
+    const pos = this.camera.position
+    const dir = this.target.clone().sub(pos).normalize()
+    const kmPerPx = (2 * pos.distanceTo(this.target) * Math.tan((this.camera.fov * Math.PI) / 360)) / (this.canvas.clientHeight || 1)
+    const ahead = new Vector3(dir.x, 0, dir.z).normalize()
+    const right = new Vector3(-ahead.z, 0, ahead.x)
+    // Grabbed ground follows the pointer: the camera goes the other way. Ground seen at a slant is
+    // foreshortened vertically by the elevation's sine (-dir.y).
+    const shift = right.multiplyScalar(-dxPx * kmPerPx).addScaledVector(ahead, (dyPx * kmPerPx) / Math.max(-dir.y, 0.1))
+    this.setView(this.target.clone().add(shift), pos.clone().add(shift))
+    this.moveListeners.forEach((cb) => cb())
+  }
+
+  /** factor > 1 zooms in, keeping the ground under `atPx` (CSS px in the canvas; default: the middle) in place. */
+  zoomBy(factor: number, atPx?: [number, number]): void {
+    if (!(factor > 0)) return
+    this.takeOver()
+    const at = (atPx && this.groundAt(atPx)) || this.target.clone()
+    const toward = (p: Vector3) => at.clone().add(p.clone().sub(at).divideScalar(factor))
+    this.setView(toward(this.target), toward(this.camera.position))
+    this.moveListeners.forEach((cb) => cb())
+  }
+
+  /** Called whenever the reader pans or zooms (an open popup would point at the wrong spot). */
+  onMove(cb: () => void): void { this.moveListeners.push(cb) }
+
   /** Dims every dot whose category isn't `cat` (an index into CATEGORY_ORDER); null shows all. */
   highlightCategory(cat: number | null): void {
     this.category = cat
@@ -136,6 +190,7 @@ export class MapScene {
   showNeighborhoodDots(hood: Neighborhood | null): void {
     if (this.hoodDots) this.release(this.hoodDots)
     this.hoodDots = null
+    this.hoodXyz = null
     if (this.cityDots) this.cityDots.visible = hood === null
     if (hood === null) return
     const y = DOT_Y
@@ -146,6 +201,9 @@ export class MapScene {
     })
     this.hoodCats = hood.dots.map((d) => CATEGORY_ORDER.indexOf(this.city.requestTypes[d.t]?.category ?? 'other'))
     this.hoodDots = buildDots('hood-dots', xyz, HOOD_DOT_RADIUS, true)
+    this.hoodXyz = xyz
+    this.dotScale = 0
+    this.sizeHoodDots()
     this.colorDots(this.hoodDots, this.hoodCats)
     this.scene.add(this.hoodDots)
   }
@@ -185,6 +243,8 @@ export class MapScene {
     this.resize.disconnect()
     this.canvas.removeEventListener('pointerdown', this.onPointerDown)
     this.canvas.removeEventListener('pointerup', this.onPointerUp)
+    this.canvas.removeEventListener('pointercancel', this.onPointerUp)
+    this.detachControls()
     this.scene.traverse((o) => {
       if (o instanceof InstancedMesh) o.dispose() // instanceMatrix + instanceColor buffers
       if (o instanceof Mesh || o instanceof Line) {
@@ -195,6 +255,7 @@ export class MapScene {
     this.renderer.dispose()
     this.tapListeners = []
     this.hoodTapListeners = []
+    this.moveListeners = []
     const w = window as unknown as { __map?: MapScene }
     if (w.__map === this) delete w.__map
   }
@@ -248,7 +309,68 @@ export class MapScene {
         box.expandByPoint(new Vector3(sx, 0, sz)).expandByPoint(new Vector3(sx, HOOD_TOP, sz))
       }
     const target = box.getCenter(new Vector3()).setY(0)
-    return { pos: fitPosition(this.camera, box, target, 0.8), target }
+    const pos = fitPosition(this.camera, box, target, 0.8)
+    // A small neighborhood on a big screen would fit closer than the privacy limit.
+    const { distance } = clampView(target, pos.distanceTo(target), this.panBounds(), MIN_VIEW_M, acrossPerDistance(this.camera))
+    return { pos: target.clone().add(pos.clone().sub(target).setLength(distance)), target }
+  }
+
+  /** The ground the view may be centered on: the whole map (geo.bounds), in scene units. */
+  private panBounds(): Rect {
+    const b = this.geo.bounds
+    const [x0, z1] = toScene(b[0], b[1], b)
+    const [x1, z0] = toScene(b[2], b[3], b)
+    return [x0, z0, x1, z1]
+  }
+
+  /** Puts the camera at `pos` looking at `target` (same direction), clamped: at least MIN_VIEW_M wide, the target over the map. */
+  private setView(target: Vector3, pos: Vector3): void {
+    const city = this.cityBox()
+    const centre = city.getCenter(new Vector3()).setY(0)
+    const far = fitPosition(this.camera, city, centre, 0.94).distanceTo(centre) * MAX_OUT
+    const v = clampView(target, pos.distanceTo(target), this.panBounds(), MIN_VIEW_M, acrossPerDistance(this.camera), far)
+    this.place(v.target.clone().add(pos.clone().sub(target).setLength(v.distance)), v.target, this.dims, this.zoom)
+  }
+
+  /** The reader takes the camera: a flight stops where it is (its tones jump to the end) and its promise resolves. */
+  private takeOver(): void {
+    this.userView = true
+    const f = this.flight
+    if (!f) return
+    this.flight = null
+    this.place(this.camera.position.clone(), this.target.clone(), f.toDims, f.toZoom)
+    f.done()
+  }
+
+  /** The ground point (y = 0) under CSS px `at` of the canvas, or null (sky). */
+  private groundAt([x, y]: [number, number]): Vector3 | null {
+    const w = this.canvas.clientWidth
+    const h = this.canvas.clientHeight
+    if (!w || !h) return null
+    this.camera.updateMatrixWorld() // a pan or zoom earlier in this frame moved it
+    const pos = this.camera.position
+    const ray = new Vector3((x / w) * 2 - 1, 1 - (y / h) * 2, 0.5).unproject(this.camera).sub(pos)
+    if (ray.y >= -1e-6) return null
+    return pos.clone().addScaledVector(ray, -pos.y / ray.y)
+  }
+
+  /**
+   * Scales the neighborhood dots so they measure at least HOOD_DOT_PX across at the target from where the
+   * camera is now; up close they keep their true size (they would cover the houses).
+   */
+  private sizeHoodDots(): void {
+    const dots = this.hoodDots
+    const xyz = this.hoodXyz
+    const h = this.canvas.clientHeight
+    if (!dots || !xyz || !h) return
+    const kmPerPx = (2 * this.camera.position.distanceTo(this.target) * Math.tan((this.camera.fov * Math.PI) / 360)) / h
+    const s = Math.max(1, (HOOD_DOT_PX * kmPerPx) / (2 * HOOD_DOT_RADIUS)) * 1.001 // 1.001: 8 px, not 7.99999
+    if (Math.abs(s / this.dotScale - 1) < 0.01) return // unchanged: skip re-uploading every matrix
+    this.dotScale = s
+    const m = new Matrix4()
+    for (let k = 0; k < dots.count; k++) dots.setMatrixAt(k, m.makeScale(s, 1, s).setPosition(xyz[k * 3], xyz[k * 3 + 1], xyz[k * 3 + 2]))
+    dots.instanceMatrix.needsUpdate = true
+    dots.computeBoundingSphere()
   }
 
   /** Every neighborhood ring point on the ground, in scene units: the outline the wide citywide view fits. */
@@ -286,6 +408,7 @@ export class MapScene {
     this.buildings.setSkylineOpacity(1 - (1 - DIM_SKYLINE) * zoom)
     this.buildings.group.scale.y = LIFT_CITY + (LIFT_HOOD - LIFT_CITY) * zoom
     ;(this.streets.material as LineBasicMaterial).opacity = 0.04 + 0.5 * zoom // citywide the grid would fill every pixel
+    this.sizeHoodDots()
   }
 
   private frame(): void {
@@ -310,16 +433,26 @@ export class MapScene {
     this.renderer.setSize(w, h, false)
     this.camera.aspect = w / h
     this.camera.updateProjectionMatrix()
-    if (!this.flight) void this.flyTo(this.slug, { instant: true })
+    if (this.flight) return
+    // Phones resize all the time (the URL bar): keep the reader's own view, only re-clamped to the new shape.
+    if (this.userView) this.setView(this.target.clone(), this.camera.position.clone())
+    else void this.flyTo(this.slug, { instant: true })
   }
 
   private readonly onPointerDown = (e: PointerEvent) => {
+    this.pointersDown.add(e.pointerId)
+    if (this.pointersDown.size > 1) this.multiTouch = true
     this.pointerStart = [e.clientX, e.clientY]
   }
 
+  /** Also on pointercancel (the browser took the touch for a scroll): that ends the gesture without a tap. */
   private readonly onPointerUp = (e: PointerEvent) => {
     const s = this.pointerStart
+    const multi = this.multiTouch
+    this.pointersDown.delete(e.pointerId)
+    if (this.pointersDown.size === 0) this.multiTouch = false
     this.pointerStart = null
+    if (e.type === 'pointercancel' || multi) return
     if (!s || Math.hypot(e.clientX - s[0], e.clientY - s[1]) > 8) return
     const rect = this.canvas.getBoundingClientRect()
     const hit = this.hoodDots ? nearestInstance(this.hoodDots, this.camera, rect, e.clientX, e.clientY, TAP_PX) : -1

@@ -161,7 +161,7 @@ export function buildDots(name: string, xyz: Float32Array, radius: number, round
   return mesh
 }
 
-/** Wax-red outline around a neighborhood on the ground, the one highlight color for "your neighborhood". */
+/** Ink outline around a neighborhood on the ground, the one highlight color for "your neighborhood". */
 export function buildOutline(rings: Ring[], b: Bounds): LineSegments {
   const pts: number[] = []
   for (const ring of rings) {
@@ -172,7 +172,7 @@ export function buildOutline(rings: Ring[], b: Bounds): LineSegments {
     }
   }
   const g = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(pts, 3))
-  const line = new LineSegments(g, new LineBasicMaterial({ color: cssColor('--map-highlight') }))
+  const line = new LineSegments(g, new LineBasicMaterial({ color: cssColor('--map-highlight'), fog: false })) // full ink at any distance
   line.name = 'selection'
   return line
 }

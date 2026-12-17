@@ -8,6 +8,12 @@ import { hasWebGL, isRendererFailure } from '../fallback/capabilities.ts'
 import { t } from '../i18n/i18n.ts'
 import { el, watchVisible } from './dom.ts'
 
+const svg = (path: string) =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
+const ZOOM_STEP = 1.6 // one press of + or −
+const HINT_KEY = 'map.twoFinger.seen'
+const HINT_MS = 3500
+
 const CLOSE_SVG =
   '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 
@@ -24,6 +30,8 @@ export class MapStage {
   private readonly canvas = el('canvas', 'map-canvas')
   private readonly popup = el('div', 'map-popup')
   private readonly credit = el('small', 'map-credit', t('map.credit')) // ODbL: credit where the buildings show
+  private readonly controls = el('div', 'map-controls')
+  private readonly hint = el('p', 'map-hint', t('map.twoFinger'))
   private scene: Promise<MapScene> | null = null
   private mode: MapMode | null = null
   private visible = false
@@ -37,6 +45,14 @@ export class MapStage {
     this.popup.setAttribute('aria-labelledby', 'map-popup-0')
     this.popup.hidden = true
     this.canvas.addEventListener('keydown', this.onCanvasKey)
+    this.canvas.addEventListener('pointerdown', this.onCanvasTouch)
+    this.hint.setAttribute('role', 'status')
+    this.hint.hidden = true
+    this.controls.append(
+      this.button('map.zoomIn', svg('M12 5v14M5 12h14'), (m) => m.zoomBy(ZOOM_STEP)),
+      this.button('map.zoomOut', svg('M5 12h14'), (m) => m.zoomBy(1 / ZOOM_STEP)),
+      this.button('map.reset', svg('M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4'), (m) => void m.resetView()),
+    )
     this.popup.addEventListener('keydown', (e) => e.key === 'Escape' && this.closePopup())
     watchVisible(this.canvas, (visible) => {
       this.visible = visible
@@ -50,6 +66,7 @@ export class MapStage {
       const map = new MapScene(this.canvas, g, this.city)
       map.onHoodTap((slug) => this.mode?.kind === 'pick' && this.mode.onPick(slug))
       map.onDotTap((i) => this.showPopup(map, i))
+      map.onMove(() => this.closePopup()) // the popup would point at where its dot was
       if (!this.visible) map.pause() // preloaded off screen: draw nothing until a chapter shows it
       return map
     }).catch((err) => {
@@ -63,7 +80,7 @@ export class MapStage {
     this.mode = mode
     this.popup.hidden = true
     if (!hasWebGL()) return this.fail(mode) // three.js already failed on this browser: don't try again
-    if (this.canvas.parentElement !== host) host.append(this.canvas, this.popup, this.credit)
+    if (this.canvas.parentElement !== host) host.append(this.canvas, this.popup, this.credit, this.controls, this.hint)
     try {
       const map = await this.preload()
       if (this.mode !== mode) return // another chapter took the map meanwhile
@@ -80,7 +97,31 @@ export class MapStage {
     this.canvas.remove()
     this.credit.remove()
     this.popup.remove()
+    this.controls.remove()
+    this.hint.remove()
     mode.onFail()
+  }
+
+  /** A map button: its i18n label is its accessible name (and tooltip); the icon is decoration. */
+  private button(key: string, icon: string, act: (map: MapScene) => void): HTMLButtonElement {
+    const b = el('button', 'map-controls__button')
+    b.type = 'button'
+    b.innerHTML = icon
+    b.setAttribute('aria-label', t(key))
+    b.title = t(key)
+    b.addEventListener('click', () => {
+      this.closePopup()
+      void this.scene?.then(act, () => {}) // a failed map is handled in show()
+    })
+    return b
+  }
+
+  /** The first finger on the map, on a touch screen: once per browser, say that two fingers move it. */
+  private readonly onCanvasTouch = (e: PointerEvent): void => {
+    if (e.pointerType !== 'touch' || !matchMedia('(pointer: coarse)').matches || hintSeen()) return
+    markHintSeen()
+    this.hint.hidden = false
+    setTimeout(() => (this.hint.hidden = true), HINT_MS)
   }
 
   /** With dots, the map is a button: Enter (or Space) shows the next request, Escape closes it. */
@@ -143,4 +184,13 @@ export class MapStage {
     this.popup.classList.toggle('is-below', at[1] - box.top < 140)
     this.popup.hidden = false
   }
+}
+
+let hintShown = false // when storage is off (private mode), once per page
+const hintSeen = (): boolean => {
+  try { return hintShown || localStorage.getItem(HINT_KEY) === '1' } catch { return hintShown }
+}
+const markHintSeen = (): void => {
+  hintShown = true
+  try { localStorage.setItem(HINT_KEY, '1') } catch { /* storage off: the flag above covers this page */ }
 }

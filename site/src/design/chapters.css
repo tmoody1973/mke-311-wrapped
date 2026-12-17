@@ -297,6 +297,75 @@
   block-size: 18px;
 }
 
+/* Zoom in, zoom out, reset: a stack of square buttons in the stage's top corner (44 px: a fingertip). */
+.map-controls {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  z-index: 1;
+  display: grid;
+  gap: var(--space-1);
+}
+
+@media (min-width: 900px) {
+  .map-controls {
+    inset-block-start: var(--space-7); /* below the story's progress bar, which runs over the stage */
+  }
+}
+
+.map-controls__button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--lift) 0 var(--ink);
+  cursor: pointer;
+}
+
+.map-controls__button:active {
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.map-controls__button svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+/* Grab the map to move it. */
+.map-canvas {
+  cursor: grab;
+}
+
+.map-canvas:active {
+  cursor: grabbing;
+}
+
+/* "Use two fingers to move the map.": once, on a touch screen, over the stage's top edge. */
+.map-hint {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline: var(--space-2) calc(44px + 2 * var(--space-2) + var(--space-2));
+  z-index: 1;
+  justify-self: start;
+  inline-size: fit-content;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--step--1);
+  pointer-events: none;
+}
+
+.map-hint[hidden] {
+  display: none;
+}
+
 /* Ranked table: rank, request, then the count with a bar beside it (bar length = count / the biggest count). */
 .rtable {
   inline-size: 100%;

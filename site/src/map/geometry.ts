@@ -55,7 +55,8 @@ export function toScene(x: number, y: number, b: Bounds): [number, number] {
  */
 export const DOWNTOWN_HOODS = ['kilbourn-town', 'juneau-town', 'yankee-hill', 'haymarket', 'historic-third-ward', 'lower-east-side']
 
-type Rect = [number, number, number, number]
+/** [minX, minZ, maxX, maxZ] in scene units (km). */
+export type Rect = [number, number, number, number]
 
 /** Scene-space [minX, minZ, maxX, maxZ] around every ring of `hoods` (the city's built-up extent, not the board and lake), or null if empty. */
 export function hoodsRect(hoods: { rings: Ring[] }[], b: Bounds): Rect | null {
