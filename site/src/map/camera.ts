@@ -16,6 +16,11 @@ export function fitPosition(camera: PerspectiveCamera, box: Box3, target: Vector
   const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => new Vector3(
     n & 1 ? box.max.x : box.min.x, n & 2 ? box.max.y : box.min.y, n & 4 ? box.max.z : box.min.z,
   ))
+  return fitPoints(camera, corners, target, margin)
+}
+
+/** Like fitPosition, for any set of points. */
+export function fitPoints(camera: PerspectiveCamera, corners: Vector3[], target: Vector3, margin: number): Vector3 {
   const probe = camera.clone()
   const dir = viewDir(camera.aspect)
   const p = new Vector3()
@@ -40,10 +45,36 @@ export function fitPosition(camera: PerspectiveCamera, box: Box3, target: Vector
 
 /**
  * Citywide camera. On a phone (`narrow`) the whole city is a thumbnail, so frame the downtown box and let the
- * rest run off the edges; otherwise the whole city, as ever.
+ * rest run off the edges. Otherwise fit the city's own outline (`cityPoints`, ground-level outline points: a
+ * box would leave the empty corners of its bounds in the frame) tightly, centered, with a 6% margin
+ * (0.94 of the half-view). Without points, fit the box.
  */
-export function cityFraming(camera: PerspectiveCamera, city: Box3, downtown: Box3 | null, narrow: boolean): { pos: Vector3; target: Vector3 } {
+export function cityFraming(
+  camera: PerspectiveCamera, city: Box3, downtown: Box3 | null, narrow: boolean, cityPoints?: Vector3[],
+): { pos: Vector3; target: Vector3 } {
+  if (!narrow && cityPoints?.length) return fitCentered(camera, cityPoints, city.getCenter(new Vector3()).setY(0), 0.94)
   const box = narrow && downtown ? downtown : city
   const target = box.getCenter(new Vector3()).setY(0)
   return { pos: fitPosition(camera, box, target, 0.94), target }
+}
+
+/** fitPoints, then slide the target over the ground until the points' projected extent is centered (a few rounds converge). */
+function fitCentered(camera: PerspectiveCamera, pts: Vector3[], start: Vector3, margin: number): { pos: Vector3; target: Vector3 } {
+  const target = start.clone()
+  const probe = camera.clone()
+  let pos = fitPoints(camera, pts, target, margin)
+  const p = new Vector3()
+  for (let n = 0; n < 6; n++) {
+    probe.position.copy(pos)
+    probe.lookAt(target)
+    probe.updateMatrixWorld()
+    const xs = pts.map((q) => p.copy(q).project(probe).x)
+    const ys = pts.map((q) => p.copy(q).project(probe).y)
+    const [cx, cy] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]
+    const ray = new Vector3(cx, cy, 0.5).unproject(probe).sub(pos).normalize()
+    if (ray.y >= -1e-6) break
+    target.copy(pos).addScaledVector(ray, -pos.y / ray.y).setY(0)
+    pos = fitPoints(camera, pts, target, margin)
+  }
+  return { pos, target }
 }

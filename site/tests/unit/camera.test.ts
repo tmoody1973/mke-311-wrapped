@@ -47,3 +47,33 @@ test('every DOWNTOWN_HOODS slug exists in the real map.json, and a missing one i
   expect(spy).toHaveBeenCalledWith(expect.stringContaining(DOWNTOWN_HOODS[0]))
   spy.mockRestore()
 })
+
+test('desktop 1440x900: the city fills the frame and every neighborhood centroid is on screen', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { hoodsRect, toScene } = await import('../../src/map/geometry.ts')
+  const geo = JSON.parse(readFileSync('public/data/map.json', 'utf8'))
+  const r = hoodsRect(geo.neighborhoods, geo.bounds)!
+  const box = new Box3(new Vector3(r[0], 0, r[1]), new Vector3(r[2], 0.02, r[3]))
+  const c = cam(1440 / 900)
+  const pts = geo.neighborhoods.flatMap((n: { rings: [number, number][][] }) => n.rings.flat()).map(([x, y]: [number, number]) => {
+    const [sx, sz] = toScene(x, y, geo.bounds)
+    return new Vector3(sx, 0, sz)
+  })
+  const { pos, target } = cityFraming(c, box, null, false, pts)
+  c.position.copy(pos)
+  c.lookAt(target)
+  c.updateMatrixWorld()
+  const ndc = (x: number, y: number) => {
+    const [sx, sz] = toScene(x, y, geo.bounds)
+    return new Vector3(sx, 0, sz).project(c)
+  }
+  const all = geo.neighborhoods.flatMap((n: { rings: [number, number][][] }) => n.rings.flat()).map(([x, y]: [number, number]) => ndc(x, y))
+  const span = (k: 'x' | 'y') => (Math.max(...all.map((p: Vector3) => p[k])) - Math.min(...all.map((p: Vector3) => p[k]))) / 2
+  expect(Math.max(span('x'), span('y'))).toBeGreaterThanOrEqual(0.85)
+  for (const n of geo.neighborhoods) {
+    const pts = n.rings.flat() as [number, number][]
+    const p = ndc(pts.reduce((s, q) => s + q[0], 0) / pts.length, pts.reduce((s, q) => s + q[1], 0) / pts.length)
+    expect(Math.abs(p.x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(p.y)).toBeLessThanOrEqual(1)
+  }
+})

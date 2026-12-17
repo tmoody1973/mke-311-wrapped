@@ -55,16 +55,22 @@ export function toScene(x: number, y: number, b: Bounds): [number, number] {
  */
 export const DOWNTOWN_HOODS = ['kilbourn-town', 'juneau-town', 'yankee-hill', 'haymarket', 'historic-third-ward', 'lower-east-side']
 
-/** Scene-space [minX, minZ, maxX, maxZ] around the DOWNTOWN_HOODS present in `hoods`, or null if none are. */
-export function downtownRect(hoods: { slug: string; rings: Ring[] }[], b: Bounds): [number, number, number, number] | null {
-  const missing = DOWNTOWN_HOODS.filter((s) => !hoods.some((h) => h.slug === s))
-  if (missing.length) console.error(`Map: downtown neighborhoods missing from map.json: ${missing.join(', ')}`)
-  const pts = hoods.filter((h) => DOWNTOWN_HOODS.includes(h.slug)).flatMap((h) => h.rings.flat())
-  if (pts.length === 0) return null
-  const xz = pts.map(([x, y]) => toScene(x, y, b))
+type Rect = [number, number, number, number]
+
+/** Scene-space [minX, minZ, maxX, maxZ] around every ring of `hoods` (the city's built-up extent, not the board and lake), or null if empty. */
+export function hoodsRect(hoods: { rings: Ring[] }[], b: Bounds): Rect | null {
+  const xz = hoods.flatMap((h) => h.rings.flat()).map(([x, y]) => toScene(x, y, b))
+  if (xz.length === 0) return null
   const xs = xz.map((p) => p[0])
   const zs = xz.map((p) => p[1])
   return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]
+}
+
+/** hoodsRect of the DOWNTOWN_HOODS present in `hoods`; reports (console.error) any that are missing. */
+export function downtownRect(hoods: { slug: string; rings: Ring[] }[], b: Bounds): Rect | null {
+  const missing = DOWNTOWN_HOODS.filter((s) => !hoods.some((h) => h.slug === s))
+  if (missing.length) console.error(`Map: downtown neighborhoods missing from map.json: ${missing.join(', ')}`)
+  return hoodsRect(hoods.filter((h) => DOWNTOWN_HOODS.includes(h.slug)), b)
 }
 
 function inRing(x: number, y: number, ring: Ring): boolean {
