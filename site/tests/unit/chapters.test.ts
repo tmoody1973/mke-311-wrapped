@@ -142,4 +142,5 @@ test('story order: world series then awards after questions, awards omitted when
   const ids = chaptersFor(hoods.bay, city).map((c) => c.id)
   expect(ids.slice(ids.indexOf('questions'), ids.indexOf('questions') + 3)).toEqual(['questions', 'world-series', 'awards'])
   expect(chaptersFor(undefined, city).map((c) => c.id)).toContain('awards')
+  expect(chaptersFor(undefined, { ...city, awards: [] }).map((c) => c.id)).not.toContain('awards')
 })
