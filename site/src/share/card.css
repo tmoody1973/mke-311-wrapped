@@ -1,0 +1,269 @@
+/*
+ * The share image, recreated from docs/design/directions/wax-share.png (390 px wide) at three sizes.
+ * Every length is in "design units" (--u px each): story is the mockup scaled to 1080 wide; square
+ * and link preview get their own grid. Colors and halftone are the tokens' (tokens.css).
+ */
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+.sc {
+  --u: calc(1080px / 390);
+  --edge: calc(5 * var(--u));
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  inline-size: 100vw;
+  block-size: 100vh;
+  overflow: hidden;
+  background-color: var(--wax-red);
+  background-image: radial-gradient(circle, rgb(22 20 18 / 0.22) calc(1.6 * var(--u)), transparent calc(2 * var(--u)));
+  background-size: calc(8 * var(--u)) calc(8 * var(--u));
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-weight: 700;
+}
+
+/* No riso grain on the share images (the site keeps it): grain is noise, which PNG can't compress,
+   and it tripled the size of the 1,140 images. The halftone dots carry the print feel here. */
+
+.sc > * {
+  position: relative;
+  z-index: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.sc__head {
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(14 * var(--u));
+}
+
+.sc__tape {
+  margin: 0;
+  max-inline-size: 100%;
+  padding: calc(6 * var(--u)) calc(14 * var(--u));
+  background: var(--paper);
+  font-family: var(--font-display);
+  font-size: calc(22 * var(--u));
+  font-weight: 400;
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+  transform-origin: left center;
+}
+
+.sc__verdict {
+  margin: 0;
+  inline-size: 100%;
+  font-family: var(--font-display);
+  font-size: calc(94 * var(--u)); /* the largest; render-main.ts shrinks it to fit */
+  font-weight: 400;
+  line-height: 0.9;
+  text-transform: uppercase;
+  overflow-wrap: normal;
+  color: var(--cheese-yellow-on-red);
+  text-shadow: calc(5 * var(--u)) calc(5 * var(--u)) 0 var(--ink);
+}
+
+.sc__art {
+  --sticker: calc(108 * var(--u));
+  grid-area: art;
+  position: relative;
+}
+
+/* The cheese cut out like a sticker: a paper edge round its silhouette and a hard ink shadow. It keeps
+   clear of the bottom-right corner, where the "What's your hood?" sticker overlaps its edge. */
+.sc__cheese {
+  position: absolute;
+  inset: 0 calc(var(--sticker) * 0.5) calc(var(--sticker) * 0.3) 0;
+  inline-size: calc(100% - var(--sticker) * 0.5);
+  block-size: calc(100% - var(--sticker) * 0.3);
+  filter: drop-shadow(var(--edge) 0 0 var(--paper)) drop-shadow(calc(-1 * var(--edge)) 0 0 var(--paper))
+    drop-shadow(0 var(--edge) 0 var(--paper)) drop-shadow(0 calc(-1 * var(--edge)) 0 var(--paper))
+    drop-shadow(calc(6 * var(--u)) calc(7 * var(--u)) 0 var(--ink));
+}
+
+.sc__sticker {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(-4 * var(--u));
+  display: grid;
+  place-content: center;
+  box-sizing: border-box;
+  inline-size: var(--sticker);
+  block-size: var(--sticker);
+  margin: 0;
+  padding: calc(10 * var(--u));
+  border-radius: 50%;
+  background: var(--riso-blue);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: calc(21 * var(--u));
+  font-weight: 400;
+  line-height: 1.05; /* room for the tail of a ¿ above the next line */
+  text-align: center;
+  text-transform: uppercase;
+  box-shadow:
+    0 0 0 var(--edge) var(--paper),
+    calc(5 * var(--u)) calc(6 * var(--u)) 0 var(--edge) var(--ink);
+  transform: rotate(12deg);
+}
+
+.sc__stats {
+  grid-area: stats;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(14 * var(--u));
+}
+
+.sc__stat {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: calc(6 * var(--u)) calc(14 * var(--u));
+  background: var(--paper);
+  box-shadow: calc(4 * var(--u)) calc(4 * var(--u)) 0 var(--ink);
+  transform: rotate(-2deg);
+}
+
+.sc__stat + .sc__stat {
+  background: var(--cheese-yellow);
+  transform: rotate(1.5deg);
+}
+
+.sc__num {
+  font-family: var(--font-display);
+  font-size: calc(40 * var(--u));
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sc__label {
+  font-size: calc(14 * var(--u));
+  line-height: 1.25;
+  max-inline-size: calc(190 * var(--u));
+}
+
+.sc__url {
+  grid-area: url;
+  margin: 0;
+  background: var(--ink);
+  color: var(--cheese-yellow);
+  font-size: calc(19 * var(--u));
+  text-align: center;
+}
+
+/* Stories, 1080 × 1920: the mockup's column. Instagram covers about the top and bottom 13% with its own
+   bars, so the name starts below that and the URL sits high in a tall footer. */
+.sc--story {
+  grid-template: 'head' auto 'art' minmax(0, 1fr) 'stats' auto 'url' calc(96 * var(--u)) / minmax(0, 1fr);
+  row-gap: calc(20 * var(--u));
+  padding: calc(64 * var(--u)) calc(24 * var(--u)) 0;
+}
+
+.sc--story .sc__url {
+  margin-inline: calc(-24 * var(--u));
+  padding-block-start: calc(20 * var(--u));
+}
+
+/* Square, 1080 × 1080: verdict across the top; below it the cheese on the right with the numbers
+   laid over the lower left of the same row. */
+.sc--square {
+  --u: calc(1080px / 540);
+  grid-template: 'head' auto 'art' minmax(0, 1fr) 'url' calc(54 * var(--u)) / minmax(0, 1fr);
+  row-gap: calc(16 * var(--u));
+  padding: calc(34 * var(--u)) calc(32 * var(--u)) 0;
+}
+
+.sc--square .sc__verdict {
+  font-size: calc(92 * var(--u));
+}
+
+.sc--square .sc__cheese {
+  inset-inline-start: 50%;
+  inline-size: calc(50% - var(--sticker) * 0.5);
+}
+
+.sc--square .sc__num {
+  font-size: calc(34 * var(--u));
+}
+
+.sc--square .sc__stats {
+  grid-area: art;
+  z-index: 2;
+  align-self: end;
+  justify-self: start;
+  max-inline-size: 60%; /* room for the rank's label, "(n.º 1 = más)" included, beside the number */
+  padding-block-end: calc(22 * var(--u));
+}
+
+.sc--square .sc__url,
+.sc--og .sc__url {
+  display: grid;
+  place-content: center;
+  margin-inline: calc(-32 * var(--u));
+}
+
+/* Link preview, 1200 × 630: words left, cheese right. Unfurls show it small, so the type stays big. */
+.sc--og {
+  --u: calc(1200px / 600);
+  grid-template: 'head art' auto 'stats art' minmax(0, 1fr) 'url url' calc(36 * var(--u)) / minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: calc(12 * var(--u)) calc(8 * var(--u));
+  padding: calc(22 * var(--u)) calc(32 * var(--u)) 0;
+}
+
+.sc--og .sc__tape {
+  font-size: calc(17 * var(--u));
+}
+
+.sc--og .sc__verdict {
+  font-size: calc(62 * var(--u));
+}
+
+.sc--og .sc__head {
+  gap: calc(10 * var(--u));
+}
+
+.sc--og .sc__stats {
+  gap: calc(10 * var(--u));
+  padding-block-end: calc(14 * var(--u));
+  justify-content: end;
+}
+
+.sc--og .sc__verdict {
+  text-shadow: calc(4 * var(--u)) calc(4 * var(--u)) 0 var(--ink);
+}
+
+.sc--og .sc__num {
+  font-size: calc(34 * var(--u));
+}
+
+.sc--og .sc__label {
+  font-size: calc(12 * var(--u));
+}
+
+.sc--og .sc__art {
+  --sticker: calc(86 * var(--u));
+}
+
+.sc--og .sc__sticker {
+  font-size: calc(16 * var(--u));
+  inset-block-end: calc(6 * var(--u));
+  inset-inline-end: 0;
+}
+
+.sc--og .sc__url {
+  font-size: calc(15 * var(--u));
+}

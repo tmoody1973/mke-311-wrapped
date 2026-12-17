@@ -8,3 +8,9 @@ site/dist/
 __pycache__/
 .venv/
 .pytest_cache/
+
+# paprika3d harness helpers (written into the served folder by its `open`)
+site/fx.js
+site/fx.d.ts
+site/geo.js
+site/navmesh.js

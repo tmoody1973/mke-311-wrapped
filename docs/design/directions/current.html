@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Anybody';src:url('../../../site/public/fonts/anybody-latin.woff2') format('woff2');font-weight:100 900;font-stretch:50% 150%}
+@font-face{font-family:'Atkinson';src:url('../../../site/public/fonts/atkinson-hyperlegible-next-latin.woff2') format('woff2');font-weight:200 800}
+:root{--lake-deep:#0b2d4f;--lake:#1f5fa6;--lake-light:#8cc4ea;--gold:#ffc629;--cream:#f6eedb;--ink:#0a1b2e;--swiss:#f4dc7e}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#d8d0bf;display:flex;gap:20px;padding:0}
+.card{width:390px;height:844px;position:relative;overflow:hidden;font-family:'Atkinson',sans-serif}
+.bars{position:absolute;top:18px;left:22px;right:22px;display:flex;gap:4px}
+.bars i{flex:1;height:3px;border-radius:2px;background:currentColor;opacity:.35}
+.bars i.on{opacity:1}
+.d{font-family:'Anybody';font-weight:900;font-stretch:72%;text-transform:uppercase;line-height:.86;letter-spacing:-.01em}
+.lake{background:var(--lake-deep);color:var(--cream)}
+.gold{background:var(--gold);color:var(--ink)}
+.pad{position:absolute;left:24px;right:24px;top:52px}
+.stripes{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(to bottom,var(--lake) 0 16px,var(--lake-light) 16px 28px)}
+</style></head><body>
+
+<section class="card lake" id="open">
+  <div class="bars" style="color:var(--cream)"><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="pad">
+    <h1 class="d" style="font-size:74px">Milwaukee<br>311<br>Wrapped<br>2026</h1>
+    <p style="margin-top:22px;font-size:19px;font-weight:700;line-height:1.35">What Milwaukee asked the city for, Jan 1 – Dec 15, 2026</p>
+    <p style="margin-top:22px;display:flex;align-items:baseline;gap:10px"><span class="d" style="font-size:64px;color:var(--gold);font-variant-numeric:tabular-nums">50,067</span><span style="font-size:18px;font-weight:700;color:var(--lake-light)">requests</span></p>
+  </div>
+  <svg style="position:absolute;left:45px;bottom:150px" width="300" height="150" viewBox="0 0 300 150"><path d="M0 150A150 150 0 0 1 300 150Z" fill="var(--gold)"/><circle cx="178" cy="60" r="26" fill="var(--lake-deep)"/><circle cx="92" cy="98" r="18" fill="var(--lake-deep)"/><circle cx="135" cy="32" r="10" fill="var(--lake-deep)"/><circle cx="224" cy="118" r="12" fill="var(--lake-deep)"/><circle cx="56" cy="134" r="9" fill="var(--lake-deep)"/><circle cx="256" cy="84" r="7" fill="var(--lake-deep)"/></svg>
+  <div class="stripes" style="height:150px"></div>
+</section>
+
+<section class="card gold" id="share">
+  <div class="bars" style="color:var(--lake-deep)"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <div class="pad">
+    <p class="d" style="font-size:40px;color:var(--lake-deep)">Bay View</p>
+    <h1 class="d" style="font-size:96px;margin-top:10px">You're<br>Swiss.</h1>
+    <div style="margin-top:22px;display:flex;gap:22px">
+      <div><div class="d" style="font-size:54px;font-variant-numeric:tabular-nums">287</div><div style="font-size:15px;font-weight:700;color:var(--lake-deep);margin-top:4px">potholes reported</div></div>
+      <div><div class="d" style="font-size:54px">#18</div><div style="font-size:15px;font-weight:700;color:var(--lake-deep);margin-top:4px">of 158 neighborhoods<br>per resident</div></div>
+    </div>
+  </div>
+  <svg style="position:absolute;left:70px;bottom:196px" width="250" height="170" viewBox="0 0 200 136">
+    <polygon points="12,80 150,22 196,50" fill="#fbe9a6" stroke="var(--lake-deep)" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="12,80 196,50 196,118 12,132" fill="var(--swiss)" stroke="var(--lake-deep)" stroke-width="4" stroke-linejoin="round"/>
+    <ellipse cx="70" cy="100" rx="13" ry="10" fill="#e6c357"/><ellipse cx="128" cy="88" rx="17" ry="13" fill="#e6c357"/><ellipse cx="170" cy="104" rx="9" ry="7" fill="#e6c357"/><ellipse cx="104" cy="118" rx="6" ry="5" fill="#e6c357"/><ellipse cx="38" cy="116" rx="6" ry="5" fill="#e6c357"/>
+    <ellipse cx="120" cy="45" rx="9" ry="4" fill="#e6c357"/>
+  </svg>
+  <div class="stripes" style="height:200px;bottom:0"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:96px;background:var(--lake-deep);color:var(--cream);padding:16px 24px">
+    <div class="d" style="font-size:40px;color:var(--gold)">What's your hood?</div>
+    <div style="font-size:16px;font-weight:700;margin-top:6px">mke311wrapped.vercel.app</div>
+  </div>
+</section>
+</body></html>

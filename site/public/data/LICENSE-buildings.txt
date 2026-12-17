@@ -1,0 +1,22 @@
+Milwaukee 311 Wrapped: building masses (buildings/*.bin)
+
+These files are a derivative database of OpenStreetMap data.
+© OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+
+They are made available under the Open Database License 1.0 (ODbL):
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Any rights in individual contents of the database are licensed under the
+Database Contents License: https://opendatacommons.org/licenses/dbcl/1-0/
+
+What they contain: one simplified footprint ring and one height per building
+inside the City of Milwaukee, plus the index of the neighborhood it sits in.
+Footprints: OpenStreetMap buildings (Geofabrik Wisconsin extract).
+Heights: the OSM height or building:levels tag where mapped; otherwise the
+recorded story count of the parcel the building sits on, from the City of
+Milwaukee Master Property File (MPROP, City of Milwaukee Open Data, CC-BY);
+otherwise an estimate by building type or footprint area.
+They contain no parcel tax keys, owner names or addresses.
+
+Binary layout: site/src/data/types.ts (BuildingsFile).
+Produced by: pipeline/buildings.py in this repository.

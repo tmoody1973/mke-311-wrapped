@@ -15,4 +15,6 @@
 
 **How we'll know if this was right** — On the real data, no cheese covers more than 30% of neighborhoods, and people who know a neighborhood agree its cheese "fits."
 
+**Tuning (Task 7)** — Ran on the real data (190 neighborhoods, 49,772 located requests). No tuning was needed: the starting values `CATEGORY_FLOOR = 25` and `CHEDDAR_TOP_FRACTION = 0.10` held. The largest cheese (Limburger) covers 22.6% of neighborhoods, under the 30% cap. Distribution: Limburger 43, Colby 41, Swiss 36, Brick 24, Smoked Gouda 24, Sharp Cheddar 16, Fresh Curds 6. Reasons: over-index 111, largest category 54, volume 16, permits 6, quiet 3.
+
 **What actually happened** —

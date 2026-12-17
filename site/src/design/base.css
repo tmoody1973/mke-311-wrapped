@@ -1,0 +1,382 @@
+/* Reset, story shell, card layout, surfaces, print texture. Tokens live in tokens.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: var(--leading-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+::selection {
+  background: var(--cheese-yellow);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus, var(--ink));
+  outline-offset: 4px;
+}
+
+/*
+ * Surfaces: every card is one whole sheet of colored paper. Pairs are contrast-checked in the README.
+ * --fg is for body text and is only ever ≥ 4.5 : 1 on --bg. Red and blue sheets have no such ink
+ * (paper on red is 3.71, on blue 4.10), so small text on them always sits on a .chip.
+ * --display / --number are for large type only (≥ 3 : 1).
+ */
+[data-surface='paper'] {
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --display: var(--ink);
+  --display-shadow: var(--wax-red);
+  --number: var(--riso-blue);
+  --number-shadow: var(--ink);
+  --accent: var(--riso-blue);
+  --edge: var(--ink);
+  --focus: var(--ink);
+  --texture: none;
+}
+
+[data-surface='yellow'] {
+  --bg: var(--cheese-yellow);
+  --fg: var(--ink);
+  --display: var(--ink);
+  --display-shadow: var(--wax-red);
+  --number: var(--riso-blue-deep);
+  --number-shadow: var(--ink);
+  --accent: var(--riso-blue-deep);
+  --edge: var(--ink);
+  --focus: var(--ink);
+  --texture: none;
+}
+
+[data-surface='ink'] {
+  --bg: var(--ink);
+  --fg: var(--paper);
+  --display: var(--paper);
+  --display-shadow: var(--wax-red);
+  --number: var(--cheese-yellow);
+  --number-shadow: var(--wax-red);
+  --accent: var(--cheese-yellow);
+  --edge: var(--cheese-yellow);
+  --focus: var(--cheese-yellow);
+  --texture: none;
+}
+
+[data-surface='red'] {
+  --bg: var(--wax-red);
+  --fg: var(--paper); /* non-text only (progress, outlines): small text goes on a .chip */
+  --display: var(--cheese-yellow-on-red);
+  --display-shadow: var(--ink);
+  --number: var(--cheese-yellow-on-red);
+  --number-shadow: var(--ink);
+  --accent: var(--cheese-yellow-on-red);
+  --edge: var(--ink);
+  --focus: var(--cheese-yellow-on-red);
+  --texture: var(--halftone);
+}
+
+[data-surface='blue'] {
+  --bg: var(--riso-blue);
+  --fg: var(--paper); /* non-text only, as on red */
+  --display: var(--cheese-yellow);
+  --display-shadow: var(--ink);
+  --number: var(--cheese-yellow);
+  --number-shadow: var(--ink);
+  --accent: var(--cheese-yellow);
+  --edge: var(--ink);
+  --focus: var(--cheese-yellow);
+  --texture: var(--halftone);
+}
+
+/* The story: one scroller, one card per viewport, native snap does the swipe. */
+.story-root {
+  position: fixed;
+  inset: 0;
+  color: var(--fg);
+}
+
+.story {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.story::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-5);
+  min-block-size: 100%; /* a card taller than the screen grows and scrolls inside its snap area; nothing is clipped */
+  padding: calc(var(--gutter) + var(--space-5)) var(--gutter) var(--gutter);
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background-color: var(--bg);
+  background-image: var(--texture);
+  background-size: var(--halftone-size);
+  color: var(--fg);
+  transition: background-color var(--dur-card) var(--ease-out-expo);
+}
+
+/* Riso grain over the sheet and its pictures. It sits under the words (copy, chips, stickers, tallies
+   are z-index 1 and up), so it never darkens the type. It still darkens the sheet around dark type:
+   tests/e2e/contrast-rendered.spec.ts measures every pairing as rendered, so change the grain with it. */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: var(--grain); /* black noise at partial alpha: the same as multiply, minus a blend layer */
+}
+
+.card__copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.card__copy > * {
+  max-inline-size: 100%;
+}
+
+/* The stage bleeds to the card's edges so the lake meets the screen edge. */
+.card__stage {
+  position: relative;
+  min-block-size: 15rem; /* a usable map or cheese even when the copy is tall (short screens) */
+  margin-inline: calc(-1 * var(--gutter));
+  margin-block-end: calc(-1 * var(--gutter));
+}
+
+@media (min-width: 900px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: safe center; /* tall content starts at the top edge instead of being clipped there */
+    gap: var(--space-7);
+    padding-block: clamp(var(--space-5), 7svh, var(--space-8)); /* less air on short screens */
+  }
+
+  .card__stage {
+    align-self: stretch;
+    margin-inline-start: 0;
+    margin-block: calc(-1 * var(--space-8));
+  }
+
+  .card:not(:has(.card__stage)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Single-column cards stay a readable measure on wide screens. */
+  .card:not(:has(.card__stage)) .card__copy {
+    inline-size: 100%;
+    max-inline-size: 64rem;
+  }
+}
+
+/*
+ * Type roles. Display and numbers are Bagel Fat One (one weight, no variable axes: nothing animates
+ * its shape). Each display is sized so its longest word fits the column: --chars is set by
+ * fitDisplay() in src/story/dom.ts.
+ */
+.display {
+  font-family: var(--font-display);
+  /* 11svh: three display lines plus the copy around them fit the shortest laptop screens (tuned with fit.spec.ts). */
+  font-size: min(var(--step-display), 11svh, calc(100cqi / (var(--chars, 9) * var(--display-em-per-char))));
+  font-weight: 400;
+  line-height: var(--leading-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: manual;
+  color: var(--display);
+  text-shadow: var(--misprint) 0 var(--display-shadow);
+}
+
+.number {
+  font-family: var(--font-display);
+  font-size: min(var(--step-number), 20svh, calc(100cqi / (var(--chars, 4) * var(--display-em-per-char))));
+  font-weight: 400;
+  line-height: 0.82;
+  margin-block-end: 0.1em; /* room for the offset ink under the digits */
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--number);
+  text-shadow: var(--misprint-big) 0 var(--number-shadow);
+}
+
+/* Short headlines under the display: the mono "typewriter" voice of the mockup. */
+.lede,
+.label {
+  font-family: var(--font-label);
+  font-size: var(--step-0);
+  font-weight: 700;
+  line-height: 1.35;
+  max-inline-size: var(--measure);
+  text-wrap: balance;
+}
+
+.note {
+  font-size: var(--step--1);
+  max-inline-size: var(--measure);
+}
+
+/* Print pieces: tape (a strip of ink), chip (a paper label with a lifted shadow), sticker (a disc). */
+.tape {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-label);
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  line-height: 1.3;
+  transform: rotate(var(--tilt-1));
+}
+
+.tape--name {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: max(var(--size-large-min), var(--step-1));
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  transform: rotate(var(--tilt-3));
+}
+
+.chip {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--lift) 0 var(--ink);
+  transform: rotate(var(--tilt-1));
+}
+
+.chip--yellow {
+  background: var(--cheese-yellow);
+  transform: rotate(var(--tilt-2));
+}
+
+.sticker {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border-radius: var(--radius-sticker);
+  text-align: center;
+  box-shadow:
+    0 0 0 var(--sticker-edge) var(--paper),
+    5px 6px 0 var(--sticker-edge) var(--ink);
+}
+
+/* Kinetic type is GSAP (src/story/kinetic.ts): words rise inside their own clip, transforms only. */
+
+/* Progress: one segment per chapter, colored by the current card's surface. */
+.story-progress {
+  position: absolute;
+  inset: var(--space-4) var(--gutter) auto;
+  z-index: 4;
+  display: flex;
+  gap: var(--space-1);
+  pointer-events: none;
+}
+
+.story-progress span {
+  flex: 1;
+  block-size: 4px;
+  background: currentColor;
+  opacity: 0.28;
+  transition: opacity var(--dur-quick) var(--ease-out-expo);
+}
+
+.story-progress span[data-done] {
+  opacity: 1;
+}
+
+/* Next: a round sticker. Ink with a yellow arrow; on the ink sheet, the inks swap. */
+.story-next {
+  position: absolute;
+  inset: auto var(--gutter) var(--gutter) auto;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sticker);
+  background: var(--ink);
+  color: var(--cheese-yellow);
+  box-shadow:
+    0 0 0 3px var(--paper),
+    var(--lift) 3px var(--ink);
+  cursor: pointer;
+  transition:
+    transform var(--dur-quick) var(--ease-out-expo),
+    opacity var(--dur-quick) var(--ease-out-expo);
+}
+
+[data-surface='ink'] .story-next {
+  background: var(--cheese-yellow);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    var(--lift) 3px var(--wax-red);
+}
+
+.story-next:hover {
+  transform: translateY(2px);
+}
+
+.story-next[hidden] {
+  display: none;
+}
+
+.story-next svg {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+/* Cut-paper cheese sun sinking into the lake (after the People's Flag of Milwaukee). */
+.horizon {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}

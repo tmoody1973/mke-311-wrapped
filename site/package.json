@@ -1,0 +1,30 @@
+{
+  "name": "site",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "pages": "node scripts/build-pages.ts",
+    "share": "node scripts/render-share.ts --prod",
+    "release": "vite build && node scripts/build-pages.ts --prod && node scripts/render-share.ts --prod"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
+    "@types/three": "^0.187.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "gsap": "^3.15.1",
+    "three": "^0.187.0"
+  }
+}

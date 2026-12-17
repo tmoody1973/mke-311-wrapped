@@ -1,0 +1,79 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Yellowtail&family=Libre+Baskerville:ital,wght@0,700;1,400&display=block" rel="stylesheet">
+<style>
+:root{--ox:#4a0d16;--forest:#0f3326;--cream:#f4e6c6;--neon:#ff4d6d;--g1:#a8792a;--g2:#f6dc8f;--g3:#d4a64a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{display:flex;gap:20px}
+.card{width:390px;height:844px;position:relative;overflow:hidden;color:var(--cream);font-family:'Libre Baskerville',serif}
+.ox{background:radial-gradient(120% 80% at 50% 30%,#6a1420 0%,var(--ox) 60%,#2c060c 100%)}
+.fo{background:radial-gradient(120% 80% at 50% 30%,#17503b 0%,var(--forest) 60%,#06190f 100%)}
+.frame{position:absolute;inset:12px;border:3px solid var(--g3);border-radius:22px;box-shadow:inset 0 0 0 5px transparent,inset 0 0 0 7px var(--g1)}
+.foil{background:linear-gradient(170deg,var(--g2) 0%,var(--g3) 35%,var(--g1) 55%,var(--g2) 75%,var(--g3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.neon{font-family:'Yellowtail',cursive;color:#fff3f4;text-shadow:0 0 2px #fff,0 0 6px var(--neon),0 0 14px var(--neon),0 0 30px #ff1f4b,0 0 52px #ff1f4b}
+.slab{font-family:'Alfa Slab One',serif;text-transform:uppercase;line-height:.92}
+.tag{font-family:'Libre Baskerville';font-weight:700;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--g2);text-align:center}
+.c{text-align:center}
+.leader{display:flex;align-items:baseline;gap:8px;font-size:15px}
+.leader b{flex:1;border-bottom:2px dotted var(--g3);transform:translateY(-4px)}
+</style></head><body>
+
+<section class="card ox" id="open">
+  <div class="frame"></div>
+  <div style="position:absolute;left:30px;right:30px;top:40px">
+    <div class="tag">★ Cream City · Est. 2026 ★</div>
+    <div class="neon c" style="font-size:86px;line-height:1;margin-top:10px;transform:rotate(-5deg)">Milwaukee</div>
+    <div class="slab foil c" style="font-size:132px;margin-top:-2px;filter:drop-shadow(4px 4px 0 #2c060c)">311</div>
+    <div class="slab c" style="font-size:52px;letter-spacing:.04em;filter:drop-shadow(3px 3px 0 #2c060c)">Wrapped</div>
+    <div style="margin:12px auto 0;width:200px;height:40px;background:var(--g3);clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%,8% 50%);display:flex;align-items:center;justify-content:center"><span class="slab" style="font-size:26px;color:var(--ox);letter-spacing:.12em">2026</span></div>
+    <p class="c" style="font-style:italic;font-size:16px;line-height:1.5;margin-top:16px">What Milwaukee asked the city for,<br>Jan 1 – Dec 15, 2026</p>
+    <div style="margin:16px auto 0;width:250px;border:2px solid var(--g3);border-radius:10px;padding:8px 10px;text-align:center;background:rgba(0,0,0,.25)">
+      <div class="tag" style="font-size:10px">Tonight's special</div>
+      <div><span class="slab foil" style="font-size:40px">50,067</span> <span style="font-style:italic;font-size:17px">requests</span></div>
+    </div>
+  </div>
+  <!-- marquee-bulb cheese sun over a gold-lined lake -->
+  <svg style="position:absolute;left:0;bottom:0" width="390" height="214" viewBox="0 -14 390 214">
+    <defs><linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8f"/><stop offset=".45" stop-color="#d4a64a"/><stop offset=".7" stop-color="#a8792a"/><stop offset="1" stop-color="#f6dc8f"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <path d="M85 120A110 110 0 0 1 305 120Z" fill="url(#gf)"/>
+    <g fill="#4a0d16"><circle cx="230" cy="70" r="17"/><circle cx="150" cy="88" r="12"/><circle cx="190" cy="40" r="7"/><circle cx="268" cy="104" r="8"/><circle cx="118" cy="110" r="6"/></g>
+    <g fill="#fff6d6" filter="url(#glow)" id="bulbs"></g>
+    <rect x="0" y="120" width="390" height="80" fill="#0f3326"/>
+    <g stroke="url(#gf)" stroke-width="3" fill="none"><path d="M0 134 Q24 128 48 134 T96 134 T144 134 T192 134 T240 134 T288 134 T336 134 T384 134 T432 134"/><path d="M0 150 Q24 144 48 150 T96 150 T144 150 T192 150 T240 150 T288 150 T336 150 T384 150 T432 150"/><path d="M0 166 Q24 160 48 166 T96 166 T144 166 T192 166 T240 166 T288 166 T336 166 T384 166 T432 166"/><path d="M0 182 Q24 176 48 182 T96 182 T144 182 T192 182 T240 182 T288 182 T336 182 T384 182 T432 182"/></g>
+  </svg>
+</section>
+
+<section class="card fo" id="share">
+  <div class="frame"></div>
+  <div style="position:absolute;left:30px;right:30px;top:40px">
+    <div class="tag" style="letter-spacing:.2em">★ MKE 311 Wrapped · 2026 ★</div>
+    <div class="neon c" style="font-size:80px;line-height:1.05;margin-top:4px;margin-bottom:14px;transform:rotate(-5deg)">Bay View</div>
+    <div class="slab c" style="font-size:72px;margin-top:6px;text-shadow:3px 3px 0 var(--g1),6px 6px 0 #04120b">You're<br>Swiss.</div>
+  </div>
+  <svg style="position:absolute;left:55px;top:372px" width="280" height="190" viewBox="0 0 280 190">
+    <defs><linearGradient id="gf2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8f"/><stop offset=".45" stop-color="#d4a64a"/><stop offset=".7" stop-color="#a8792a"/><stop offset="1" stop-color="#f6dc8f"/></linearGradient>
+    <filter id="glow2"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <path d="M20 160A120 120 0 0 1 260 160" fill="none" stroke="url(#gf2)" stroke-width="2"/>
+    <g fill="#fff6d6" filter="url(#glow2)" id="bulbs2"></g>
+    <g transform="translate(50,46) scale(.9)">
+      <polygon points="12,80 150,22 196,50" fill="#f6dc8f" stroke="#4a0d16" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="12,80 196,50 196,118 12,132" fill="url(#gf2)" stroke="#4a0d16" stroke-width="4" stroke-linejoin="round"/>
+      <g fill="#4a0d16" opacity=".85"><ellipse cx="70" cy="100" rx="13" ry="10"/><ellipse cx="128" cy="88" rx="17" ry="13"/><ellipse cx="170" cy="104" rx="9" ry="7"/><ellipse cx="104" cy="118" rx="6" ry="5"/><ellipse cx="38" cy="116" rx="6" ry="5"/><ellipse cx="120" cy="45" rx="9" ry="4"/></g>
+    </g>
+    <rect x="10" y="160" width="260" height="4" fill="url(#gf2)"/>
+  </svg>
+  <div style="position:absolute;left:40px;right:40px;top:574px">
+    <div class="leader"><span>Potholes reported</span><b></b><span class="slab foil" style="font-size:30px">287</span></div>
+    <div class="leader" style="margin-top:6px"><span>Per resident, of 158 hoods</span><b></b><span class="slab foil" style="font-size:30px">#18</span></div>
+  </div>
+  <div style="position:absolute;left:30px;right:30px;bottom:34px" class="c">
+    <div class="neon" style="font-size:44px;line-height:1.1">What's your hood?</div>
+    <div class="tag" style="font-size:12px;letter-spacing:.18em;margin-top:8px;text-transform:none;color:var(--cream)">mke311wrapped.vercel.app</div>
+  </div>
+</section>
+<script>
+function bulbs(id,cx,cy,r,n,rad){const g=document.getElementById(id);for(let i=0;i<=n;i++){const a=Math.PI-(Math.PI*i/n);const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',cx+Math.cos(a)*r);c.setAttribute('cy',cy-Math.sin(a)*r);c.setAttribute('r',rad);g.appendChild(c)}}
+bulbs('bulbs',195,120,124,16,4);bulbs('bulbs2',140,160,120,16,4);
+</script>
+</body></html>

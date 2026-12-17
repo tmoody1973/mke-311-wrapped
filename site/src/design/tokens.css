@@ -1,0 +1,126 @@
+/* Milwaukee 311 Wrapped — design tokens ("Cheese Wax Pop"). Why each value: docs/design/README.md */
+
+@font-face {
+  font-family: 'Bagel Fat One';
+  src: url('/fonts/bagel-fat-one-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  src: url('/fonts/space-mono-700-latin.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/atkinson-hyperlegible-next-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  /* The five inks of a risograph print (verbatim from docs/design/directions/wax.html) */
+  --wax-red: #e23b2e;
+  --cheese-yellow: #ffd23f;
+  --riso-blue: #0078bf;
+  --ink: #161412;
+  --paper: #f6eedd;
+  --cheese-yellow-on-red: #ffde5e; /* yellow lifted: #ffd23f on wax red is 2.97 : 1, this is 3.24 (margin over 3) */
+  --riso-blue-deep: #00629e; /* blue with a touch of ink, for numbers and bars on yellow: riso blue there
+                                measures 3.28 flat but about 2.5 once the grain darkens the yellow */
+  --riso-blue-light: #a9cbe3; /* riso blue at 30% on paper: map tiles, the cheese's rim light */
+
+  /* One swatch per cheese, for the 3D cheese, cards and share images */
+  --cheese-swiss: #f4dc7e;
+  --cheese-limburger: #d9c48a;
+  --cheese-smoked-gouda: #7a4a23;
+  --cheese-colby: #f2a541;
+  --cheese-brick: #e0b467;
+  --cheese-sharp-cheddar: #f08a24;
+  --cheese-fresh-curds: #fbf3d5;
+
+  /* The 3D map (read by src/map/ through cssColor). A paper model: kraft board, a riso-blue ground
+     tinted deeper (five steps) with more requests per 1,000 residents, an overprinted lake. */
+  --map-bg: var(--paper);
+  --map-board: #e6dbc3; /* paper with a little ink: kraft card */
+  --map-water: #0b4a75; /* riso blue overprinted with ink */
+  --map-tile-low: var(--riso-blue-light);
+  --map-tile-high: var(--riso-blue);
+  --map-tile-none: #d3c8b0; /* no residents to rank: kraft, not blue */
+  --map-street: var(--paper);
+  --map-light: var(--paper);
+  --map-shade: var(--ink);
+  --map-highlight: var(--ink); /* "your neighborhood" outline: full ink... */
+  --map-highlight-casing: var(--paper); /* ...on a paper casing, so it reads on the tile and the lake alike */
+  /* Building masses: a card model printed flat, one tone per face: paper roofs, walls in three
+     densities of ink (toward, across and away from a low western sun) */
+  --map-roof: #fffaf0;
+  --map-wall-lit: #d8ccb2;
+  --map-wall: #8a7f6b;
+  --map-wall-shade: #3d3730;
+
+  /* Print texture: grain (SVG noise tile) and halftone dots, both CSS only */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  --grain-opacity: 0.35;
+  --halftone: radial-gradient(circle, rgb(22 20 18 / 0.22) 1.6px, transparent 2px);
+  --halftone-size: 8px 8px;
+  --misprint: 4px 3px; /* how far the second ink lands off register */
+  --misprint-big: 5px 4px;
+  --sticker-edge: 5px; /* paper ring around a sticker */
+  --lift: 4px 4px; /* offset shadow under chips and buttons */
+
+  /* Type */
+  --font-display: 'Bagel Fat One', 'Arial Black', sans-serif;
+  --font-label: 'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-text: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --step--1: clamp(0.875rem, 0.84rem + 0.15vw, 0.95rem);
+  --step-0: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --step-1: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  --step-2: clamp(2rem, 1.5rem + 2.4vw, 3.25rem);
+  --step-display: clamp(3.5rem, 1.6rem + 8vw, 7.5rem);
+  --step-number: clamp(5rem, 2rem + 14vw, 13rem);
+  --size-chart-label: 14px; /* SVG user units: the chart scales, so this lands ~12 px on a phone */
+  --size-large-min: 1.5rem; /* WCAG "large text" for a regular-weight face: below this, 4.5 : 1 applies */
+  --display-em-per-char: 0.7; /* Bagel caps are wide: ~0.7 em per letter, used to fit the longest word */
+  --leading-display: 0.9;
+  --leading-text: 1.45;
+  --tracking-label: 0.04em;
+
+  /* Space (one rhythm, 4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --gutter: clamp(1.25rem, 0.8rem + 2.5vw, 4rem);
+  --measure: 34ch;
+
+  /* Shape: cut paper has corners; only stickers and the round Next button are circles */
+  --radius-control: 0;
+  --radius-surface: 0;
+  --radius-sticker: 50%;
+  --tilt-1: -2deg;
+  --tilt-2: 1.5deg;
+  --tilt-3: -3deg;
+
+  /* Motion */
+  --dur-quick: 160ms;
+  --dur-card: 520ms;
+  --dur-kinetic: 900ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-quick: 0ms;
+    --dur-card: 0ms;
+    --dur-kinetic: 0ms;
+  }
+}
