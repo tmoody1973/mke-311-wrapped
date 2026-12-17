@@ -113,3 +113,21 @@ test('two quick picks show the last one even if the first loads later', async ({
   await expect(page).toHaveURL('/n/tippecanoe/')
   await expect(card(page, 'your-hood')).toContainText(second.name)
 })
+
+test('phone: the "tap your neighborhood" hint is hidden, the privacy line stays', async ({ page }) => {
+  await page.goto('/')
+  const pick = card(page, 'pick')
+  await pick.evaluate((el) => el.scrollIntoView())
+  await expect(pick.getByText(en['pick.privacy'])).toBeVisible()
+  await expect(pick.getByText(en['pick.mapHint'])).toBeHidden()
+})
+
+test.describe('desktop', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+  test('the "tap your neighborhood" hint shows', async ({ page }) => {
+    await page.goto('/')
+    const pick = card(page, 'pick')
+    await pick.evaluate((el) => el.scrollIntoView())
+    await expect(pick.getByText(en['pick.mapHint'])).toBeVisible()
+  })
+})

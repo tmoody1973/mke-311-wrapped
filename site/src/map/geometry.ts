@@ -9,6 +9,9 @@ type Ring = [number, number][]
 export const METERS_PER_UNIT = 1000
 export const TINT_STEPS = 5
 
+/** Canvases narrower than this (CSS px) are a phone's: its card layout (the story's map stage is 390 x 332, wider than tall) never goes portrait. */
+export const PHONE_MAX_WIDTH = 600
+
 /**
  * Ground tint step for a requests-per-1,000 rate: 0..4 by quintile of `rates` (the city's residential
  * neighborhoods), or -1 for null (nobody lives there to rank, so no rank color).
@@ -54,6 +57,8 @@ export const DOWNTOWN_HOODS = ['kilbourn-town', 'juneau-town', 'yankee-hill', 'h
 
 /** Scene-space [minX, minZ, maxX, maxZ] around the DOWNTOWN_HOODS present in `hoods`, or null if none are. */
 export function downtownRect(hoods: { slug: string; rings: Ring[] }[], b: Bounds): [number, number, number, number] | null {
+  const missing = DOWNTOWN_HOODS.filter((s) => !hoods.some((h) => h.slug === s))
+  if (missing.length) console.error(`Map: downtown neighborhoods missing from map.json: ${missing.join(', ')}`)
   const pts = hoods.filter((h) => DOWNTOWN_HOODS.includes(h.slug)).flatMap((h) => h.rings.flat())
   if (pts.length === 0) return null
   const xz = pts.map(([x, y]) => toScene(x, y, b))

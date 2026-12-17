@@ -1,3 +1,4 @@
+import { PHONE_MAX_WIDTH } from '../../map/geometry.ts'
 import { formatNumber } from '../../i18n/i18n.ts'
 import { locate } from '../../locate/locate.ts'
 import { routeFor } from '../../router.ts'
@@ -86,14 +87,22 @@ export function pickChapter(): Chapter {
       toggle.addEventListener('click', () => setOpen(!card.classList.contains('is-listing')))
       actions.append(toggle)
       const copy = el('div', 'card__copy')
+      const hint = el('span', 'pick__hint', `${t('pick.mapHint')} `)
+      const note = el('p', 'note', t('pick.privacy'))
+      note.prepend(hint)
       copy.append(
         el('h2', 'display kinetic', t('pick.heading')),
         el('p', 'lede', hood ? t('pick.current', { name: hood.name })
           : t('pick.lede', { hoods: formatNumber(city.neighborhoods.length), cheeses: formatNumber(Object.keys(city.cheeseCounts).length) })),
         actions, status, list,
-        el('p', 'note', `${t('pick.mapHint')} ${t('pick.privacy')}`),
+        note,
       )
       host = stage('card__stage--map')
+      // On a phone the citywide map shows only downtown, so "tap your neighborhood" would promise too much.
+      new ResizeObserver(([e]) => {
+        const w = e.contentRect.width
+        if (w > 0) hint.hidden = w < PHONE_MAX_WIDTH // 0 = stage hidden (list open): keep the last answer
+      }).observe(host)
       card.append(copy, host)
     },
     enter() {

@@ -1,5 +1,5 @@
 import { Box3, PerspectiveCamera, Vector3 } from 'three'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { cityFraming, fitPosition } from '../../src/map/camera.ts'
 import { DOWNTOWN_HOODS, downtownRect } from '../../src/map/geometry.ts'
 
@@ -35,4 +35,15 @@ test('downtownRect: scene-space box around the named neighborhoods, null if none
   const hoods = [{ slug: DOWNTOWN_HOODS[0], rings: [[[1000, 2000], [1500, 2500], [1000, 2500]] as [number, number][]] }]
   expect(downtownRect(hoods, b)).toEqual([0, -0.5, 0.5, -0])
   expect(downtownRect([{ slug: 'nowhere', rings: [] }], b)).toBeNull()
+})
+
+test('every DOWNTOWN_HOODS slug exists in the real map.json, and a missing one is reported', async () => {
+  const { readFileSync } = await import('node:fs')
+  const geo = JSON.parse(readFileSync('public/data/map.json', 'utf8'))
+  const slugs = geo.neighborhoods.map((n: { slug: string }) => n.slug)
+  for (const s of DOWNTOWN_HOODS) expect(slugs).toContain(s)
+  const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+  downtownRect(geo.neighborhoods.filter((n: { slug: string }) => n.slug !== DOWNTOWN_HOODS[0]), geo.bounds)
+  expect(spy).toHaveBeenCalledWith(expect.stringContaining(DOWNTOWN_HOODS[0]))
+  spy.mockRestore()
 })
