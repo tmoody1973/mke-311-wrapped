@@ -11,6 +11,15 @@ import { expect, test, type Page } from '@playwright/test'
 
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' })
 
+// No WebGL: no text sits on a canvas, and on CI's software renderer each map frame blocks the page for
+// seconds, starving the in-page measuring below. The stages show their share images instead.
+test.beforeEach(({ page }) => page.addInitScript(() => {
+  const getContext = HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+    return /webgl/i.test(kind) ? null : getContext.call(this, kind as '2d', ...(rest as []))
+  } as typeof getContext
+}))
+
 const BODY = 4.5
 const LARGE = 3
 // [route, selector, text token, sheet token, misprint-shadow token or '', minimum]
