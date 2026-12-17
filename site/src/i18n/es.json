@@ -59,7 +59,6 @@
   "top.heading": "Lo que más pidió {name}",
   "top.none": "{name} no tiene solicitudes registradas este año.",
   "cheese.kicker": "{name}, te tocó",
-  "cheese.holes": "{count} hoyos",
   "cheese.holesNote": "Más baches, más hoyos.",
   "cheese.notes": "Notas de cata: {notes}",
   "cheese.rarity": "A {count} de los {of} barrios de Milwaukee les tocó {cheese}.",

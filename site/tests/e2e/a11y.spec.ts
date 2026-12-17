@@ -34,7 +34,7 @@ for (const { lang, path, locale } of LANGS) {
     for (const id of CHAPTERS) {
       await card(page, id).evaluate((el) => el.scrollIntoView())
       await expect(card(page, id)).toHaveClass(/is-active/)
-      if (id === 'cheese') await expect(card(page, id).locator('.cheese__holes')).toHaveText(/\d/)
+      if (id === 'cheese') await expect(card(page, id).locator('.horizon')).toHaveCount(0) // the 3D cheese (or its picture) took over
       expect(await scan(page, `#chapter-${id}`), `#chapter-${id}`).toEqual([])
     }
   })
@@ -46,7 +46,7 @@ for (const { lang, path, locale } of LANGS) {
     await expect(text('your-hood', '.number')).toHaveText(fmt(hood.requests, locale))
     await expect(card(page, 'your-hood')).toContainText(fmt(hood.rankPer1k, locale))
     await card(page, 'cheese').evaluate((el) => el.scrollIntoView())
-    await expect(text('cheese', '.cheese__holes')).toHaveText(new RegExp(`^${fmt(hood.cheese.shape.holes, locale)}\\b`))
+    await expect(card(page, 'cheese')).not.toContainText(/\d+ (holes|hoyos)/) // holes are a picture, never a count
     await expect(text('summary', '.summary__stat-num')).toHaveText(fmt(hood.requests, locale))
   })
 }

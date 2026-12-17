@@ -42,7 +42,6 @@ const PAIRS: [string, string, string, string, string, number][] = [
   ['/n/bay-view/', '#chapter-your-hood .lede', 'ink', 'paper', '', BODY],
   ['/n/bay-view/', '#chapter-top-requests .display', 'ink', 'cheese-yellow', 'wax-red', LARGE],
   ['/n/bay-view/', '#chapter-cheese .display', 'cheese-yellow', 'riso-blue', 'ink', LARGE],
-  ['/n/bay-view/', '#chapter-cheese .cheese__holes', 'cheese-yellow', 'riso-blue', 'ink', LARGE],
   ['/n/bay-view/', '#chapter-summary .summary__verdict', 'cheese-yellow-on-red', 'wax-red', 'ink', LARGE],
   ['/n/bay-view/', '#chapter-summary .summary__sticker', 'paper', 'riso-blue', '', LARGE],
   ['/n/bay-view/', '#chapter-summary .summary__url', 'cheese-yellow', 'ink', '', BODY],

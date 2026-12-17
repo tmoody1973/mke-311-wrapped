@@ -83,7 +83,7 @@ test('EN neighborhood story completes with pictures in place of the map and the 
   await expectLoaded(page, 'your-hood', `/share/en/${SLUG}-square.png`)
   await shoot(page, 'your-hood')
   await expectLoaded(page, 'cheese', `/share/en/${SLUG}-square.png`)
-  await expect(page.locator('#chapter-cheese .cheese__holes')).toHaveText(/\d/) // the count is still DOM text
+  await expect(page.locator('#chapter-cheese .cheese__tally')).toHaveText(en['cheese.holesNote']) // still DOM text
   await shoot(page, 'cheese')
   await page.waitForTimeout(2000) // past the map preload: it must not try to start WebGL
   expect(errors).toEqual([])
@@ -113,7 +113,7 @@ test('WebGL there but three.js can\'t start on it: the same pictures, and no "ta
   await expectLoaded(page, 'your-hood', `/share/en/${SLUG}-square.png`)
   await expect(page.locator('#chapter-your-hood')).not.toContainText(en['hood.tapHint'])
   await expectLoaded(page, 'cheese', `/share/en/${SLUG}-square.png`)
-  await expect(page.locator('#chapter-cheese .cheese__holes')).toHaveText(/\d/)
+  await expect(page.locator('#chapter-cheese .cheese__tally')).toHaveText(en['cheese.holesNote'])
   await expect(page.locator('canvas:visible')).toHaveCount(0)
   await page.waitForTimeout(2000) // past the map preload
   // Tried once, logged once: after the first failure every chapter goes straight to its picture.

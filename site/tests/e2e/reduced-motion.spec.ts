@@ -15,17 +15,13 @@ const activeTweens = (page: Page) =>
     return gsap.globalTimeline.getChildren(true, true, true).filter((t: { isActive(): boolean }) => t.isActive()).length
   })
 
-test('the cheese shows finished at once, with its final hole count, and nothing tweens', async ({ page }) => {
+test('the cheese shows finished at once, and nothing tweens', async ({ page }) => {
   await page.goto(`/n/${SLUG}/`)
   await card(page, 'cheese').evaluate((el) => el.scrollIntoView())
-  const holes = card(page, 'cheese').locator('.cheese__holes')
-  await expect(holes).toHaveText(/\d/) // set once the cheese chunk has loaded
-  const first = await holes.textContent()
-  expect(await activeTweens(page)).toBe(0)
+  await expect(card(page, 'cheese').locator('.horizon')).toHaveCount(0) // the cheese chunk loaded and built its stage
   await expect(card(page, 'cheese').locator('canvas.cheese-canvas')).toBeVisible()
+  expect(await activeTweens(page)).toBe(0)
   await page.waitForTimeout(1500) // a reveal would still be punching holes here
-  expect(await holes.textContent()).toBe(first)
-  expect(first).not.toMatch(/^0\b/)
   expect(await activeTweens(page)).toBe(0)
 })
 

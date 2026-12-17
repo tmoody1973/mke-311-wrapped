@@ -1,5 +1,5 @@
 // The cheese reveal: the wheel rolls in on edge, tips down, the wedge is cut free, the holes punch
-// in one at a time while the count ticks up, then the rind darkens to this neighborhood's shade.
+// in one at a time, then the rind darkens to this neighborhood's shade.
 // Under reduced motion it lands on the finished cheese at once (a zero-length timeline).
 import { gsap } from 'gsap'
 import { Matrix4, type Group } from 'three'
@@ -7,7 +7,7 @@ import { cheeseParts, type CheeseParts } from './CheeseModel.ts'
 
 export interface RevealOptions {
   reducedMotion: boolean // pass matchMedia('(prefers-reduced-motion: reduce)').matches
-  onCount: (n: number) => void // the on-screen hole counter (real DOM text, owned by the caller)
+  onCount?: (n: number) => void // holes punched so far (the story shows no count; tests use it)
 }
 
 const ROLL_FROM = -6 // scene units left of centre where the wheel starts
@@ -45,7 +45,7 @@ export function revealTimeline(group: Group, opts: RevealOptions): gsap.core.Tim
   const n = p.holeCount
   if (opts.reducedMotion) {
     finish(group, p)
-    opts.onCount(n)
+    opts.onCount?.(n)
     return gsap.timeline()
   }
 
@@ -59,7 +59,7 @@ export function revealTimeline(group: Group, opts: RevealOptions): gsap.core.Tim
   setPlugs(p, 0)
   p.crumbs.visible = false
   p.materials.rind.color.copy(p.materials.rindLight)
-  opts.onCount(0)
+  opts.onCount?.(0)
 
   const punch = { k: 0 }
   const shade = { t: 0 }
@@ -82,10 +82,10 @@ export function revealTimeline(group: Group, opts: RevealOptions): gsap.core.Tim
     onUpdate: () => {
       setPlugs(p, punch.k)
       const whole = Math.floor(punch.k + 1e-6)
-      if (whole !== shown) opts.onCount((shown = whole))
+      if (whole !== shown) opts.onCount?.((shown = whole))
     },
   }, 'cut+=0.8')
-    .call(() => { p.plugs.visible = false; opts.onCount(n) })
+    .call(() => { p.plugs.visible = false; opts.onCount?.(n) })
     .to(shade, {
       t: 1, duration: 0.7, ease: 'power1.inOut',
       onUpdate: () => { p.materials.rind.color.copy(p.materials.rindLight).lerp(p.materials.rindDark, shade.t) },

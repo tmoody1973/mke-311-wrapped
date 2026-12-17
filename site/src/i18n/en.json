@@ -59,7 +59,6 @@
   "top.heading": "What {name} asked for most",
   "top.none": "No requests on file for {name} this year.",
   "cheese.kicker": "{name}, you're",
-  "cheese.holes": "{count} holes",
   "cheese.holesNote": "More potholes, more holes.",
   "cheese.notes": "Tasting notes: {notes}",
   "cheese.rarity": "{count} of Milwaukee's {of} neighborhoods got {cheese}.",

@@ -24,7 +24,6 @@ export function reasonLine(hood: Neighborhood, t: typeof tr): string {
 
 export function cheeseChapter(hood: Neighborhood): Chapter {
   let canvas: HTMLCanvasElement | null = null
-  let counter: HTMLElement | null = null
   let started = false
   let cleanup: (() => void) | null = null
   let fallBack = (): void => {}
@@ -32,7 +31,7 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
   async function start(): Promise<void> {
     const [{ buildCheese, cheeseParts, disposeCheese }, { revealTimeline }, { createCheeseStage }] = await Promise.all([
       import('../../cheese/CheeseModel.ts'), import('../../cheese/reveal.ts'), import('../../cheese/stage.ts')])
-    if (!canvas || !counter) return // disposed while loading
+    if (!canvas) return // disposed while loading
     let view: ReturnType<typeof createCheeseStage> | undefined
     try {
       // Transparent, so the card's surface shows through; the flat print look, so it matches the share image.
@@ -45,8 +44,7 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
       // start; with reduced motion the finished cheese appears at once in the tight frame.
       const wheel = cheeseParts(cheese).rest !== null && !reducedMotion()
       stage.frame([cheese], wheel ? WHEEL_MARGIN : MARGIN)
-      const out = counter
-      const tl = revealTimeline(cheese, { reducedMotion: reducedMotion(), onCount: (n) => (out.textContent = tr('cheese.holes', { count: formatNumber(n) })) })
+      const tl = revealTimeline(cheese, { reducedMotion: reducedMotion() })
       if (wheel) {
         const zoom = { margin: WHEEL_MARGIN }
         tl.to(zoom, { margin: MARGIN, duration: PUSH_IN, ease: 'power2.inOut', onUpdate: () => stage.setMargin(zoom.margin) }, 'cut')
@@ -72,7 +70,6 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
       const name = t(`cheese.${hood.cheese.type}`)
       const rarest = hood.cheese.rarity === Math.min(...Object.values(city.cheeseCounts))
       const notes = [...new Set(hood.cheese.tastingNotes.map((n) => n[lang]))] // two request types can share a note
-      counter = el('p', 'cheese__holes') // filled by the reveal as the holes punch in
       // Small text can't sit on blue (paper on blue is 4.10 : 1), so it goes on a paper label.
       const label = el('div', 'chip cheese__label')
       label.append(el('p', '', reasonLine(hood, t)))
@@ -87,13 +84,11 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
       )
       const s = stage('card__stage--cheese')
       const tally = el('div', 'cheese__tally')
-      tally.append(counter, el('p', 'chip note', t('cheese.holesNote')))
-      const out = counter
-      // No 3D cheese (no WebGL, or three.js failed on it): the share image has the cheese, and the count is
-      // the pipeline's (the 3D model can only place fewer, rarely).
+      // No hole count: holes scale with the pothole rank, so a number read as a pothole count.
+      tally.append(el('p', 'chip note', t('cheese.holesNote')))
+      // No 3D cheese (no WebGL, or three.js failed on it): the share image has the cheese.
       fallBack = () => {
         canvas = null
-        out.textContent = t('cheese.holes', { count: formatNumber(Math.round(hood.cheese.shape.holes)) })
         s.replaceChildren(still(shareImagePath(hood.slug, lang, 'square'), t('fallback.hood', { name: hood.name, cheese: name })), tally)
       }
       if (hasWebGL()) {
@@ -117,7 +112,6 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
       cleanup?.()
       cleanup = null
       canvas = null
-      counter = null
     },
   }
 }
