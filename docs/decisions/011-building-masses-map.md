@@ -23,4 +23,6 @@
 - Frame time stays under 33 ms on a mid-range phone in the field (Vercel Speed Insights, or a real-device check before launch).
 - Fewer people leave on the map chapter than on the chapter before it, once analytics are in.
 
+**Follow-up, 2026-12-16: the phone's citywide view starts closer.** Tarik looked at the phone screenshot and said the camera should be closer in: with the whole city in frame, downtown was a small cluster and the skyline barely read. On phones (a map narrower than 600 px) the citywide view now frames downtown only: the towers, the river's mouth, the harbor and the lakefront edge. The rest of the city runs off the screen edges. What we gave up: on a phone you can no longer see every neighborhood at once, so "tap your neighborhood on the map" only reaches the ones near downtown; the list and "use my location" still reach all 190. Desktop framing did not change. Before/after: `docs/design/map-390x844-city-before.png` and `map-390x844-city.png`. (The story's own map area on a phone is 390 x 332, wider than tall, so the rule is the screen's width, not portrait versus landscape.)
+
 **What actually happened** —

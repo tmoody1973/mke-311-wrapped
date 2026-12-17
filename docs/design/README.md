@@ -228,7 +228,7 @@ rare highlight color (here wax red) so "your neighborhood" is easy to find.
 
 ## The 3D map
 
-Screenshots (phones at DPR 2): `map-390x844-city.png` and `map-1440x900-city.png` (whole city),
+Screenshots (phones at DPR 2): `map-390x844-city.png` (phones: downtown only, see decision 011; `-city-before.png` is the old whole-city framing) and `map-1440x900-city.png` (whole city),
 `map-390x844-bay-view.png` and `map-1440x900-bay-view.png` (flown to Bay View with its own request dots).
 Why buildings replaced the old extruded neighborhood tiles: `docs/decisions/011-building-masses-map.md`.
 

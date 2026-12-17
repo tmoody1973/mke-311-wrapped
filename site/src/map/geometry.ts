@@ -46,6 +46,22 @@ export function toScene(x: number, y: number, b: Bounds): [number, number] {
   return [(x - (b[0] + b[2]) / 2) / METERS_PER_UNIT, -(y - (b[1] + b[3]) / 2) / METERS_PER_UNIT]
 }
 
+/**
+ * How much of the city a phone's citywide view shows: the downtown core (the towers, the Milwaukee River's
+ * mouth, the harbor and lakefront edge), one neighborhood name per piece. Everything else may run off the screen.
+ */
+export const DOWNTOWN_HOODS = ['kilbourn-town', 'juneau-town', 'yankee-hill', 'haymarket', 'historic-third-ward', 'lower-east-side']
+
+/** Scene-space [minX, minZ, maxX, maxZ] around the DOWNTOWN_HOODS present in `hoods`, or null if none are. */
+export function downtownRect(hoods: { slug: string; rings: Ring[] }[], b: Bounds): [number, number, number, number] | null {
+  const pts = hoods.filter((h) => DOWNTOWN_HOODS.includes(h.slug)).flatMap((h) => h.rings.flat())
+  if (pts.length === 0) return null
+  const xz = pts.map(([x, y]) => toScene(x, y, b))
+  const xs = xz.map((p) => p[0])
+  const zs = xz.map((p) => p[1])
+  return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]
+}
+
 function inRing(x: number, y: number, ring: Ring): boolean {
   let inside = false
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {

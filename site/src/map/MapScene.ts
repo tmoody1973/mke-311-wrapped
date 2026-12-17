@@ -5,8 +5,8 @@ import { loadBuildings, loadDots } from '../data/load.ts'
 import { CATEGORY_ORDER, type City, type MapGeo, type Neighborhood } from '../data/types.ts'
 import { t } from '../i18n/i18n.ts'
 import { CATEGORY_SWATCH, decodeDots, dotCategories, paintDots } from './dots.ts'
-import { toScene } from './geometry.ts'
-import { easeOutExpo, fitPosition } from './camera.ts'
+import { downtownRect, toScene } from './geometry.ts'
+import { cityFraming, easeOutExpo, fitPosition, PHONE_MAX_WIDTH } from './camera.ts'
 import { BuildingLayer } from './buildingLayer.ts'
 import { buildDots, buildGround, buildingTones, buildOutline, buildStreets, buildTiles, cssColor, DOT_Y, paintTiles, type Tiles } from './layers.ts'
 import { instanceOnScreen, nearestInstance, tileAt } from './pick.ts'
@@ -19,6 +19,7 @@ const LIFT_HOOD = 2.5 // ...houses up close much less
 const DIM_DOTS = 0.2 // brightness of dots outside the highlighted category
 const TAP_PX = 22 // a tap within this many CSS px of a dot hits it (44 px target)
 const HOOD_DOT_RADIUS = 0.018 // km: small enough to sit between houses; taps use TAP_PX, not this
+const DOWNTOWN_TOP = 0.1 // km: framing height for downtown's towers (before the LIFT_CITY exaggeration)
 const HOOD_TOP = 0.03 // km: framing height for a flown-to neighborhood (its buildings, exaggerated)
 interface Flight {
   start: number
@@ -227,17 +228,21 @@ export class MapScene {
 
   /** Camera position and target that fit tile i (or the whole city for -1) in view. */
   private framing(i: number): { pos: Vector3; target: Vector3 } {
+    if (i < 0) return cityFraming(this.camera, new Box3().setFromObject(this.tiles.mesh), this.downtown(), this.canvas.clientWidth < PHONE_MAX_WIDTH)
     const box = new Box3()
-    if (i < 0) box.setFromObject(this.tiles.mesh)
-    else {
-      for (const ring of this.geo.neighborhoods[i].rings)
-        for (const [x, y] of ring) {
-          const [sx, sz] = toScene(x, y, this.geo.bounds)
-          box.expandByPoint(new Vector3(sx, 0, sz)).expandByPoint(new Vector3(sx, HOOD_TOP, sz))
-        }
-    }
+    for (const ring of this.geo.neighborhoods[i].rings)
+      for (const [x, y] of ring) {
+        const [sx, sz] = toScene(x, y, this.geo.bounds)
+        box.expandByPoint(new Vector3(sx, 0, sz)).expandByPoint(new Vector3(sx, HOOD_TOP, sz))
+      }
     const target = box.getCenter(new Vector3()).setY(0)
-    return { pos: fitPosition(this.camera, box, target, i < 0 ? 0.94 : 0.8), target }
+    return { pos: fitPosition(this.camera, box, target, 0.8), target }
+  }
+
+  /** The downtown core as a box, tall enough for its exaggerated towers (see DOWNTOWN_HOODS). */
+  private downtown(): Box3 | null {
+    const r = downtownRect(this.geo.neighborhoods, this.geo.bounds)
+    return r && new Box3(new Vector3(r[0], 0, r[1]), new Vector3(r[2], DOWNTOWN_TOP * LIFT_CITY, r[3]))
   }
 
   private place(pos: Vector3, target: Vector3, dims: number[], zoom: number): void {

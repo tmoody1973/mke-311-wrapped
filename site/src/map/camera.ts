@@ -36,3 +36,16 @@ export function fitPosition(camera: PerspectiveCamera, box: Box3, target: Vector
   }
   return target.clone().addScaledVector(dir, hi)
 }
+
+/** Canvases narrower than this (CSS px) are a phone's: its card layout (the story's map stage is 390 x 332, wider than tall) never goes portrait. */
+export const PHONE_MAX_WIDTH = 600
+
+/**
+ * Citywide camera. On a phone (`narrow`) the whole city is a thumbnail, so frame the downtown box and let the
+ * rest run off the edges; otherwise the whole city, as ever.
+ */
+export function cityFraming(camera: PerspectiveCamera, city: Box3, downtown: Box3 | null, narrow: boolean): { pos: Vector3; target: Vector3 } {
+  const box = narrow && downtown ? downtown : city
+  const target = box.getCenter(new Vector3()).setY(0)
+  return { pos: fitPosition(camera, box, target, 0.94), target }
+}
