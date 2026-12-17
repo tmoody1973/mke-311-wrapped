@@ -3,6 +3,7 @@
 Only real requests (excluded_reason IS NULL) are counted, except `excluded` and `infoOnlyTop`.
 Never reads taxkey or owner fields.
 """
+import statistics
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -17,6 +18,15 @@ TOP_N = 5
 # The city's published request volume steps up ~20x from this date (a data-publishing change, not
 # a real surge), so busiest/quietest day are only meaningful from here on. `daily` stays full.
 TIMELINE_START = "2026-09-21"  # not Aug 24: that was a one-day spike (fixed 2026-12-16)
+# Brewers' 2026 World Series home/away dates and the parade (ESPN, MLB.com, The Guardian). Shown as a
+# coincidence with request volume, never as a cause.
+WORLD_SERIES_GAMES = ("2026-10-23", "2026-10-24", "2026-10-26", "2026-10-27", "2026-10-28")
+PARADE_DATE = "2026-10-30"
+# Award id, request titles counted (exact match). Winners are residential neighborhoods only.
+AWARDS = (("most-artistic", ("Graffiti",)),
+          ("park-anywhere", ("Parking on Unapproved Surface, Private Property",)),
+          ("rat-pack", ("Rats or Rat Harborage",)))
+AWARD_MIN = 5  # a winner with fewer requests than this is dropped
 _REAL = "excluded_reason is null"
 _DEFAULT_CATS = Path(__file__).parents[1] / "data" / "request_categories.csv"
 
@@ -27,7 +37,39 @@ def _top(con, where: str, col: str, n: int = TOP_N) -> list[tuple]:
     ).fetchall()
 
 
-def city_stats(con: duckdb.DuckDBPyConnection, report: EnrichReport, timeline_start: str = TIMELINE_START) -> dict:
+def _world_series(by_day: dict[date, int], first: date, end: date, games: tuple, parade: str) -> dict:
+    """Game-day volume vs. the median for the same weekdays, over [first, end] without game/parade days."""
+    skip = {date.fromisoformat(g) for g in (*games, parade)}
+    span = [first + timedelta(i) for i in range((end - first).days + 1)]
+    by_wd: dict[int, list[int]] = {}
+    for d in span:
+        if d not in skip:
+            by_wd.setdefault(d.weekday(), []).append(by_day.get(d, 0))
+    typical = lambda d: statistics.median(by_wd[d.weekday()]) if by_wd.get(d.weekday()) else 0
+    played = [date.fromisoformat(g) for g in games if first <= date.fromisoformat(g) <= end]
+    p = date.fromisoformat(parade)
+    got = sum(by_day.get(d, 0) for d in played)
+    exp = sum(typical(d) for d in played)
+    return {"games": [d.isoformat() for d in played], "gameDays": got, "expected": round(exp),
+            "change": (got - exp) / exp if exp else 0.0,
+            "parade": {"date": parade, "count": by_day.get(p, 0), "expected": round(typical(p))}}
+
+def award_winners(con: duckdb.DuckDBPyConnection, populations: pd.DataFrame, hoods) -> list[dict]:
+    """One winner per award: most requests among residential neighborhoods, ties to fewer residents."""
+    pop = dict(zip(populations["slug"], populations["population"]))
+    names = dict(zip(hoods["slug"], hoods["name"]))
+    out = []
+    for aid, titles in AWARDS:
+        rows = con.execute(f"select slug, count(*) from requests where {_REAL} and slug is not null "
+                           f"and title in ({','.join('?' * len(titles))}) group by 1", list(titles)).fetchall()
+        cand = [(-n, int(pop.get(s, 0)), s) for s, n in rows if s in names and pop.get(s, 0) >= POP_FLOOR]
+        if cand and -min(cand)[0] >= AWARD_MIN:
+            n, _, s = min(cand)
+            out.append({"id": aid, "slug": s, "name": names[s], "count": -n})
+    return out
+
+def city_stats(con: duckdb.DuckDBPyConnection, report: EnrichReport, timeline_start: str = TIMELINE_START,
+               games: tuple = WORLD_SERIES_GAMES, parade: str = PARADE_DATE) -> dict:
     """`report` splits unplaced rows into nullAddress/unlocated (the table can't) and supplies matchRate."""
     end = con.execute("select max(date) from requests").fetchone()[0]
     start = date.fromisoformat(PERIOD_START)
@@ -39,6 +81,10 @@ def city_stats(con: duckdb.DuckDBPyConnection, report: EnrichReport, timeline_st
     tail = daily[first:]
     hi = first + tail.index(max(tail))  # index() = earliest on ties
     lo = first + tail.index(min(tail))
+    by_day = dict(zip(days, daily))
+    since = days[first]  # pace and "typical" days only count the stable stretch
+    wk = [n for d, n in zip(days[first:], tail) if d.weekday() < 5]
+    we = [n for d, n in zip(days[first:], tail) if d.weekday() >= 5]
     n_reason = dict(con.execute(
         "select excluded_reason, count(*) from requests where excluded_reason is not null group by 1").fetchall())
     n_unplaced = con.execute(f"select count(*) from requests where {_REAL} and slug is null").fetchone()[0]
@@ -51,6 +97,10 @@ def city_stats(con: duckdb.DuckDBPyConnection, report: EnrichReport, timeline_st
         "busiestDay": {"date": days[hi].isoformat(), "count": daily[hi]},
         "quietestDay": {"date": days[lo].isoformat(), "count": daily[lo]},
         "daily": daily,
+        "topRequests": [{"title": t, "count": c} for t, c in _top(con, _REAL, "title")],
+        "pace": {"perDay": sum(tail) / len(tail), "weekdayPerDay": sum(wk) / len(wk) if wk else 0.0,
+                 "weekendPerDay": sum(we) / len(we) if we else 0.0},
+        "worldSeries": _world_series(by_day, since, days[-1], games, parade),
         "timeline": {"start": timeline_start, "reason": "publishing_change"},
         "excluded": {"infoOnly": n_reason.get("info_only", 0),
                      "internalTransfer": n_reason.get("internal_transfer", 0),

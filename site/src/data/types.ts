@@ -38,6 +38,18 @@ export interface City {
   timeline: { start: string; reason: 'publishing_change' }
   excluded: { infoOnly: number; internalTransfer: number; nullAddress: number; unlocated: number }
   infoOnlyTop: { title: string; count: number }[]
+  /** City top 5 real requests; `t` indexes requestTypes. */
+  topRequests: { t: number; count: number }[]
+  /** Requests per day over [timeline.start, period.end]. */
+  pace: { perDay: number; weekdayPerDay: number; weekendPerDay: number }
+  worldSeries: {
+    games: string[] // ISO dates
+    gameDays: number // requests summed over game dates
+    expected: number // sum over games of that weekday's median
+    change: number // (gameDays - expected) / expected, e.g. -0.069
+    parade: { date: string; count: number; expected: number }
+  }
+  awards: { id: 'most-artistic' | 'park-anywhere' | 'rat-pack'; slug: string; name: string; count: number }[]
   requestTypes: RequestType[]
   cheeseCounts: Record<CheeseType, number>
   neighborhoods: CityNeighborhood[]

@@ -2,14 +2,17 @@ EnrichReport: EnrichReport(total=68261, info_only=10962, internal_transfer=7232,
 excluded: {"infoOnly": 10962, "internalTransfer": 7232, "nullAddress": 38, "unlocated": 257}
 period: {'start': '2026-01-01', 'end': '2026-12-15'}  total: 50067  timeline: {'start': '2026-09-21', 'reason': 'publishing_change'}
 busiest: {'date': '2026-09-29', 'count': 888}  quietest: {'date': '2026-11-23', 'count': 38}
+pace: {'perDay': 455.72093023255815, 'weekdayPerDay': 563.8548387096774, 'weekendPerDay': 176.375}
+worldSeries: {'games': ['2026-10-23', '2026-10-24', '2026-10-26', '2026-10-27', '2026-10-28'], 'gameDays': 2314, 'expected': 2505, 'change': -0.07624750499001996, 'parade': {'date': '2026-10-30', 'count': 363, 'expected': 456}}
+awards: [{'id': 'most-artistic', 'slug': 'bay-view', 'name': 'Bay View', 'count': 44}, {'id': 'park-anywhere', 'slug': 'harambee', 'name': 'Harambee', 'count': 13}, {'id': 'rat-pack', 'slug': 'lower-east-side', 'name': 'Lower East Side', 'count': 11}]
 unknown titles (not in category table): 0 titles, 0 requests
 cheese: limburger 43, colby 41, swiss 36, smoked_gouda 24, brick 24, sharp_cheddar 16, fresh_curds 6
 neighborhood files: 190
 map.json: 431.3 KB raw, 163.9 KB gz
-city.json: 69.9 KB raw, 12.4 KB gz
+city.json: 70.5 KB raw, 12.6 KB gz
 dots.bin: 291.6 KB (49772 dots)
 largest neighborhood gz: 22.2 KB (bay-view)
 buildings: 253725 in the city, 6088 in the skyline; height rule: height 298, levels 5230, mprop 147620, type 4403, area 96174
 buildings/city.bin: 311.3 KB raw, 183.9 KB gz
 buildings/<slug>.bin gz: min 0.3 KB, median 11.7 KB, max 121.2 KB
-data dir total: 10808.4 KB
+data dir total: 10810.2 KB

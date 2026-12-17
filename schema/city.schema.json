@@ -264,6 +264,136 @@
     },
     "matchRate": {
       "type": "number"
+    },
+    "topRequests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "t": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "t",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "pace": {
+      "type": "object",
+      "properties": {
+        "perDay": {
+          "type": "number",
+          "minimum": 0
+        },
+        "weekdayPerDay": {
+          "type": "number",
+          "minimum": 0
+        },
+        "weekendPerDay": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "perDay",
+        "weekdayPerDay",
+        "weekendPerDay"
+      ],
+      "additionalProperties": false
+    },
+    "worldSeries": {
+      "type": "object",
+      "properties": {
+        "games": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "gameDays": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "change": {
+          "type": "number"
+        },
+        "parade": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "expected": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "date",
+            "count",
+            "expected"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "games",
+        "gameDays",
+        "expected",
+        "change",
+        "parade"
+      ],
+      "additionalProperties": false
+    },
+    "awards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "enum": [
+              "most-artistic",
+              "park-anywhere",
+              "rat-pack"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "count"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
@@ -279,7 +409,11 @@
     "requestTypes",
     "cheeseCounts",
     "neighborhoods",
-    "matchRate"
+    "matchRate",
+    "topRequests",
+    "pace",
+    "worldSeries",
+    "awards"
   ],
   "additionalProperties": false,
   "$schema": "https://json-schema.org/draft/2020-12/schema",

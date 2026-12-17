@@ -1,10 +1,11 @@
-from datetime import date
+from datetime import date, timedelta
 
 import duckdb
 import pandas as pd
+import pytest
 
 from pipeline.enrich import EnrichReport
-from pipeline.stats import POP_FLOOR, city_stats, neighborhood_stats
+from pipeline.stats import POP_FLOOR, award_winners, city_stats, neighborhood_stats
 
 HOODS = pd.DataFrame({"slug": ["a", "b", "park"], "name": ["A", "B", "Park"]})
 REP = EnrichReport(9, 2, 1, 1, 1, 4, 0.8)
@@ -82,3 +83,51 @@ def test_neighborhood_detail_fields():
     assert a["categoryCounts"] == {"pothole": 2, "sanitation": 1, "lighting": 0, "yard": 0, "property": 0, "other": 0}
     assert a["topDepartments"][0] == {"name": "DPW", "nameEs": "DPW", "count": 2}
     assert _by_slug()["park"]["busiestMonth"] is None
+
+
+def _table(rows):
+    """rows: (date, title, slug, reason) -> a `requests` table."""
+    con = duckdb.connect()
+    df = pd.DataFrame([(i, d, t, "other", "Other", r, sl, None) for i, (d, t, sl, r) in enumerate(rows)],
+                      columns=["id", "date", "title", "category", "department", "excluded_reason", "slug", "block"])
+    con.execute("create table requests as select * from df")
+    return con
+
+
+def test_city_top_requests_counts_real_only():
+    rows = [(date(2026, 1, 1), "B", "a", None)] * 2 + [(date(2026, 1, 1), "A", "a", None)] * 2 \
+        + [(date(2026, 1, 1), "C", "a", None)] + [(date(2026, 1, 1), "Info", "a", "info_only")] * 9 \
+        + [(date(2026, 1, 1), "Xfer", "a", "internal_transfer")] * 9
+    c = city_stats(_table(rows), REP)
+    assert c["topRequests"] == [{"title": "A", "count": 2}, {"title": "B", "count": 2}, {"title": "C", "count": 1}]
+
+
+def test_pace_splits_weekdays():
+    rows = []
+    for d in range(14):  # Mon 2026-09-21 .. Sun 2026-10-04
+        day = date(2026, 9, 21) + timedelta(d)
+        rows += [(day, "X", "a", None)] * (10 if day.weekday() < 5 else 2)
+    pace = city_stats(_table(rows), REP)["pace"]
+    assert pace["perDay"] == pytest.approx((10 * 10 + 4 * 2) / 14)
+    assert (pace["weekdayPerDay"], pace["weekendPerDay"]) == (10, 2)
+
+
+def test_world_series_expected_uses_same_weekday_median_excluding_games():
+    counts = {date(2026, 10, 2): 10, date(2026, 10, 9): 10, date(2026, 10, 16): 12,
+              date(2026, 10, 23): 8,  # game day
+              date(2026, 10, 30): 5}  # parade day, also excluded from the median
+    rows = [(d, "X", "a", None) for d, n in counts.items() for _ in range(n)]
+    ws = city_stats(_table(rows), REP, games=("2026-10-23",), parade="2026-10-30")["worldSeries"]
+    assert ws["games"] == ["2026-10-23"] and ws["gameDays"] == 8 and ws["expected"] == 10
+    assert ws["change"] == pytest.approx(-0.2)
+    assert ws["parade"] == {"date": "2026-10-30", "count": 5, "expected": 10}
+
+
+def test_awards_drop_winner_under_5_and_break_ties_by_fewer_residents():
+    hoods = pd.DataFrame({"slug": ["big", "small", "ind", "rats"], "name": ["Big", "Small", "Industrial", "Rats"]})
+    pops = pd.DataFrame({"slug": ["big", "small", "ind", "rats"], "population": [5000, 800, 100, 900]})
+    d = date(2026, 1, 1)
+    rows = [(d, "Graffiti", "big", None)] * 6 + [(d, "Graffiti", "small", None)] * 6 \
+        + [(d, "Graffiti", "ind", None)] * 50 + [(d, "Rats or Rat Harborage", "rats", None)] * 4
+    awards = award_winners(_table(rows), pops, hoods)
+    assert awards == [{"id": "most-artistic", "slug": "small", "name": "Small", "count": 6}]

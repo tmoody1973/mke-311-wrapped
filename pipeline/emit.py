@@ -22,7 +22,7 @@ from pipeline.categories import CATEGORIES, categorize
 from pipeline.cheese import assign_cheeses
 from pipeline.enrich import EnrichReport
 from pipeline.geo import CRS
-from pipeline.stats import city_stats, neighborhood_stats
+from pipeline.stats import award_winners, city_stats, neighborhood_stats
 
 MAP_BUDGET_GZ = 400_000
 PAD = 100  # meters around the neighborhoods: jittered dots can land up to 60 m outside their hood
@@ -123,6 +123,8 @@ def build_outputs(con: duckdb.DuckDBPyConnection, hoods_gdf: gpd.GeoDataFrame, p
     for slug, title, n in con.execute(
             f"select slug, title, count(*) from requests where {real} and slug is not null group by 1,2").fetchall():
         title_counts.setdefault(slug, {})[title] = n
+    city["topRequests"] = [{"t": t_index[r["title"]], "count": r["count"]} for r in city["topRequests"]]
+    city["awards"] = award_winners(con, populations, hoods_gdf)
     cheeses = assign_cheeses(hoods, dict(city_cats), title_counts, categories)
 
     dots = con.execute(
