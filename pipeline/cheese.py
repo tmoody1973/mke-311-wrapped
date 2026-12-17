@@ -1,6 +1,7 @@
 """Assign each neighborhood a cheese from what it over-reports relative to the city mix.
 
-Rules, in priority order: new-construction permits -> fresh_curds; top per-1k volume -> sharp_cheddar;
+Rules, in priority order: construction requests over-reported (>= CURDS_MIN_REQUESTS and
+>= CURDS_MIN_OVERINDEX x the city share) -> fresh_curds; top per-1k volume -> sharp_cheddar;
 highest category over-index (count >= CATEGORY_FLOOR) -> that category's cheese; else largest category;
 zero requests -> colby. Deterministic: ties break on count, then name.
 """
@@ -10,7 +11,8 @@ from collections import Counter
 
 CATEGORY_FLOOR = 25
 CHEDDAR_TOP_FRACTION = 0.10
-CURDS_MIN_PERMITS = 3
+CURDS_MIN_REQUESTS = 10
+CURDS_MIN_OVERINDEX = 1.5  # decision 019: 311 construction requests, not permits
 MAX_CHEESE_SHARE = 0.30
 NOTE_FLOOR = 10
 NOTE_COUNT = 3
@@ -28,6 +30,16 @@ def _percentiles(values: list[float]) -> list[float]:
 def _cheddar_slugs(hoods: list[dict]) -> set[str]:
     resid = sorted((h for h in hoods if not h["nonResidential"]), key=lambda h: (-h["per1k"], h["slug"]))
     return {h["slug"] for h in resid[:math.ceil(CHEDDAR_TOP_FRACTION * len(resid))]}
+
+
+def _curds_slugs(hoods: list[dict]) -> set[str]:
+    total = sum(h["requests"] for h in hoods)
+    cons = sum(h["constructionRequests"] for h in hoods)
+    if not cons:
+        return set()
+    floor = CURDS_MIN_OVERINDEX * cons / total
+    return {h["slug"] for h in hoods
+            if h["constructionRequests"] >= CURDS_MIN_REQUESTS and h["constructionRequests"] / h["requests"] >= floor}
 
 
 def _by_category(h: dict, city_cats: dict, city_total: int) -> tuple[str, str]:
@@ -61,11 +73,12 @@ def assign_cheeses(hoods: list[dict], city_category_counts: dict, title_counts: 
     for t in title_counts.values():
         city_titles.update(t)
     cheddar = _cheddar_slugs(hoods)
+    curds = _curds_slugs(hoods)
 
     picks = {}
     for h in hoods:
-        if h["newConstructionPermits"] >= CURDS_MIN_PERMITS:
-            picks[h["slug"]] = ("fresh_curds", "permits")
+        if h["slug"] in curds:
+            picks[h["slug"]] = ("fresh_curds", "construction")
         elif h["slug"] in cheddar:
             picks[h["slug"]] = ("sharp_cheddar", "volume")
         else:

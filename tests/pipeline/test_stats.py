@@ -28,8 +28,6 @@ def _con():
     ]
     df = pd.DataFrame(rows, columns=["id", "date", "title", "category", "department", "excluded_reason", "slug", "block"])
     con.execute("create table requests as select * from df")
-    pdf = pd.DataFrame({"slug": ["a"], "date": [date(2026, 2, 1)]})
-    con.execute("create table permits_new as select * from pdf")
     return con
 
 
@@ -79,10 +77,17 @@ def test_top_requests_exclude_info_only():
 
 def test_neighborhood_detail_fields():
     a = _by_slug()["a"]
-    assert a["shareOfCity"] == 0.5 and a["busiestMonth"] == "2026-01" and a["newConstructionPermits"] == 1
+    assert a["shareOfCity"] == 0.5 and a["busiestMonth"] == "2026-01" and a["constructionRequests"] == 0
     assert a["categoryCounts"] == {"pothole": 2, "sanitation": 1, "lighting": 0, "yard": 0, "property": 0, "other": 0}
     assert a["topDepartments"][0] == {"name": "DPW", "nameEs": "DPW", "count": 2}
     assert _by_slug()["park"]["busiestMonth"] is None
+
+
+def test_construction_requests_count_only_construction_titles():
+    con = _con()
+    con.execute("insert into requests values (10, '2026-01-04', 'Construction Concerns', 'property', 'DNS', null, 'b', '3 N B ST')")
+    s = {r["slug"]: r for r in neighborhood_stats(con, POPS, HOODS)}
+    assert (s["a"]["constructionRequests"], s["b"]["constructionRequests"]) == (0, 1)
 
 
 def _table(rows):

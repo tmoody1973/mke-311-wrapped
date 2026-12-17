@@ -193,11 +193,12 @@ const hood = (slug: string): Neighborhood =>
   JSON.parse(readFileSync(new URL(`../../public/data/neighborhoods/${slug}.json`, import.meta.url), 'utf8'))
 
 test('stats: the number is the count behind the cheese reason, then the per-resident rank', () => {
-  const bayView = hood('bay-view') // Fresh Curds for its new-construction permits
-  const [number, rank] = shareStats(bayView, 158, t)
-  expect(number).toEqual({ value: String(bayView.newConstructionPermits), label: t('share.stat.permits') })
-  expect(number.label).toBe('new-construction permits') // a real string, not a missing key
-  expect(rank).toEqual({ value: `#${bayView.rankPer1k}`, label: t('summary.rankLabel', { of: '158' }) })
+  const harambee = hood('harambee') // Fresh Curds for its 311 construction requests
+  expect(harambee.cheese.type).toBe('fresh_curds')
+  const [number, rank] = shareStats(harambee, 158, t)
+  expect(number).toEqual({ value: String(harambee.constructionRequests), label: t('share.stat.construction') })
+  expect(number.label).toBe('construction requests') // a real string, not a missing key
+  expect(rank).toEqual({ value: `#${harambee.rankPer1k}`, label: t('summary.rankLabel', { of: '158' }) })
 })
 
 test('the rank says which way it runs, matching the data: #1 has the most requests per resident', () => {

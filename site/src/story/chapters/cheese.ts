@@ -17,7 +17,7 @@ export function reasonLine(hood: Neighborhood, t: typeof tr): string {
   const { type, reason } = hood.cheese
   const cat = CATEGORY_OF[type]
   if ((reason === 'overindex' || reason === 'largest') && cat) return t(`reason.${reason}.${cat}`, { name: hood.name })
-  if (reason === 'permits') return t('reason.permits', { count: formatNumber(hood.newConstructionPermits) })
+  if (reason === 'construction') return t('reason.construction', { count: formatNumber(hood.constructionRequests) })
   if (reason === 'volume' || reason === 'quiet') return t(`reason.${reason}`, { name: hood.name })
   return ''
 }
