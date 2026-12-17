@@ -40,7 +40,7 @@ Display type is capped by height as well as width so no card overflows at 1280×
 | 2 | Citywide total | **50,067** requests to 311, Jan 1 – Dec 15 | Daily columns since Sep 21, full column width, value gridlines at round numbers, busiest and quietest day labeled on the chart | "Since Sep 21, about **456 a day**. Weekdays ran **3.2×** busier than weekends." Replaces "about 143 a day". |
 | 3 | City top requests **(new)** | What Milwaukee asked for most | Top 5 request types, table rows: rank · type · count, short bar beside the count | "**Potholes** led the city: 4,215 requests." |
 | 4 | Questions | Not every call was a complaint | Same 5 questions; desktop: headline left, list right | "**10,962** calls just needed an answer." |
-| 5 | World Series **(new)** | The Brewers won the World Series. Did Milwaukee stop calling? | Two bars: requests per day on game days vs. a typical same weekday | "**6.9% fewer** requests on World Series game days." + "Just for fun: five games is a small sample." |
+| 5 | World Series **(new)** | The Brewers won the World Series. Did Milwaukee stop calling? | Two bars: requests per day on game days vs. a typical same weekday | "**7.6% fewer** requests on World Series game days." (computed; 6.9% was a pre-build estimate that counted game days in the baseline) + "Just for fun: five games is a small sample." |
 | 6 | Neighborhood Awards **(new)** | The Neighborhood Awards | 3 award tiles: award name, winner, count | Each tile is its own sentence. "Just for fun" line. |
 | 7 | Pick | unchanged | unchanged | — |
 | 8 | Your neighborhood | {name}: {n} requests | 3D map with drag and zoom (below) | "Per resident, that's No. {rank} of {of} (No. 1 = most)." |
@@ -61,7 +61,7 @@ Removed: the "Who picked up" department list (reason 5). Departments stay in the
 
 - Game dates: World Series Oct 23, 24 (home), 26, 27, 28 (away), from ESPN, MLB.com, The Guardian.
 - "Typical" = median requests for that weekday, Sep 21 – Dec 15, excluding the game days.
-- Today's figures: game days 2,314 vs. expected 2,486 → 6.9% fewer. Parade day (Fri Oct 30): 363 vs. 456.
+- Pipeline figures (2026-12-16 data): game days 2,314 vs. expected 2,505 → 7.6% fewer. Parade day (Fri Oct 30): 363 vs. 456.
 - If dates for all 13 postseason games are verified during the build, use all of them and recompute.
   Otherwise the World Series alone.
 - Computed in the pipeline, so the number updates with the data. Never claimed as cause.
