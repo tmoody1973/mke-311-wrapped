@@ -31,7 +31,7 @@ async function main(app: HTMLElement): Promise<void> {
       })
       if (call !== latest) return
       story?.destroy()
-      const chapters = chaptersFor(hood)
+      const chapters = chaptersFor(hood, city)
       story = new Story(app, chapters)
       story.mount({ city, hood, lang, t, map, choose })
       document.title = hood ? t('site.titleHood', { name: hood.name }) : t('site.title')

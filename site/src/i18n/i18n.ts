@@ -41,6 +41,10 @@ const utcDay = (iso: string) => new Date(`${iso}T00:00:00Z`)
 export const formatDay = (iso: string): string =>
   new Intl.DateTimeFormat(locales[current], { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(utcDay(iso))
 
+/** "Friday" / "viernes" from an ISO date. */
+export const formatWeekday = (iso: string): string =>
+  new Intl.DateTimeFormat(locales[current], { weekday: 'long', timeZone: 'UTC' }).format(utcDay(iso))
+
 /** "Aug 24, 2026" from an ISO date. */
 export const formatDate = (iso: string): string =>
   new Intl.DateTimeFormat(locales[current], { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(utcDay(iso))

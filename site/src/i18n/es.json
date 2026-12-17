@@ -116,5 +116,21 @@
   "top.takeaway": "{type} fue el número 1 aquí: el {share} de las solicitudes de {name}.",
   "top.small": "{name} hizo {count} solicitudes este año:",
   "hood.short": "Aquí vive poca gente, así que esta historia es corta.",
-  "hood.shareSmall": "Menos del 1% de todas las solicitudes de la ciudad."
+  "hood.shareSmall": "Menos del 1% de todas las solicitudes de la ciudad.",
+  "ws.heading": "Los Brewers ganaron la Serie Mundial. ¿Dejó Milwaukee de llamar?",
+  "ws.fewer": "{pct} menos solicitudes en los días de juego de la Serie Mundial.",
+  "ws.more": "{pct} más solicitudes en los días de juego de la Serie Mundial.",
+  "ws.bar.games": "Días de juego",
+  "ws.bar.typical": "Un día típico",
+  "ws.unit": "solicitudes al día",
+  "ws.parade": "Día del desfile, {date}: {count} solicitudes, frente a {expected} en un {weekday} típico.",
+  "ws.fine": "Solo por diversión. Cinco juegos son una muestra pequeña.",
+  "awards.heading": "Los premios de los vecindarios",
+  "awards.fine": "Solo por diversión. Conteos de solicitudes, solo vecindarios residenciales.",
+  "award.most-artistic": "Más artístico",
+  "award.most-artistic.line": "{count} reportes de grafiti",
+  "award.park-anywhere": "Estaciónate donde sea",
+  "award.park-anywhere.line": "{count} reportes de estacionamiento en una superficie no aprobada",
+  "award.rat-pack": "La manada de ratas",
+  "award.rat-pack.line": "{count} reportes de ratas"
 }

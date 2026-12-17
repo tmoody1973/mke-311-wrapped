@@ -5,6 +5,8 @@ import { setLang, t } from '../../src/i18n/i18n.ts'
 import { chaptersFor } from '../../src/story/chapters/index.ts'
 import { requestLabel } from '../../src/story/dom.ts'
 import { topRequestsChapter } from '../../src/story/chapters/topRequests.ts'
+import { worldSeriesChapter } from '../../src/story/chapters/worldSeries.ts'
+import { awardsChapter } from '../../src/story/chapters/awards.ts'
 import type { Chapter, StoryContext } from '../../src/story/Story.ts'
 import { FakeNode, installFakeDom } from './fakeDom.ts'
 
@@ -23,7 +25,7 @@ const render = (chapter: Chapter): FakeNode => {
   chapter.render(card as unknown as HTMLElement, { city, hood: undefined, lang: 'en', t } as unknown as StoryContext)
   return card
 }
-const chapter = (hood: Neighborhood, id: string) => chaptersFor(hood).find((c) => c.id === id)!
+const chapter = (hood: Neighborhood, id: string) => chaptersFor(hood, city).find((c) => c.id === id)!
 
 test('a small neighborhood gets a sentence list, no table, no departments', () => {
   const card = render(topRequestsChapter(hoods.va))
@@ -49,7 +51,7 @@ test('a big neighborhood gets the table, a computed takeaway, and no departments
 })
 
 test('a non-residential place skips top-requests and cheese, and says it is a short story', () => {
-  const ids = chaptersFor(hoods.va).map((c) => c.id)
+  const ids = chaptersFor(hoods.va, city).map((c) => c.id)
   expect(ids).not.toContain('top-requests')
   expect(ids).not.toContain('cheese')
   expect(ids).toContain('summary')
@@ -79,14 +81,65 @@ test('top table uses the short label, and a blank label never leaves a blank row
 })
 
 test('story order: city top follows the citywide card', () => {
-  expect(chaptersFor(undefined).map((c) => c.id)).toEqual(['title', 'citywide', 'city-top', 'questions', 'pick', 'summary'])
-  expect(chaptersFor(hoods.bay).map((c) => c.id)).toEqual(
-    ['title', 'citywide', 'city-top', 'questions', 'pick', 'your-hood', 'top-requests', 'cheese', 'summary'])
+  expect(chaptersFor(undefined, city).map((c) => c.id)).toEqual(['title', 'citywide', 'city-top', 'questions', 'world-series', 'awards', 'pick', 'summary'])
+  expect(chaptersFor(hoods.bay, city).map((c) => c.id)).toEqual(
+    ['title', 'citywide', 'city-top', 'questions', 'world-series', 'awards', 'pick', 'your-hood', 'top-requests', 'cheese', 'summary'])
 })
 
 test('city top: table of five and a takeaway naming the leader', () => {
-  const card = render(chaptersFor(undefined).find((c) => c.id === 'city-top')!)
+  const card = render(chaptersFor(undefined, city).find((c) => c.id === 'city-top')!)
   expect(card.find('tbody')[0].find('tr')).toHaveLength(5)
   expect(card.textContent).toContain('What Milwaukee asked for most')
   expect(card.textContent).toContain(`Potholes led the city: ${city.topRequests[0].count.toLocaleString('en-US')} requests.`)
+})
+
+// ---- World Series and awards ----
+const renderWith = (c: Chapter, over: Partial<City>): FakeNode => {
+  const card = new FakeNode('section')
+  c.render(card as unknown as HTMLElement, { city: { ...city, ...over }, hood: undefined, lang: 'en', t } as unknown as StoryContext)
+  return card
+}
+const withClass = (n: FakeNode, cls: string) => n.all().filter((x) => x.className.split(' ').includes(cls))
+const ws = (change: number) => ({ worldSeries: { ...city.worldSeries, change } })
+
+test('world series: a drop says fewer with the percent; a rise says more', () => {
+  const fewer = renderWith(worldSeriesChapter(), ws(-0.069))
+  expect(fewer.textContent).toContain('6.9% fewer requests on World Series game days.')
+  expect(fewer.textContent).toContain('The Brewers won the World Series. Did Milwaukee stop calling?')
+  const more = renderWith(worldSeriesChapter(), ws(0.031))
+  expect(more.textContent).toContain('3.1% more requests on World Series game days.')
+  expect(more.textContent).not.toContain('fewer')
+})
+
+test('world series: two bars, labelled, with the per-day values printed beside them', () => {
+  const card = renderWith(worldSeriesChapter(), {})
+  const n = city.worldSeries.games.length
+  const rows = withClass(card, 'wsbar')
+  expect(rows).toHaveLength(2)
+  expect(rows[0].textContent).toContain('Game days')
+  expect(rows[0].textContent).toContain(String(Math.round(city.worldSeries.gameDays / n)))
+  expect(rows[1].textContent).toContain('A typical day')
+  expect(rows[1].textContent).toContain(String(Math.round(city.worldSeries.expected / n)))
+  expect(card.textContent).toContain('requests a day')
+  expect(card.textContent).toContain('Just for fun. Five games is a small sample.')
+  expect(card.textContent).toMatch(/Parade day, Oct 30, 2026: 363 requests, against 456 on a typical Friday\./)
+})
+
+test('awards: one tile per award, with the neighborhood and the line', () => {
+  const card = renderWith(awardsChapter(), {})
+  expect(withClass(card, 'award')).toHaveLength(3)
+  expect(card.textContent).toContain('The Neighborhood Awards')
+  expect(card.textContent).toContain('Most Artistic')
+  expect(card.textContent).toContain('Bay View')
+  expect(card.textContent).toContain('44 graffiti reports')
+  expect(card.textContent).toContain('13 reports of parking on an unapproved surface')
+  expect(card.textContent).toContain('11 rat reports')
+  expect(card.textContent).toContain('Just for fun. Counts of requests, residential neighborhoods only.')
+  expect(withClass(renderWith(awardsChapter(), { awards: city.awards.slice(0, 2) }), 'award')).toHaveLength(2)
+})
+
+test('story order: world series then awards after questions, awards omitted when empty', () => {
+  const ids = chaptersFor(hoods.bay, city).map((c) => c.id)
+  expect(ids.slice(ids.indexOf('questions'), ids.indexOf('questions') + 3)).toEqual(['questions', 'world-series', 'awards'])
+  expect(chaptersFor(undefined, city).map((c) => c.id)).toContain('awards')
 })

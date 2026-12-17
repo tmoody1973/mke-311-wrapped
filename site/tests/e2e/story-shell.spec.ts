@@ -5,8 +5,8 @@ const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
 ]
 
-// The story at / without a neighborhood: title, citywide, questions, pick, summary.
-const CHAPTERS = 6
+// The story at / without a neighborhood: title, citywide, top requests, questions, world series, awards, pick, summary.
+const CHAPTERS = 8
 const cards = (page: Page) => page.locator('.story > .card')
 
 /** Index of the card whose top is at the scroller's top (the snapped one). */

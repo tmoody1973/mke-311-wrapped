@@ -116,5 +116,21 @@
   "top.takeaway": "{type} was No. 1 here: {share} of {name}'s requests.",
   "top.small": "{name} made {count} requests this year:",
   "hood.short": "Few people live here, so this is a short one.",
-  "hood.shareSmall": "Less than 1% of every request in the city."
+  "hood.shareSmall": "Less than 1% of every request in the city.",
+  "ws.heading": "The Brewers won the World Series. Did Milwaukee stop calling?",
+  "ws.fewer": "{pct} fewer requests on World Series game days.",
+  "ws.more": "{pct} more requests on World Series game days.",
+  "ws.bar.games": "Game days",
+  "ws.bar.typical": "A typical day",
+  "ws.unit": "requests a day",
+  "ws.parade": "Parade day, {date}: {count} requests, against {expected} on a typical {weekday}.",
+  "ws.fine": "Just for fun. Five games is a small sample.",
+  "awards.heading": "The Neighborhood Awards",
+  "awards.fine": "Just for fun. Counts of requests, residential neighborhoods only.",
+  "award.most-artistic": "Most Artistic",
+  "award.most-artistic.line": "{count} graffiti reports",
+  "award.park-anywhere": "Park Anywhere",
+  "award.park-anywhere.line": "{count} reports of parking on an unapproved surface",
+  "award.rat-pack": "Rat Pack",
+  "award.rat-pack.line": "{count} rat reports"
 }
