@@ -3,9 +3,11 @@ import { hasWebGL } from '../../fallback/capabilities.ts'
 import { formatMonth, formatNumber, formatPercent, t as tr } from '../../i18n/i18n.ts'
 import type { Lang } from '../../router.ts'
 import { shareImagePath } from '../../share/share.ts'
-import { el, stage, still } from '../dom.ts'
+import { el, requestLabel, stage, still } from '../dom.ts'
 import type { Chapter, StoryContext } from '../Story.ts'
 
+/** Under half a percent, "0%" reads as nothing: say "less than 1%" instead. */
+const SMALL_SHARE = 0.005
 const DIRECTIONS = new Set(['N', 'S', 'E', 'W'])
 
 /** "2600 S HOWELL AV" -> "2600 S Howell Av". The pipeline already rounded the number down to its block. */
@@ -16,7 +18,7 @@ export const blockLabel = (b: string): string =>
 export function describeDot(hood: Neighborhood, city: City, lang: Lang, t: typeof tr, index: number): string[] {
   const d = hood.dots[index]
   const type = city.requestTypes[d.t]
-  return [(lang === 'es' ? type?.labelEs : type?.title) ?? '', formatMonth(d.m), t('dot.block', { block: blockLabel(d.b) })]
+  return [requestLabel(type, lang), formatMonth(d.m), t('dot.block', { block: blockLabel(d.b) })]
 }
 
 export function yourHoodChapter(hood: Neighborhood): Chapter {
@@ -41,7 +43,7 @@ export function yourHoodChapter(hood: Neighborhood): Chapter {
         el('p', 'number', formatNumber(hood.requests)),
         el('p', 'lede', t('hood.lede', { name: hood.name })),
         el('p', '', rank),
-        el('p', '', t('hood.share', { share: formatPercent(hood.shareOfCity) })),
+        el('p', '', hood.shareOfCity < SMALL_SHARE ? t('hood.shareSmall') : t('hood.share', { share: formatPercent(hood.shareOfCity) })),
       )
       host = stage('card__stage--map')
       const stageHost = host

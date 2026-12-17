@@ -7,6 +7,10 @@ export const longestWord = (text: string): number => Math.max(1, ...text.split(/
 
 const FITTED = /\b(display|number)\b/
 
+/** A request type's short display name (English `label`, Spanish `labelEs`); never blank: falls back to the raw title. */
+export const requestLabel = (type: { title: string; label?: string; labelEs?: string } | undefined, lang: string): string =>
+  (lang === 'es' ? type?.labelEs : type?.label) || type?.title || ''
+
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag)
   if (className) node.className = className

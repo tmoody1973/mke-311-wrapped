@@ -113,7 +113,7 @@ def build_outputs(con: duckdb.DuckDBPyConnection, hoods_gdf: gpd.GeoDataFrame, p
     city["requestTypes"] = []
     for t, _ in type_rows:
         c = categorize(t, categories)
-        city["requestTypes"].append({"title": t, "labelEs": c.label_es, "category": c.category,
+        city["requestTypes"].append({"title": t, "label": c.label_en or t, "labelEs": c.label_es, "category": c.category,
                                      "department": c.department, "departmentEs": c.department_es})
 
     city_cats = Counter()

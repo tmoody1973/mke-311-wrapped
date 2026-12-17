@@ -13,6 +13,8 @@ export interface DayCount { date: string; count: number }
 
 export interface RequestType {
   title: string
+  /** Short English name; fall back to title when empty. */
+  label: string
   labelEs: string
   category: Category
   department: string

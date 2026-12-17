@@ -3,6 +3,7 @@ import { beforeAll, expect, test } from 'vitest'
 import type { City, Neighborhood } from '../../src/data/types.ts'
 import { setLang, t } from '../../src/i18n/i18n.ts'
 import { chaptersFor } from '../../src/story/chapters/index.ts'
+import { requestLabel } from '../../src/story/dom.ts'
 import { topRequestsChapter } from '../../src/story/chapters/topRequests.ts'
 import type { Chapter, StoryContext } from '../../src/story/Story.ts'
 import { FakeNode, installFakeDom } from './fakeDom.ts'
@@ -27,7 +28,7 @@ const chapter = (hood: Neighborhood, id: string) => chaptersFor(hood).find((c) =
 test('a small neighborhood gets a sentence list, no table, no departments', () => {
   const card = render(topRequestsChapter(hoods.va))
   expect(card.find('table')).toHaveLength(0)
-  expect(card.find('li').map((li) => li.textContent)).toEqual(['4 potholes', '1 garbage cart: damaged', '1 street light out'])
+  expect(card.find('li').map((li) => li.textContent)).toEqual(['4 potholes', '1 damaged garbage cart', '1 street light out'])
   expect(card.textContent).toContain('Veterans Affairs made 6 requests this year:')
   expect(card.textContent).not.toContain('Who picked up')
 })
@@ -53,6 +54,28 @@ test('a non-residential place skips top-requests and cheese, and says it is a sh
   expect(ids).not.toContain('cheese')
   expect(ids).toContain('summary')
   expect(render(chapter(hoods.va, 'your-hood')).textContent).toContain('Few people live here, so this is a short one.')
+})
+
+test('share line: under 0.5% says less than 1%, otherwise the percent', () => {
+  expect(render(chapter(hoods.va, 'your-hood')).textContent).toContain('Less than 1% of every request in the city.')
+  expect(render(chapter(hoods.va, 'your-hood')).textContent).not.toContain('0%')
+  expect(render(chapter(hoods.bay, 'your-hood')).textContent).toContain("That's 4.4% of every request in the city.")
+})
+
+test('request labels: short label, Spanish label, and title when the label is empty', () => {
+  const type = { title: 'Raw Long Title', label: 'Short', labelEs: 'Corto' }
+  expect(requestLabel(type, 'en')).toBe('Short')
+  expect(requestLabel(type, 'es')).toBe('Corto')
+  expect(requestLabel({ ...type, label: '' }, 'en')).toBe('Raw Long Title')
+  expect(requestLabel({ ...type, labelEs: '' }, 'es')).toBe('Raw Long Title')
+})
+
+test('top table uses the short label, and a blank label never leaves a blank row', () => {
+  expect(render(chapter(hoods.bay, 'top-requests')).textContent).toContain('Brush pickup was No. 1 here')
+  const blank = { ...city, requestTypes: city.requestTypes.map((r) => ({ ...r, label: '' })) }
+  const card = new FakeNode('section')
+  topRequestsChapter(hoods.bay).render(card as unknown as HTMLElement, { city: blank, hood: undefined, lang: 'en', t } as unknown as StoryContext)
+  expect(card.textContent).toContain('Brush Pickup Request, Less than 2 Cubic Yards, April-November was No. 1 here')
 })
 
 test('story order: city top follows the citywide card', () => {

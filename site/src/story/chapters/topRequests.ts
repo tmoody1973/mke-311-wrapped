@@ -1,6 +1,6 @@
 import type { Neighborhood } from '../../data/types.ts'
 import { formatNumber, formatPercent } from '../../i18n/i18n.ts'
-import { el } from '../dom.ts'
+import { el, requestLabel } from '../dom.ts'
 import type { Chapter } from '../Story.ts'
 import { rankedTable } from '../table.ts'
 
@@ -18,7 +18,7 @@ export const topRequestsChapter = (hood: Neighborhood): Chapter => ({
     } else {
       const rows = hood.topRequests.slice(0, 5).map(({ t: i, count }) => {
         const type = city.requestTypes[i]
-        return { label: (lang === 'es' ? type?.labelEs : type?.title) ?? '', count }
+        return { label: requestLabel(type, lang), count }
       })
       if (hood.requests < SMALL_N) {
         const list = el('ul', 'facts')

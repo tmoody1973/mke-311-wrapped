@@ -14,6 +14,7 @@ class Category(NamedTuple):
     label_es: str
     note_en: str | None
     note_es: str | None
+    label_en: str = ""  # short English name for display; empty falls back to the title
 
 
 def load_categories(path: Path = Path("data/request_categories.csv")) -> dict[str, Category]:
@@ -21,7 +22,7 @@ def load_categories(path: Path = Path("data/request_categories.csv")) -> dict[st
         return {
             r["title"]: Category(
                 r["title"], r["category"], r["department"], r["department_es"],
-                r["label_es"], r["note_en"] or None, r["note_es"] or None,
+                r["label_es"], r["note_en"] or None, r["note_es"] or None, r["label_en"],
             )
             for r in csv.DictReader(f)
         }

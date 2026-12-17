@@ -1,5 +1,5 @@
 import { formatNumber } from '../../i18n/i18n.ts'
-import { el } from '../dom.ts'
+import { el, requestLabel } from '../dom.ts'
 import type { Chapter } from '../Story.ts'
 import { rankedTable } from '../table.ts'
 
@@ -9,7 +9,7 @@ export const cityTopChapter = (): Chapter => ({
     card.dataset.surface = 'paper'
     const rows = city.topRequests.slice(0, 5).map(({ t: i, count }) => {
       const type = city.requestTypes[i]
-      return { label: (lang === 'es' ? type?.labelEs : type?.title) ?? '', count }
+      return { label: requestLabel(type, lang), count }
     })
     const copy = el('div', 'card__copy')
     copy.append(el('h2', 'display display--small kinetic', t('cityTop.heading')), rankedTable(rows, { caption: t('cityTop.heading') }))

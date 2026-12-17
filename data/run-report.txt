@@ -9,10 +9,10 @@ unknown titles (not in category table): 0 titles, 0 requests
 cheese: limburger 43, colby 41, swiss 36, smoked_gouda 24, brick 24, sharp_cheddar 16, fresh_curds 6
 neighborhood files: 190
 map.json: 431.3 KB raw, 163.9 KB gz
-city.json: 70.5 KB raw, 12.6 KB gz
+city.json: 77.4 KB raw, 14.3 KB gz
 dots.bin: 291.6 KB (49772 dots)
 largest neighborhood gz: 22.2 KB (bay-view)
 buildings: 253725 in the city, 6088 in the skyline; height rule: height 298, levels 5230, mprop 147620, type 4403, area 96174
 buildings/city.bin: 311.3 KB raw, 183.9 KB gz
 buildings/<slug>.bin gz: min 0.3 KB, median 11.7 KB, max 121.2 KB
-data dir total: 10810.2 KB
+data dir total: 10817.1 KB

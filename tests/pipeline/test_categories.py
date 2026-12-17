@@ -25,6 +25,12 @@ def test_csv_categories_valid():
     assert all(c.department and c.department_es and c.label_es for c in table.values())
 
 
+def test_every_row_has_a_short_english_label():
+    table = load_categories()
+    bad = [t for t, c in table.items() if not c.label_en.strip() or len(c.label_en) > 28]
+    assert bad == []
+
+
 def test_csv_covers_all_titles():
     if not RAW.exists():
         pytest.skip("311 data not fetched")

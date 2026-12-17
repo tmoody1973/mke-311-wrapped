@@ -115,5 +115,6 @@
   "cityTop.takeaway": "{type} encabezó la ciudad: {count} solicitudes.",
   "top.takeaway": "{type} fue el número 1 aquí: el {share} de las solicitudes de {name}.",
   "top.small": "{name} hizo {count} solicitudes este año:",
-  "hood.short": "Aquí vive poca gente, así que esta historia es corta."
+  "hood.short": "Aquí vive poca gente, así que esta historia es corta.",
+  "hood.shareSmall": "Menos del 1% de todas las solicitudes de la ciudad."
 }
