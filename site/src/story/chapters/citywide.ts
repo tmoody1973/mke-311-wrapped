@@ -78,39 +78,54 @@ export function dailyChart(city: City, t: typeof tr, width: number): SVGSVGEleme
   return root
 }
 
-/** Puts the chart in `host` at the host's width and redraws when the column resizes (one redraw per frame). */
-export function mountDailyChart(host: HTMLElement, city: City, t: typeof tr): void {
+/** Puts the chart in `host` at the host's width and redraws when the column resizes (one redraw per frame, only if the width changed). Returns a function that stops watching. */
+export function mountDailyChart(host: HTMLElement, city: City, t: typeof tr): () => void {
   let frame = 0
+  let drawn = 0
   const draw = () => {
     frame = 0
     const width = Math.round(host.clientWidth)
-    if (width > 0) host.replaceChildren(dailyChart(city, t, width))
+    if (width <= 0 || width === drawn) return
+    drawn = width
+    host.replaceChildren(dailyChart(city, t, width))
   }
-  new ResizeObserver(() => { if (!frame) frame = requestAnimationFrame(draw) }).observe(host)
+  const observer = new ResizeObserver(() => { if (!frame) frame = requestAnimationFrame(draw) })
+  observer.observe(host)
+  return () => {
+    observer.disconnect()
+    if (frame) cancelAnimationFrame(frame)
+    frame = 0
+  }
 }
 
-export const citywideChapter = (): Chapter => ({
-  id: 'citywide',
-  render(card, { city, t }) {
-    card.dataset.surface = 'yellow'
-    const range = formatDateRange(city.period.start, city.period.end)
-    const copy = el('div', 'card__copy')
-    const facts = el('ul', 'facts')
-    facts.append(
-      el('li', '', t('city.pace', { date: formatDate(city.timeline.start), perDay: formatNumber(Math.round(city.pace.perDay)) })),
-      el('li', '', t('city.weekdays', { ratio: formatNumber(city.pace.weekdayPerDay / city.pace.weekendPerDay, 1) })),
-      el('li', '', t('city.busiest', { day: formatDay(city.busiestDay.date), count: formatNumber(city.busiestDay.count) })),
-      el('li', '', t('city.quietest', { day: formatDay(city.quietestDay.date), count: formatNumber(city.quietestDay.count) })),
-    )
-    const chart = el('div', 'daily-chart-host')
-    mountDailyChart(chart, city, t)
-    copy.append(
-      el('p', 'number kinetic', formatNumber(city.total)),
-      el('h2', 'lede', t('city.total.lede', { range })),
-      facts,
-      chart,
-      el('p', 'note', t('timeline.note', { date: formatDate(city.timeline.start), start: formatDate(city.period.start) })),
-    )
-    card.append(copy)
-  },
-})
+export const citywideChapter = (): Chapter => {
+  const stops: (() => void)[] = []
+    return {
+    id: 'citywide',
+    render(card, { city, t }) {
+      card.dataset.surface = 'yellow'
+      const range = formatDateRange(city.period.start, city.period.end)
+      const copy = el('div', 'card__copy')
+      const facts = el('ul', 'facts')
+      facts.append(
+        el('li', '', t('city.pace', { date: formatDate(city.timeline.start), perDay: formatNumber(Math.round(city.pace.perDay)) })),
+        el('li', '', t('city.weekdays', { ratio: formatNumber(city.pace.weekdayPerDay / city.pace.weekendPerDay, 1) })),
+        el('li', '', t('city.busiest', { day: formatDay(city.busiestDay.date), count: formatNumber(city.busiestDay.count) })),
+        el('li', '', t('city.quietest', { day: formatDay(city.quietestDay.date), count: formatNumber(city.quietestDay.count) })),
+      )
+      const chart = el('div', 'daily-chart-host')
+      stops.push(mountDailyChart(chart, city, t))
+      copy.append(
+        el('p', 'number kinetic', formatNumber(city.total)),
+        el('h2', 'lede', t('city.total.lede', { range })),
+        facts,
+        chart,
+        el('p', 'note', t('timeline.note', { date: formatDate(city.timeline.start), start: formatDate(city.period.start) })),
+      )
+      card.append(copy)
+    },
+    dispose() {
+      stops.splice(0).forEach((stop) => stop())
+    },
+  }
+}

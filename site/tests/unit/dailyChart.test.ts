@@ -57,3 +57,30 @@ test('at least 2 value gridlines, labeled with multiples of one round step', () 
   expect(String(step)).toMatch(/^[125]0*$/) // 1, 2 or 5 times a power of ten
   values.forEach((v) => expect(v % step).toBe(0))
 })
+
+test('mountDailyChart redraws on a width change, skips an unchanged width, and stops on dispose', async () => {
+  const { mountDailyChart } = await import('../../src/story/chapters/citywide.ts')
+  let notify = () => {}
+  let disconnected = false
+  const g = globalThis as unknown as Record<string, unknown>
+  g.ResizeObserver = class { constructor(cb: () => void) { notify = cb } observe() {} disconnect() { disconnected = true } }
+  let pending: (() => void) | null = null
+  g.requestAnimationFrame = (cb: () => void) => { pending = cb; return 1 }
+  g.cancelAnimationFrame = () => {}
+  const host = { clientWidth: 1000, drawn: [] as Node[], replaceChildren(n: Node) { this.drawn.push(n) } }
+  const stop = mountDailyChart(host as unknown as HTMLElement, city, t)
+  notify()
+  pending!()
+  expect(host.drawn).toHaveLength(1)
+  expect(host.drawn[0].getAttribute('viewBox')!.split(' ')[2]).toBe('1000')
+  notify() // same width: no rebuild
+  pending!()
+  expect(host.drawn).toHaveLength(1)
+  host.clientWidth = 500
+  notify()
+  pending!()
+  expect(host.drawn).toHaveLength(2)
+  expect(host.drawn[1].getAttribute('viewBox')!.split(' ')[2]).toBe('500')
+  stop()
+  expect(disconnected).toBe(true)
+})
