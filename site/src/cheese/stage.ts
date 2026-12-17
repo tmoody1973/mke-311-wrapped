@@ -19,6 +19,7 @@ const PRINT_SHADE = '#fff0e0' // warm ambient: shaded yellow goes toward orange,
 export interface CheeseStage {
   scene: Scene
   camera: PerspectiveCamera
+  renderer: WebGLRenderer
   /** Points the camera so `objects`, as they are now, fill the view with a margin (kept on resize). */
   frame(objects: Object3D[], margin?: number): void
   /** Same framing, new margin (no re-measure): for pushing in once the cut wheel has gone. */
@@ -120,7 +121,7 @@ export function createCheeseStage(canvas: HTMLCanvasElement, background: Color |
   renderer.setAnimationLoop(draw)
 
   return {
-    scene, camera,
+    scene, camera, renderer,
     frame(objects, margin = 1.05) {
       framed = { box: visibleBounds(objects), margin } // measured now: later moves (the reveal) don't reframe
       fit()

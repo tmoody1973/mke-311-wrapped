@@ -3,6 +3,7 @@
 import { Box3, Color, Fog, InstancedMesh, Line, LineBasicMaterial, LineSegments, Mesh, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
 import { loadBuildings, loadDots } from '../data/load.ts'
 import { CATEGORY_ORDER, type City, type MapGeo, type Neighborhood } from '../data/types.ts'
+import { rendererFailed } from '../fallback/capabilities.ts'
 import { t } from '../i18n/i18n.ts'
 import { CATEGORY_SWATCH, decodeDots, dotCategories, paintDots } from './dots.ts'
 import { downtownRect, hoodsRect, PHONE_MAX_WIDTH, toScene } from './geometry.ts'
@@ -63,25 +64,35 @@ export class MapScene {
     this.canvas = canvas
     this.geo = geo
     this.city = city
-    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-    canvas.setAttribute('role', 'img')
-    canvas.setAttribute('aria-label', t('map.label'))
-    const bg = cssColor('--map-bg')
-    this.scene.background = bg
-    this.scene.fog = new Fog(bg, 30, 90)
-    this.tiles = buildTiles(geo, city)
-    this.dims = this.tiles.slugs.map(() => 1)
-    this.swatches = CATEGORY_SWATCH.map(cssColor)
-    this.buildings = new BuildingLayer(geo.bounds, buildingTones(), loadBuildings)
-    this.streets = buildStreets(geo)
-    this.scene.add(this.tiles.mesh, ...buildGround(geo), this.streets, this.buildings.group)
-    this.resize = new ResizeObserver(() => this.onResize())
-    this.resize.observe(canvas)
-    this.onResize()
-    canvas.addEventListener('pointerdown', this.onPointerDown)
-    canvas.addEventListener('pointerup', this.onPointerUp)
-    this.resume()
+    let renderer: WebGLRenderer | undefined
+    let resize: ResizeObserver | undefined
+    try {
+      this.renderer = renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+      canvas.setAttribute('role', 'img')
+      canvas.setAttribute('aria-label', t('map.label'))
+      const bg = cssColor('--map-bg')
+      this.scene.background = bg
+      this.scene.fog = new Fog(bg, 30, 90)
+      this.tiles = buildTiles(geo, city)
+      this.dims = this.tiles.slugs.map(() => 1)
+      this.swatches = CATEGORY_SWATCH.map(cssColor)
+      this.buildings = new BuildingLayer(geo.bounds, buildingTones(), loadBuildings)
+      this.streets = buildStreets(geo)
+      this.scene.add(this.tiles.mesh, ...buildGround(geo), this.streets, this.buildings.group)
+      this.resize = resize = new ResizeObserver(() => this.onResize())
+      this.resize.observe(canvas)
+      this.onResize()
+      canvas.addEventListener('pointerdown', this.onPointerDown)
+      canvas.addEventListener('pointerup', this.onPointerUp)
+      this.resume()
+    } catch (err) { // free the half-built map (the chapter shows its picture instead)
+      resize?.disconnect()
+      canvas.removeEventListener('pointerdown', this.onPointerDown)
+      canvas.removeEventListener('pointerup', this.onPointerUp)
+      rendererFailed(err, renderer)
+      throw err
+    }
     void this.loadCityDots()
     this.buildings.loadSkyline().catch((err) => console.error('Map: skyline failed to load; the map shows without it', err))
     // For dev tools, the paprika harness and the e2e dot-tap test (Playwright runs the dev server). Not in production.

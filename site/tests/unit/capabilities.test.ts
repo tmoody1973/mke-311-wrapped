@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { hasWebGL, prefersReducedMotion } from '../../src/fallback/capabilities.ts'
+import { hasWebGL, isRendererFailure, prefersReducedMotion, rendererFailed } from '../../src/fallback/capabilities.ts'
 
 type Ctx = Record<string, unknown> | null
 const canvas = (contexts: Record<string, Ctx>) => {
@@ -38,4 +38,26 @@ test('prefersReducedMotion reads the prefers-reduced-motion media query', () => 
   expect(prefersReducedMotion(mm(true))).toBe(true)
   expect(prefersReducedMotion(mm(false))).toBe(false)
   expect(queries[0]).toBe('(prefers-reduced-motion: reduce)')
+})
+
+test('rendererFailed stops and frees the renderer, logs once, and turns WebGL off for the visit', () => {
+  const calls: string[] = []
+  const renderer = {
+    setAnimationLoop: (cb: unknown) => calls.push(`loop:${cb}`),
+    forceContextLoss: () => calls.push('lose'),
+    dispose: () => calls.push('dispose'),
+  }
+  const errors: unknown[] = []
+  const log = console.error
+  console.error = (...a: unknown[]) => errors.push(a)
+  try {
+    rendererFailed(new Error('boom'), renderer)
+    rendererFailed(new Error('again'))
+  } finally {
+    console.error = log
+  }
+  expect(calls).toEqual(['loop:null', 'lose', 'dispose'])
+  expect(errors).toHaveLength(1)
+  expect(isRendererFailure()).toBe(true)
+  expect(hasWebGL()).toBe(false) // without probing (no document here): the failure is remembered
 })

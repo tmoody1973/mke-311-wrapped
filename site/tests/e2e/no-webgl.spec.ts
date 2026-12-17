@@ -33,6 +33,8 @@ async function withoutWebGL(page: Page, broken = false): Promise<{ errors: strin
     const getContext = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
       if (!/webgl/i.test(kind)) return getContext.call(this, kind as '2d', ...(rest as []))
+      const w = window as unknown as { __rendererTries?: number }
+      if (rest.length) w.__rendererTries = (w.__rendererTries ?? 0) + 1 // three.js asks with attributes; the probe doesn't
       return broken ? { canvas: this, getExtension: () => null } : null
     } as typeof getContext
   }, broken)
@@ -102,7 +104,7 @@ test('ES citywide story completes with the Spanish citywide picture', async ({ p
 })
 
 test('WebGL there but three.js can\'t start on it: the same pictures, and no "tap" hints', async ({ page }) => {
-  await withoutWebGL(page, true) // errors expected: the failure is logged
+  const { errors } = await withoutWebGL(page, true)
   await page.setViewportSize({ width: 1280, height: 800 }) // wide enough that the map's "tap" hint would show
   await page.goto(`/n/${SLUG}/`)
   await readThrough(page)
@@ -113,4 +115,10 @@ test('WebGL there but three.js can\'t start on it: the same pictures, and no "ta
   await expectLoaded(page, 'cheese', `/share/en/${SLUG}-square.png`)
   await expect(page.locator('#chapter-cheese .cheese__holes')).toHaveText(/\d/)
   await expect(page.locator('canvas:visible')).toHaveCount(0)
+  await page.waitForTimeout(2000) // past the map preload
+  // Tried once, logged once: after the first failure every chapter goes straight to its picture.
+  // (three.js logs its own "THREE.WebGLRenderer: …" line as it throws; ours is the one other.)
+  expect(await page.evaluate(() => (window as unknown as { __rendererTries?: number }).__rendererTries)).toBe(1)
+  expect(errors.filter((e) => !e.startsWith('THREE.'))).toEqual([expect.stringContaining('WebGL failed to start')])
+  expect(errors.length).toBeLessThanOrEqual(2)
 })

@@ -1,5 +1,5 @@
 import type { Neighborhood } from '../../data/types.ts'
-import { hasWebGL } from '../../fallback/capabilities.ts'
+import { hasWebGL, isRendererFailure, rendererFailed } from '../../fallback/capabilities.ts'
 import { formatNumber, t as tr } from '../../i18n/i18n.ts'
 import { shareImagePath } from '../../share/share.ts'
 import { CATEGORY_OF } from '../../share/stats.ts'
@@ -33,27 +33,35 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
     const [{ buildCheese, cheeseParts, disposeCheese }, { revealTimeline }, { createCheeseStage }] = await Promise.all([
       import('../../cheese/CheeseModel.ts'), import('../../cheese/reveal.ts'), import('../../cheese/stage.ts')])
     if (!canvas || !counter) return // disposed while loading
-    // Transparent, so the card's surface shows through; the flat print look, so it matches the share image.
-    const view = createCheeseStage(canvas, null, { print: true })
-    canvas.parentElement?.querySelector('.horizon')?.remove() // the stand-in picture would show through too
-    const cheese = buildCheese(hood.cheese, hood.slug, { style: 'print' })
-    view.scene.add(cheese)
-    // Measured on the finished cheese, before the reveal moves it. Only a rolling wheel needs the wide
-    // start; with reduced motion the finished cheese appears at once in the tight frame.
-    const wheel = cheeseParts(cheese).rest !== null && !reducedMotion()
-    view.frame([cheese], wheel ? WHEEL_MARGIN : MARGIN)
-    const out = counter
-    const tl = revealTimeline(cheese, { reducedMotion: reducedMotion(), onCount: (n) => (out.textContent = tr('cheese.holes', { count: formatNumber(n) })) })
-    if (wheel) {
-      const zoom = { margin: WHEEL_MARGIN }
-      tl.to(zoom, { margin: MARGIN, duration: PUSH_IN, ease: 'power2.inOut', onUpdate: () => view.setMargin(zoom.margin) }, 'cut')
-    }
-    const stopWatching = watchVisible(canvas, (visible) => (visible ? view.resume() : view.pause()))
-    cleanup = () => {
-      tl.kill()
-      stopWatching()
-      disposeCheese(cheese)
-      view.dispose()
+    let view: ReturnType<typeof createCheeseStage> | undefined
+    try {
+      // Transparent, so the card's surface shows through; the flat print look, so it matches the share image.
+      view = createCheeseStage(canvas, null, { print: true })
+      const stage = view
+      canvas.parentElement?.querySelector('.horizon')?.remove() // the stand-in picture would show through too
+      const cheese = buildCheese(hood.cheese, hood.slug, { style: 'print' })
+      stage.scene.add(cheese)
+      // Measured on the finished cheese, before the reveal moves it. Only a rolling wheel needs the wide
+      // start; with reduced motion the finished cheese appears at once in the tight frame.
+      const wheel = cheeseParts(cheese).rest !== null && !reducedMotion()
+      stage.frame([cheese], wheel ? WHEEL_MARGIN : MARGIN)
+      const out = counter
+      const tl = revealTimeline(cheese, { reducedMotion: reducedMotion(), onCount: (n) => (out.textContent = tr('cheese.holes', { count: formatNumber(n) })) })
+      if (wheel) {
+        const zoom = { margin: WHEEL_MARGIN }
+        tl.to(zoom, { margin: MARGIN, duration: PUSH_IN, ease: 'power2.inOut', onUpdate: () => stage.setMargin(zoom.margin) }, 'cut')
+      }
+      const stopWatching = watchVisible(canvas, (visible) => (visible ? stage.resume() : stage.pause()))
+      cleanup = () => {
+        tl.kill()
+        stopWatching()
+        disposeCheese(cheese)
+        stage.dispose()
+      }
+    } catch (err) { // free the half-built stage (its render loop and resize watcher too); the card shows its picture
+      view?.dispose()
+      rendererFailed(err, view?.renderer)
+      throw err
     }
   }
 
@@ -98,9 +106,10 @@ export function cheeseChapter(hood: Neighborhood): Chapter {
     },
     enter() {
       if (started || !canvas) return
+      if (!hasWebGL()) return fallBack() // three.js already failed on this browser: don't try again
       started = true
       start().catch((err) => {
-        console.error('Cheese failed to start; the card shows its picture instead', err)
+        if (!isRendererFailure()) console.error('Cheese failed to start; the card shows its picture instead', err) // else logged
         if (canvas) fallBack() // (null: disposed meanwhile)
       })
     },

@@ -2,7 +2,7 @@ import './design/tokens.css'
 import './design/base.css'
 import './design/chapters.css'
 import { loadCity, loadMap, loadNeighborhood } from './data/load.ts'
-import { hasWebGL } from './fallback/capabilities.ts'
+import { hasWebGL, isRendererFailure } from './fallback/capabilities.ts'
 import type { Neighborhood } from './data/types.ts'
 import { setLang, t } from './i18n/i18n.ts'
 import { detectLang, parseRoute, routeFor } from './router.ts'
@@ -59,7 +59,8 @@ async function main(app: HTMLElement): Promise<void> {
     window.addEventListener('popstate', () => void show(parseRoute(location.pathname).slug, false))
 
     await show(parseRoute(location.pathname).slug, false)
-    if (hasWebGL()) setTimeout(() => void map.preload().catch((err) => console.error('Map preload failed', err)), PRELOAD_MAP_MS)
+    // Asked again when it fires: a chapter may have found by then that three.js can't start here (already logged).
+    setTimeout(() => hasWebGL() && void map.preload().catch((err) => isRendererFailure() || console.error('Map preload failed', err)), PRELOAD_MAP_MS)
   } catch (err) {
     console.error('Story failed to start', err)
     const p = document.createElement('p')

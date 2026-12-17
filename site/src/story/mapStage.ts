@@ -4,6 +4,7 @@
 import { loadMap } from '../data/load.ts'
 import type { City, MapGeo, Neighborhood } from '../data/types.ts'
 import type { MapScene } from '../map/MapScene.ts'
+import { hasWebGL, isRendererFailure } from '../fallback/capabilities.ts'
 import { t } from '../i18n/i18n.ts'
 import { el, watchVisible } from './dom.ts'
 
@@ -39,7 +40,7 @@ export class MapStage {
     this.popup.addEventListener('keydown', (e) => e.key === 'Escape' && this.closePopup())
     watchVisible(this.canvas, (visible) => {
       this.visible = visible
-      void this.scene?.then((m) => (visible ? m.resume() : m.pause()))
+      this.scene?.then((m) => (visible ? m.resume() : m.pause()), () => {}) // a failed map is handled in show()
     })
   }
 
@@ -61,6 +62,7 @@ export class MapStage {
   async show(host: HTMLElement, mode: MapMode): Promise<void> {
     this.mode = mode
     this.popup.hidden = true
+    if (!hasWebGL()) return this.fail(mode) // three.js already failed on this browser: don't try again
     if (this.canvas.parentElement !== host) host.append(this.canvas, this.popup, this.credit)
     try {
       const map = await this.preload()
@@ -69,12 +71,16 @@ export class MapStage {
       this.keyboard(mode)
       await map.flyTo(mode.kind === 'hood' ? mode.hood.slug : null)
     } catch (err) {
-      console.error('Map failed to start; the card shows its picture instead', err)
-      this.canvas.remove()
-      this.credit.remove()
-      this.popup.remove()
-      mode.onFail()
+      if (!isRendererFailure()) console.error('Map failed to start; the card shows its picture instead', err) // else logged
+      this.fail(mode)
     }
+  }
+
+  private fail(mode: MapMode): void {
+    this.canvas.remove()
+    this.credit.remove()
+    this.popup.remove()
+    mode.onFail()
   }
 
   /** With dots, the map is a button: Enter (or Space) shows the next request, Escape closes it. */
