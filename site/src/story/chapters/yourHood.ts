@@ -43,7 +43,7 @@ export function yourHoodChapter(hood: Neighborhood): Chapter {
         el('p', 'number', formatNumber(hood.requests)),
         el('p', 'lede', t('hood.lede', { name: hood.name })),
         el('p', '', rank),
-        el('p', '', hood.shareOfCity < SMALL_SHARE ? t('hood.shareSmall') : t('hood.share', { share: formatPercent(hood.shareOfCity) })),
+        ...(hood.requests === 0 ? [] : [el('p', '', hood.shareOfCity < SMALL_SHARE ? t('hood.shareSmall') : t('hood.share', { share: formatPercent(hood.shareOfCity) }))]),
       )
       host = stage('card__stage--map')
       const stageHost = host

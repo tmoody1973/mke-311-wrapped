@@ -22,7 +22,7 @@ export const topRequestsChapter = (hood: Neighborhood): Chapter => ({
       })
       if (hood.requests < SMALL_N) {
         const list = el('ul', 'facts')
-        for (const r of rows) list.append(el('li', '', `${formatNumber(r.count)} ${r.label.toLowerCase()}`))
+        for (const r of rows) list.append(el('li', '', `${r.label}: ${formatNumber(r.count)}`))
         copy.append(el('p', 'lede', t('top.small', { name: hood.name, count: formatNumber(hood.requests) })), list)
       } else {
         copy.append(

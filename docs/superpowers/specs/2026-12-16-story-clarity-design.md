@@ -37,10 +37,10 @@ Display type is capped by height as well as width so no card overflows at 1280×
 | # | Card | Headline | Visual | Takeaway (computed) |
 |---|---|---|---|---|
 | 1 | Title | unchanged | unchanged | — |
-| 2 | Citywide total | **50,067** requests to 311, Jan 1 – Dec 15 | Daily columns since Sep 21, full column width, value gridlines at round numbers, busiest and quietest day labeled on the chart | "Since Sep 21, about **456 a day**. Weekdays ran **3.2×** busier than weekends." Replaces "about 143 a day". |
+| 2 | Citywide total | **50,067** requests to 311, Jan 1 – Dec 15 | Daily columns since Sep 21, full column width, value gridlines at round numbers, only the peak labeled on the chart (busiest and quietest days are in the facts list) | "Since Sep 21, about **456 a day**. Weekdays ran **3.2×** busier than weekends." Replaces "about 143 a day". |
 | 3 | City top requests **(new)** | What Milwaukee asked for most | Top 5 request types, table rows: rank · type · count, short bar beside the count | "**Potholes** led the city: 4,215 requests." |
 | 4 | Questions | Not every call was a complaint | Same 5 questions; desktop: headline left, list right | "**10,962** calls just needed an answer." |
-| 5 | World Series **(new)** | The Brewers won the World Series. Did Milwaukee stop calling? | Two bars: requests per day on game days vs. a typical same weekday | "**7.6% fewer** requests on World Series game days." (computed; 6.9% was a pre-build estimate that counted game days in the baseline) + "Just for fun: five games is a small sample." |
+| 5 | World Series **(new)** | The Brewers won the World Series. Did Milwaukee stop calling? | Two bars: requests per day on game days vs. a typical same weekday | "**7.6% fewer** requests on World Series game days." (computed; 6.9% was a pre-build estimate that counted game days in the baseline) + "Just for fun: {games} games is a small sample." (games from the data) |
 | 6 | Neighborhood Awards **(new)** | The Neighborhood Awards | 3 award tiles: award name, winner, count | Each tile is its own sentence. "Just for fun" line. |
 | 7 | Pick | unchanged | unchanged | — |
 | 8 | Your neighborhood | {name}: {n} requests | 3D map with drag and zoom (below) | "Per resident, that's No. {rank} of {of} (No. 1 = most)." |
@@ -52,8 +52,9 @@ Removed: the "Who picked up" department list (reason 5). Departments stay in the
 
 ### Small numbers
 
-- **Under 30 requests:** card 9 shows a sentence list ("4 potholes, 1 damaged garbage cart, 1 street
-  light out"), no bars.
+- **Under 30 requests:** card 9 shows "{name} made {count} requests this year. The most common:" then a
+  list of "{label}: {count}" for the top 5 (labels as written, not lowercased; the list is not the
+  full total), no bars.
 - **Non-residential places (32):** stay on the map and in search. Their story skips cards 9 and 10 and
   says plainly what the place is: "Few people live here, so this is a short one." (Claude's call)
 
@@ -85,7 +86,7 @@ Names are Claude's draft; Tarik approves. Awards with a winner under 5 are dropp
 - **Limits:** zoom stops at about a 400 m wide view (privacy: dots are offset 25–60 m and never resolve
   to a house). Pan is clamped to the city.
 - **Reset view** button returns to the chapter's framing.
-- **Cleaner look:** calmer building tint, larger dots (≥ 8 px), crisper neighborhood outline.
+- **Cleaner look:** calmer building tint, larger dots (8–14 px on screen; 5–14 px on map stages under 600 px wide), crisper neighborhood outline.
 
 ## Response times
 

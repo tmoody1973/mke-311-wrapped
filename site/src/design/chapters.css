@@ -257,7 +257,7 @@
   position: absolute;
   inset-inline-start: var(--x);
   inset-block-start: var(--y);
-  z-index: 1;
+  z-index: 2; /* above .map-controls, so a dot near the corner never opens behind the buttons */
   display: grid;
   gap: var(--space-1);
   max-inline-size: 15rem;

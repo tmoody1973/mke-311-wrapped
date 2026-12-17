@@ -54,6 +54,7 @@ def _world_series(by_day: dict[date, int], first: date, end: date, games: tuple,
             "change": (got - exp) / exp if exp else 0.0,
             "parade": {"date": parade, "count": by_day.get(p, 0), "expected": round(typical(p))}}
 
+
 def award_winners(con: duckdb.DuckDBPyConnection, populations: pd.DataFrame, hoods) -> list[dict]:
     """One winner per award: most requests among residential neighborhoods, ties to fewer residents."""
     pop = dict(zip(populations["slug"], populations["population"]))
@@ -63,8 +64,9 @@ def award_winners(con: duckdb.DuckDBPyConnection, populations: pd.DataFrame, hoo
         rows = con.execute(f"select slug, count(*) from requests where {_REAL} and slug is not null "
                            f"and title in ({','.join('?' * len(titles))}) group by 1", list(titles)).fetchall()
         cand = [(-n, int(pop.get(s, 0)), s) for s, n in rows if s in names and pop.get(s, 0) >= POP_FLOOR]
-        if cand and -min(cand)[0] >= AWARD_MIN:
-            n, _, s = min(cand)
+        best = min(cand, default=None)
+        if best and -best[0] >= AWARD_MIN:
+            n, _, s = best
             out.append({"id": aid, "slug": s, "name": names[s], "count": -n})
     return out
 

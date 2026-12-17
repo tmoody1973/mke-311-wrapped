@@ -30,9 +30,17 @@ const chapter = (hood: Neighborhood, id: string) => chaptersFor(hood, city).find
 test('a small neighborhood gets a sentence list, no table, no departments', () => {
   const card = render(topRequestsChapter(hoods.va))
   expect(card.find('table')).toHaveLength(0)
-  expect(card.find('li').map((li) => li.textContent)).toEqual(['4 potholes', '1 damaged garbage cart', '1 street light out'])
-  expect(card.textContent).toContain('Veterans Affairs made 6 requests this year:')
+  const items = card.find('li').map((li) => li.textContent)
+  expect(items).toEqual(['Potholes: 4', 'Damaged garbage cart: 1', 'Street light out: 1'])
+  expect(card.textContent).toContain('Veterans Affairs made 6 requests this year. The most common:')
   expect(card.textContent).not.toContain('Who picked up')
+})
+
+test('small-neighborhood items keep label capitalization (no lowercasing)', () => {
+  const marquette = read<Neighborhood>('neighborhoods/marquette.json')
+  const items = render(topRequestsChapter(marquette)).find('li').map((li) => li.textContent)
+  expect(items.length).toBeGreaterThan(0)
+  for (const i of items) expect(i).toMatch(/^[A-Z0-9].*: \d+$/)
 })
 
 test('a neighborhood with no requests says so, with no NaN or percent', () => {
@@ -62,6 +70,11 @@ test('share line: under 0.5% says less than 1%, otherwise the percent', () => {
   expect(render(chapter(hoods.va, 'your-hood')).textContent).toContain('Less than 1% of every request in the city.')
   expect(render(chapter(hoods.va, 'your-hood')).textContent).not.toContain('0%')
   expect(render(chapter(hoods.bay, 'your-hood')).textContent).toContain("That's 4.4% of every request in the city.")
+})
+
+test('share line is skipped when a neighborhood has no requests', () => {
+  const card = render(chapter(hoods.park, 'your-hood')).textContent
+  expect(card).not.toContain('of every request in the city')
 })
 
 test('request labels: short label, Spanish label, and title when the label is empty', () => {
@@ -121,8 +134,8 @@ test('world series: two bars, labelled, with the per-day values printed beside t
   expect(rows[1].textContent).toContain('A typical day')
   expect(rows[1].textContent).toContain(String(Math.round(city.worldSeries.expected / n)))
   expect(card.textContent).toContain('requests a day')
-  expect(card.textContent).toContain(`Just for fun. ${city.worldSeries.games.length} games is a small sample.`)
-  expect(renderWith(worldSeriesChapter(), { worldSeries: { ...city.worldSeries, games: ['2026-10-23', '2026-10-24', '2026-10-26'] } }).textContent).toContain('Just for fun. 3 games is a small sample.')
+  expect(card.textContent).toContain(`Just for fun: ${city.worldSeries.games.length} games is a small sample.`)
+  expect(renderWith(worldSeriesChapter(), { worldSeries: { ...city.worldSeries, games: ['2026-10-23', '2026-10-24', '2026-10-26'] } }).textContent).toContain('Just for fun: 3 games is a small sample.')
   expect(card.textContent).toMatch(/Parade day, Oct 30, 2026: 363 requests, against 456 on a typical Friday\./)
 })
 

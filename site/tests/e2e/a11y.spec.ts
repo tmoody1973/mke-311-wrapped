@@ -9,7 +9,7 @@ const SLUG = 'bay-view'
 const data = (p: string) => JSON.parse(readFileSync(new URL(`../../public/data/${p}`, import.meta.url), 'utf8'))
 const hood = data(`neighborhoods/${SLUG}.json`)
 const city = data('city.json')
-const CHAPTERS = ['title', 'world-series', 'awards', 'your-hood', 'cheese', 'summary']
+const CHAPTERS = ['title', 'city-top', 'questions', 'world-series', 'awards', 'your-hood', 'top-requests', 'cheese', 'summary']
 const LANGS = [{ lang: 'en', path: `/n/${SLUG}/`, locale: 'en-US' }, { lang: 'es', path: `/es/n/${SLUG}/`, locale: 'es-US' }]
 const card = (page: Page, id: string) => page.locator(`#chapter-${id}`)
 const fmt = (n: number, locale: string) => new Intl.NumberFormat(locale).format(n)

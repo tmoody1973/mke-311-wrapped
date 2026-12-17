@@ -100,7 +100,7 @@ export function mountDailyChart(host: HTMLElement, city: City, t: typeof tr): ()
 
 export const citywideChapter = (): Chapter => {
   const stops: (() => void)[] = []
-    return {
+  return {
     id: 'citywide',
     render(card, { city, t }) {
       card.dataset.surface = 'yellow'
