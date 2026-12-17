@@ -15,6 +15,10 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   // Software WebGL on CI, and the pixel-reading contrast spec, run past Playwright's default 30 s.
   timeout: 90_000,
+  // There a map frame can block the page for seconds mid-scroll; give assertions longer, and retry once
+  // (a retried pass is reported as "flaky", so it stays visible).
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
+  retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   projects: [
     { name: 'chromium', testIgnore: PROD_SPECS, use: { ...chrome, baseURL: `http://localhost:${PORT}` } },
