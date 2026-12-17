@@ -70,6 +70,15 @@ test('no image on the server: opens the share sheet with the link only', async (
   warn.mockRestore()
 })
 
+test('server answers 200 with a web page (SPA fallback): never saves it as the PNG', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const f = fakes({ webShare: false })
+  f.fetchSpy.mockImplementation(async () => new Response('<!doctype html>', { status: 200, headers: { 'content-type': 'text/html' } }))
+  expect(await shareNeighborhood('bay-view', 'en', 'story', { ...f, origin: ORIGIN })).toBe('copied')
+  expect(f.anchor.click).not.toHaveBeenCalled()
+  warn.mockRestore()
+})
+
 test('no image and no share sheet: copies the link only', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
   const f = fakes({ image: false, webShare: false })
