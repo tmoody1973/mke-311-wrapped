@@ -121,7 +121,8 @@ test('world series: two bars, labelled, with the per-day values printed beside t
   expect(rows[1].textContent).toContain('A typical day')
   expect(rows[1].textContent).toContain(String(Math.round(city.worldSeries.expected / n)))
   expect(card.textContent).toContain('requests a day')
-  expect(card.textContent).toContain('Just for fun. Five games is a small sample.')
+  expect(card.textContent).toContain(`Just for fun. ${city.worldSeries.games.length} games is a small sample.`)
+  expect(renderWith(worldSeriesChapter(), { worldSeries: { ...city.worldSeries, games: ['2026-10-23', '2026-10-24', '2026-10-26'] } }).textContent).toContain('Just for fun. 3 games is a small sample.')
   expect(card.textContent).toMatch(/Parade day, Oct 30, 2026: 363 requests, against 456 on a typical Friday\./)
 })
 

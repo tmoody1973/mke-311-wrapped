@@ -124,7 +124,7 @@
   "ws.bar.typical": "Un día típico",
   "ws.unit": "solicitudes al día",
   "ws.parade": "Día del desfile, {date}: {count} solicitudes, frente a {expected} en un {weekday} típico.",
-  "ws.fine": "Solo por diversión. Cinco juegos son una muestra pequeña.",
+  "ws.fine": "Solo por diversión. {games} juegos son una muestra pequeña.",
   "awards.heading": "Los premios de los vecindarios",
   "awards.fine": "Solo por diversión. Conteos de solicitudes, solo vecindarios residenciales.",
   "award.most-artistic": "Más artístico",

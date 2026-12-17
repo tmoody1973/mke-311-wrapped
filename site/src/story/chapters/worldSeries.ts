@@ -36,7 +36,7 @@ export const worldSeriesChapter = (): Chapter => ({
       el('p', 'ws__parade', t('ws.parade', {
         date: formatDate(parade.date), count: formatNumber(parade.count), expected: formatNumber(parade.expected), weekday: formatWeekday(parade.date),
       })),
-      el('p', 'fine', t('ws.fine')),
+      el('p', 'fine', t('ws.fine', { games: formatNumber(games.length) })),
     )
     card.append(copy)
   },

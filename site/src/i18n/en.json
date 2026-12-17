@@ -124,7 +124,7 @@
   "ws.bar.typical": "A typical day",
   "ws.unit": "requests a day",
   "ws.parade": "Parade day, {date}: {count} requests, against {expected} on a typical {weekday}.",
-  "ws.fine": "Just for fun. Five games is a small sample.",
+  "ws.fine": "Just for fun. {games} games is a small sample.",
   "awards.heading": "The Neighborhood Awards",
   "awards.fine": "Just for fun. Counts of requests, residential neighborhoods only.",
   "award.most-artistic": "Most Artistic",
